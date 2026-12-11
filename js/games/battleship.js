@@ -1,6 +1,6 @@
 /* Battleship vs the computer */
 Game.start = function (ui) {
-  const { el, sleep } = SEL; ui.rules('');
+  const { el, sleep } = SEL; ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] }); ui.rules('');
   ui.css(`.bs{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.bs .bb{flex:1 1 280px;max-width:420px}.bs h3{margin:0 0 4px;font-size:.95rem;text-align:center}
   .bg{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#0a3d62;padding:4px;border-radius:8px;aspect-ratio:1}.bg button{border:0;padding:0;background:#1e6fa8;position:relative;cursor:pointer;border-radius:2px}
   .bg button.ship{background:#8a96a3}.bg button.miss::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#e8f1ff}.bg button.hit{background:#c0392b}.bg button.hit::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800}
@@ -28,9 +28,10 @@ Game.start = function (ui) {
   }
   function aiPick() {
     const open = i => !mShots[i]; const nb = i => { const r = (i / N) | 0, c = i % N, o = []; if (r > 0) o.push(i - N); if (r < N - 1) o.push(i + N); if (c > 0) o.push(i - 1); if (c < N - 1) o.push(i + 1); return o; };
+    const lv = ui.opt('lv'); if (lv === 'easy') { const all = Array.from({ length: 100 }, (_, i) => i).filter(open); return all[Math.floor(Math.random() * all.length)]; }
     const hits = aiTargets.filter(t => mShots[t] && M.g[t] >= 0 && !sunk(M, M.ships[M.g[t]])); const cand = []; hits.forEach(t => nb(t).filter(open).forEach(x => cand.push(x)));
     if (cand.length) return cand[Math.floor(Math.random() * cand.length)];
-    const par = []; for (let i = 0; i < 100; i++) if (open(i) && (((i / N) | 0) + (i % N)) % 2 === 0) par.push(i); const pool = par.length ? par : Array.from({ length: 100 }, (_, i) => i).filter(open); return pool[Math.floor(Math.random() * pool.length)];
+    const par = []; for (let i = 0; i < 100; i++) if (open(i) && (lv !== 'hard' || (((i / N) | 0) + (i % N)) % 2 === 0)) par.push(i); const pool = par.length ? par : Array.from({ length: 100 }, (_, i) => i).filter(open); return pool[Math.floor(Math.random() * pool.length)];
   }
   function end(win) { over = true; busy = false; render(); ui.status(win ? 'You sank the whole enemy fleet! 🎉' : 'The enemy sank your fleet.'); ui.record(win, { metric: eShots.filter(Boolean).length, label: 'Fewest shots', lower: true, onlyWin: true }); setTimeout(() => win ? ui.win('Victory! 🎉', '<p>The enemy fleet is at the bottom of the sea.</p>') : ui.lose('Defeat', '<p>Your fleet was sunk. Try again!</p>'), 400); }
   window.__bs = { get E() { return E; }, get M() { return M; }, get eShots() { return eShots; }, fire, aiPick, SIZES };

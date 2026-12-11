@@ -1,6 +1,7 @@
 /* Breakout */
 Game.start = function (ui) {
   const { el, store, rand, clamp } = SEL;
+  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
   ui.rules(`<p><b>Goal:</b> bounce the ball off your paddle to smash every brick without letting the ball fall.</p>
   <ul><li>Move the paddle with the <b>mouse</b>, <b>finger</b> or <b>← →</b> keys. Click / tap / <b>Space</b> launches the ball.</li>
   <li>Where the ball hits the paddle decides its angle — hit with the edge for a sharper bounce.</li>
@@ -22,7 +23,7 @@ Game.start = function (ui) {
   }
   function resetBall() { balls = [{ x: paddle.x, y: paddle.y - 10, vx: 0, vy: 0, stuck: true, r: 7 }]; }
   function newGame() {
-    cancelAnimationFrame(raf); score = 0; lives = 3; level = 1; state = 'ready'; drops = []; particles = []; wideT = 0; acc = 0; baseSpeed = 5.2; ui.live = false;
+    cancelAnimationFrame(raf); score = 0; lives = 3; level = 1; state = 'ready'; drops = []; particles = []; wideT = 0; acc = 0; baseSpeed = { easy: 4.3, medium: 5.2, hard: 6.4 }[ui.opt('lv')] || 5.2; ui.live = false;
     paddle = { x: W / 2, y: H - 36, w: 84, h: 12 }; layout(); resetBall(); show();
     ui.status('Move to aim, click / tap / Space to launch.'); last = performance.now(); raf = requestAnimationFrame(loop);
   }

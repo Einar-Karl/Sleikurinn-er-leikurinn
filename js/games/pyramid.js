@@ -1,6 +1,7 @@
 /* Pyramid Solitaire — remove pairs that add up to 13 (a King alone) */
 Game.start = function (ui) {
   const { shuffle } = SEL;
+  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
   ui.rules('');
   const t = new Cards.Table(ui.root, { cols: 7, gap: 6, onResize: () => render() });
   let S, sel = null, hist = [];
@@ -9,7 +10,7 @@ Game.start = function (ui) {
   const key = (r, i) => r * 10 + i;
   const covered = (r, i) => r < 6 && (S.pyr[key(r + 1, i)] || S.pyr[key(r + 1, i + 1)]);
   function newGame() {
-    const deck = shuffle(Cards.makeDeck()).map(c => ({ id: c.id, r: c.r, s: c.s })); S = { pyr: {}, stock: [], waste: [], recycles: 2, moves: 0 };
+    const deck = shuffle(Cards.makeDeck()).map(c => ({ id: c.id, r: c.r, s: c.s })); S = { pyr: {}, stock: [], waste: [], recycles: { easy: 3, medium: 2, hard: 1 }[ui.opt('lv')] || 2, moves: 0 };
     for (let r = 0; r < 7; r++) for (let i = 0; i <= r; i++) S.pyr[key(r, i)] = deck.pop(); S.stock = deck; sel = null; hist = []; ui.live = false; ui.setUndo(undo); t.clear(); render();
     ui.status('Remove pairs that add up to 13. Kings go on their own.');
   }

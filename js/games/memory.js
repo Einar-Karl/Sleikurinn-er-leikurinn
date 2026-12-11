@@ -13,7 +13,7 @@ Game.start = function (ui) {
   .mm .fa{background:var(--bg2);transform:rotateY(180deg);font-size:var(--fs);box-shadow:var(--shadow);border:2px solid var(--line)}
   .mm button.m .fa{background:color-mix(in srgb,#43a047 22%,var(--bg2));border-color:#43a047}
   .mm button.shake .in{animation:mmS .3s}@keyframes mmS{25%{transform:rotateY(180deg) translateX(-4px)}75%{transform:rotateY(180deg) translateX(4px)}}`);
-  ui.option('size', 'Size', [['4x4', '4 × 4 (easy)'], ['4x5', '4 × 5'], ['6x6', '6 × 6 (hard)']], '4x4');
+  ui.option('size', 'Size', [['4x4', '4 × 4 (easy)'], ['4x5', '4 × 5 (medium)'], ['6x6', '6 × 6 (hard)']], '4x4');
   const EM = ['🐶', '🐱', '🦊', '🐼', '🐸', '🦁', '🐵', '🐙', '🦄', '🐝', '🐧', '🐢', '🦋', '🐳', '🦉', '🐞', '🦀', '🍄', '🌵', '🍓'];
   const bd = el('div', { class: 'mm' }); ui.root.append(bd);
   let open, moves, matched, locked, total, my = 0, size;

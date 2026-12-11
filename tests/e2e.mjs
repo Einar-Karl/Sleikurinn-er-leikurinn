@@ -29,7 +29,7 @@ const modalOpen = p => p.$('.modal-back').then(x => !!x);
 await test('home: lists 10 Asia + 10 card + 10 simple + 3 more games, all linkable', async () => {
   const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile');
   eq(await p.$$eval('#gridCards .tile', t => t.length), 10); eq(await p.$$eval('#gridSimple .tile', t => t.length), 10); eq(await p.$$eval('#gridAsia .tile', t => t.length), 10); eq(await p.$$eval('#gridMore .tile', t => t.length), 11);
-  const hrefs = await p.$$eval('.tile', t => t.map(a => a.getAttribute('href'))); eq(hrefs.length, 41);
+  const hrefs = await p.$$eval('.cat:not(.daily) .tile', t => t.map(a => a.getAttribute('href'))); eq(hrefs.length, 41);
   eq(new Set(hrefs).size, 41, 'unique hrefs'); eq(p.errors, []); await p.context().close();
 });
 await test('home: theme toggle persists', async () => {

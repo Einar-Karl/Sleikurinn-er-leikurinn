@@ -215,10 +215,56 @@
     ko: { Moves: '이동', Score: '점수', Best: '최고', 'Your cards': '내 카드', Tiles: '패', Pairs: '짝', Level: '레벨', Hints: '힌트', Computer: '컴퓨터', You: '나', Total: '합계', Time: '시간', Wins: '승', Losses: '패', Draws: '무', Played: '플레이', Won: '승리', 'Win rate': '승률', Streak: '연승', 'Best streak': '최고 연승', Games: '게임 수', Reset: '초기화', 'Statistics reset': '기록을 초기화했어요', Opponent: '상대', Lines: '줄', Mines: '지뢰', Lives: '목숨', Hand: '손패', Chips: '칩', Deck: '덱', Difficulty: '난이도', Size: '크기', 'Your score': '내 점수', Passes: '패스', Strength: '실력', Stock: '덱', Pegs: '말', Round: '라운드', Longest: '최장', Speed: '속도', Discs: '원반', Board: '판', Boxes: '상자', Draw: '뽑기', 'Lights on': '켜진 불', 'Best possible': '최소 횟수', 'Turn-overs': '다시 뒤집기', 'Enemy ships left': '적 함선', 'Your ships left': '내 함선' },
     zh: { Moves: '步数', Score: '得分', Best: '最佳', 'Your cards': '你的牌', Tiles: '牌', Pairs: '对', Level: '等级', Hints: '提示', Computer: '电脑', You: '你', Total: '总计', Time: '时间', Wins: '胜', Losses: '负', Draws: '平', Played: '已玩', Won: '获胜', 'Win rate': '胜率', Streak: '连胜', 'Best streak': '最长连胜', Games: '局数', Reset: '重置', 'Statistics reset': '统计已重置', Opponent: '对手', Lines: '行数', Mines: '地雷', Lives: '生命', Hand: '手牌', Chips: '筹码', Deck: '牌堆', Difficulty: '难度', Size: '大小', 'Your score': '你的得分', Passes: '过牌', Strength: '强度', Stock: '牌堆', Pegs: '棋子', Round: '回合', Longest: '最长', Speed: '速度', Discs: '圆盘', Board: '棋盘', Boxes: '方格', Draw: '摸牌', 'Lights on': '亮着的灯', 'Best possible': '最少步数', 'Turn-overs': '翻牌次数', 'Enemy ships left': '敌舰', 'Your ships left': '我方舰' },
   };
-  const lab = w => { const m = WORDS[getLang()]; return (m && m[w]) || w; };
+  const lab = w => {
+    const m = WORDS[getLang()]; if (!m) return w; if (m[w]) return m[w];
+    const a = String(w).match(/^(.*?)( [—·] )(.*)$/); if (a) return lab(a[1]) + a[2] + lab(a[3]);
+    const b = String(w).match(/^(.*?) \((easy|medium|hard)\)$/); if (b) return lab(b[1]) + ' (' + lab(b[2]) + ')';
+    return w;
+  };
   // extra languages (Spanish, Hindi, Arabic) live in js/lang/*.js (loaded before this file)
   const XN = {}, XB = {}, LANGNAME = { en: 'English', zh: '中文', fr: 'Français', de: 'Deutsch', ja: '日本語', ko: '한국어' };
   Object.keys(window.SEL_X || {}).forEach(l => { const x = window.SEL_X[l]; T[l] = x.T; WORDS[l] = x.WORDS; TAGS[l] = x.TAGS; XN[l] = x.N; XB[l] = x.B; LANGNAME[l] = x.name; });
+
+  // shared difficulty words (used in every game's option labels) and daily-challenge texts
+  const DIFFW = {
+    en: { Easy: 'Easy', Medium: 'Medium', Hard: 'Hard', Normal: 'Normal', Strong: 'Strong', Smart: 'Smart', Slow: 'Slow', Fast: 'Fast', Difficulty: 'Difficulty', Opponent: 'Opponent', 'Two players': 'Two players' },
+    fr: { Easy: 'Facile', Medium: 'Moyen', Hard: 'Difficile', Normal: 'Normal', Strong: 'Fort', Smart: 'Malin', Slow: 'Lent', Fast: 'Rapide', Difficulty: 'Difficulté', Opponent: 'Adversaire', 'Two players': 'Deux joueurs', 'hard (unbeatable)': 'difficile (imbattable)' },
+    de: { Easy: 'Leicht', Medium: 'Mittel', Hard: 'Schwer', Normal: 'Normal', Strong: 'Stark', Smart: 'Clever', Slow: 'Langsam', Fast: 'Schnell', Difficulty: 'Schwierigkeit', Opponent: 'Gegner', 'Two players': 'Zwei Spieler', 'hard (unbeatable)': 'schwer (unschlagbar)' },
+    ja: { Easy: '易しい', Medium: 'ふつう', Hard: '難しい', Normal: 'ふつう', Strong: '強い', Smart: '賢い', Slow: '遅い', Fast: '速い', Difficulty: '難易度', Opponent: '相手', 'Two players': '二人用', 'hard (unbeatable)': '難しい(無敵)' },
+    ko: { Easy: '쉬움', Medium: '보통', Hard: '어려움', Normal: '보통', Strong: '강함', Smart: '똑똑함', Slow: '느림', Fast: '빠름', Difficulty: '난이도', Opponent: '상대', 'Two players': '2인 플레이', 'hard (unbeatable)': '어려움(무적)' },
+    zh: { Easy: '简单', Medium: '中等', Hard: '困难', Normal: '普通', Strong: '强', Smart: '聪明', Slow: '慢', Fast: '快', Difficulty: '难度', Opponent: '对手', 'Two players': '双人', 'hard (unbeatable)': '困难（不可战胜）' },
+    es: { Easy: 'Fácil', Medium: 'Medio', Hard: 'Difícil', Normal: 'Normal', Strong: 'Fuerte', Smart: 'Inteligente', Slow: 'Lento', Fast: 'Rápido', Difficulty: 'Dificultad', Opponent: 'Rival', 'Two players': 'Dos jugadores', 'hard (unbeatable)': 'difícil (imbatible)' },
+    hi: { Easy: 'आसान', Medium: 'मध्यम', Hard: 'कठिन', Normal: 'सामान्य', Strong: 'मज़बूत', Smart: 'चतुर', Slow: 'धीमा', Fast: 'तेज़', Difficulty: 'कठिनाई', Opponent: 'प्रतिद्वंद्वी', 'Two players': 'दो खिलाड़ी', 'hard (unbeatable)': 'कठिन (अजेय)' },
+    ar: { Easy: 'سهل', Medium: 'متوسط', Hard: 'صعب', Normal: 'عادي', Strong: 'قوي', Smart: 'ذكي', Slow: 'بطيء', Fast: 'سريع', Difficulty: 'الصعوبة', Opponent: 'الخصم', 'Two players': 'لاعبان', 'hard (unbeatable)': 'صعب (لا يُهزم)' },
+  };
+  const DAILYT = {
+    en: { daily: 'Daily challenge', dailySub: 'The same deal for everyone today. Finish it and keep your streak going.', dailyPlay: '▶ Play today’s challenge', dailyBtn: '📅 Daily challenge', dailyOff: '← Normal game', dailyBanner: 'Daily challenge · same deal for everyone today', dailyDone: 'Daily challenge complete!', streakLbl: 'day streak', doneToday: '✓ done today', notYet: 'not played yet', moreDaily: 'More daily games' },
+    fr: { daily: 'Défi du jour', dailySub: 'La même donne pour tous aujourd’hui. Terminez-la et gardez votre série.', dailyPlay: '▶ Jouer le défi du jour', dailyBtn: '📅 Défi du jour', dailyOff: '← Partie normale', dailyBanner: 'Défi du jour · la même donne pour tous aujourd’hui', dailyDone: 'Défi du jour réussi !', streakLbl: 'jours de suite', doneToday: '✓ fait aujourd’hui', notYet: 'pas encore joué', moreDaily: 'Autres jeux du jour' },
+    de: { daily: 'Tagesaufgabe', dailySub: 'Heute für alle dasselbe Spiel. Schaffe es und halte deine Serie am Laufen.', dailyPlay: '▶ Heutige Aufgabe spielen', dailyBtn: '📅 Tagesaufgabe', dailyOff: '← Normales Spiel', dailyBanner: 'Tagesaufgabe · heute für alle dasselbe Spiel', dailyDone: 'Tagesaufgabe geschafft!', streakLbl: 'Tage in Folge', doneToday: '✓ heute erledigt', notYet: 'noch nicht gespielt', moreDaily: 'Weitere Tagesspiele' },
+    ja: { daily: '今日のチャレンジ', dailySub: '今日は全員が同じ配置です。クリアして連続記録を伸ばしましょう。', dailyPlay: '▶ 今日のチャレンジを遊ぶ', dailyBtn: '📅 今日のチャレンジ', dailyOff: '← 通常のゲーム', dailyBanner: '今日のチャレンジ · 今日は全員が同じ配置', dailyDone: '今日のチャレンジ達成！', streakLbl: '日連続', doneToday: '✓ 今日はクリア済み', notYet: 'まだ遊んでいません', moreDaily: 'ほかの今日のゲーム' },
+    ko: { daily: '오늘의 도전', dailySub: '오늘은 모두가 같은 판입니다. 완료하고 연속 기록을 이어가세요.', dailyPlay: '▶ 오늘의 도전 하기', dailyBtn: '📅 오늘의 도전', dailyOff: '← 일반 게임', dailyBanner: '오늘의 도전 · 오늘은 모두 같은 판', dailyDone: '오늘의 도전 완료!', streakLbl: '일 연속', doneToday: '✓ 오늘 완료', notYet: '아직 안 함', moreDaily: '다른 오늘의 게임' },
+    zh: { daily: '每日挑战', dailySub: '今天所有人玩同一局。完成它，保持连续记录。', dailyPlay: '▶ 玩今天的挑战', dailyBtn: '📅 每日挑战', dailyOff: '← 普通游戏', dailyBanner: '每日挑战 · 今天所有人同一局', dailyDone: '每日挑战完成！', streakLbl: '天连续', doneToday: '✓ 今天已完成', notYet: '今天还没玩', moreDaily: '更多每日游戏' },
+    es: { daily: 'Reto diario', dailySub: 'La misma partida para todos hoy. Complétala y mantén tu racha.', dailyPlay: '▶ Jugar el reto de hoy', dailyBtn: '📅 Reto diario', dailyOff: '← Partida normal', dailyBanner: 'Reto diario · la misma partida para todos hoy', dailyDone: '¡Reto diario completado!', streakLbl: 'días seguidos', doneToday: '✓ hecho hoy', notYet: 'aún sin jugar', moreDaily: 'Más juegos diarios' },
+    hi: { daily: 'रोज़ की चुनौती', dailySub: 'आज सबके लिए एक ही खेल है। इसे पूरा करें और अपनी लगातार कड़ी बनाए रखें।', dailyPlay: '▶ आज की चुनौती खेलें', dailyBtn: '📅 रोज़ की चुनौती', dailyOff: '← सामान्य खेल', dailyBanner: 'रोज़ की चुनौती · आज सबके लिए एक ही खेल', dailyDone: 'रोज़ की चुनौती पूरी!', streakLbl: 'दिन लगातार', doneToday: '✓ आज पूरा हुआ', notYet: 'अभी खेला नहीं', moreDaily: 'और रोज़ के खेल' },
+    ar: { daily: 'تحدي اليوم', dailySub: 'اللعبة نفسها للجميع اليوم. أكملها واحتفظ بسلسلتك.', dailyPlay: '▶ العب تحدي اليوم', dailyBtn: '📅 تحدي اليوم', dailyOff: '← لعبة عادية', dailyBanner: 'تحدي اليوم · اللعبة نفسها للجميع اليوم', dailyDone: 'اكتمل تحدي اليوم!', streakLbl: 'أيام متتالية', doneToday: '✓ تم اليوم', notYet: 'لم تُلعب بعد', moreDaily: 'المزيد من ألعاب اليوم' },
+  };
+  Object.keys(DAILYT).forEach(l => { Object.assign(T[l] || (T[l] = {}), DAILYT[l]); const w = WORDS[l] || (WORDS[l] = {}); Object.assign(w, DIFFW[l]); Object.keys(DIFFW[l]).forEach(k => { w[k.charAt(0).toLowerCase() + k.slice(1)] = DIFFW[l][k].charAt(0).toLowerCase() + DIFFW[l][k].slice(1); }); });
+
+  // ---- daily challenge: same shuffle for everybody on a given UTC day ----
+  const DAILY = ['klondike', 'spider', 'freecell', 'pyramid', 'tripeaks', '2048', 'minesweeper', 'sudoku', 'nonogram', 'sliding', 'lightsout', 'memory', 'mahjong', 'shisen', 'snake', 'tetris'];
+  const DAILY_OPT = { sudoku: { lv: 'medium' }, tetris: { lv: 'medium' }, lightsout: { lv: '6' } };
+  const todayStr = () => window.__today || new Date().toISOString().slice(0, 10);
+  const hashStr = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
+  const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const dailyDays = () => { const d = store.get('daily', null); return (d && d.days) || {}; };
+  const dailyDone = gid => (dailyDays()[todayStr()] || []).includes(gid);
+  const dayFmt = d => d.toISOString().slice(0, 10);
+  function dailyStreak() {
+    const d = dailyDays(); let t = new Date(todayStr() + 'T00:00:00Z'); if (!(d[dayFmt(t)] || []).length) t = new Date(t - 864e5);
+    let n = 0; while ((d[dayFmt(t)] || []).length) { n++; t = new Date(t - 864e5); } return n;
+  }
+  function markDaily(gid) { const d = dailyDays(), k = todayStr(); d[k] = d[k] || []; if (!d[k].includes(gid)) d[k].push(gid); store.set('daily', { days: d }); }
+  const dailyPick = () => DAILY[hashStr('pick' + todayStr()) % DAILY.length];
   function initBig() {
     const apply = on => { if (on) document.documentElement.dataset.big = '1'; else delete document.documentElement.dataset.big; };
     apply(!!store.get('big', false));
@@ -309,25 +355,34 @@
 
     let newFn = null, undoFn = null, rulesHtml = '<p>No rules written yet.</p>';
     const st = $('#st'), rt = $('#rt'), undoBtn = $('#undoBtn');
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const clock = { t0: 0, acc: 0, running: false, iv: null, el: null };
     const optVals = store.get('opt.' + id, {});
+    const defs = {}, isDaily = DAILY.includes(id) && new URLSearchParams(location.search).get('daily') === '1';
+    const dailyDef = key => (DAILY_OPT[id] && DAILY_OPT[id][key] != null) ? DAILY_OPT[id][key] : defs[key];
+    let rng = null; const dailySeed = () => { rng = mulberry(hashStr(todayStr() + id)); };
+    if (isDaily) { dailySeed(); Math.random = () => rng(); }
+    if (DAILY.includes(id)) {
+      $('#newBtn').after(el('a', { class: 'btn', id: 'dailyBtn', href: 'play.html?g=' + id + (isDaily ? '' : '&daily=1'), text: isDaily ? tr('dailyOff') : tr('dailyBtn') }));
+      if (isDaily) $('#opts').before(el('div', { class: 'daily-banner', id: 'dailyBanner', text: '📅 ' + tr('dailyBanner') + ' · ' + todayStr() }));
+    }
 
     // ---- adaptive difficulty: win twice in a row -> up one level; a loss -> down one level ----
     const autoLadders = {};
     const levelIdx = key => { const a = autoLadders[key]; const n = a.ladder.length; const v = store.get('lvl.' + id + '.' + key, null); return v == null ? Math.floor((n - 1) / 2) : clamp(v, 0, n - 1); };
-    const refreshAuto = key => { const a = autoLadders[key]; if (!a || !a.sel) return; const o = [...a.sel.options].find(x => x.value === 'auto'); if (o) o.textContent = tr('auto') + ' · ' + tr('autoNow') + ': ' + a.labels[a.ladder[levelIdx(key)]]; };
+    const refreshAuto = key => { const a = autoLadders[key]; if (!a || !a.sel) return; const o = [...a.sel.options].find(x => x.value === 'auto'); if (o) o.textContent = tr('auto') + ' · ' + tr('autoNow') + ': ' + lab(a.labels[a.ladder[levelIdx(key)]]); };
     function adapt(won) {
       Object.keys(autoLadders).forEach(key => {
         if (optVals[key] !== 'auto') return; const a = autoLadders[key]; let i = levelIdx(key); const streakKey = 'win.' + id + '.' + key; let w = store.get(streakKey, 0);
-        if (won) { w++; if (w >= 2 && i < a.ladder.length - 1) { i++; w = 0; toast(tr('lvlUp') + ' — ' + a.labels[a.ladder[i]], 2600); } else if (w >= 2) w = 0; }
-        else { w = 0; if (i > 0) { i--; toast(tr('lvlDown') + ' — ' + a.labels[a.ladder[i]], 2600); } }
+        if (won) { w++; if (w >= 2 && i < a.ladder.length - 1) { i++; w = 0; toast(tr('lvlUp') + ' — ' + lab(a.labels[a.ladder[i]]), 2600); } else if (w >= 2) w = 0; }
+        else { w = 0; if (i > 0) { i--; toast(tr('lvlDown') + ' — ' + lab(a.labels[a.ladder[i]]), 2600); } }
         store.set('lvl.' + id + '.' + key, i); store.set(streakKey, w); refreshAuto(key);
       });
     }
 
     const ui = {
       root, game, live: false,
-      onNew(fn) { newFn = fn; },
+      onNew(fn) { newFn = isDaily ? () => { dailySeed(); fn(); } : fn; },
       restart() { newFn && newFn(); },
       setUndo(fn) { undoFn = fn; undoBtn.hidden = !fn; },
       undoEnabled(on) { undoBtn.disabled = !on; },
@@ -338,11 +393,12 @@
       option(key, label, choices, def, extra) {
         const ladder = extra && extra.ladder;
         if (ladder) { choices = choices.concat([['auto', tr('auto')]]); autoLadders[key] = { ladder, labels: Object.fromEntries(choices) }; }
-        if (optVals[key] == null) optVals[key] = def;
+        defs[key] = def; if (optVals[key] == null) optVals[key] = def;
         const sel = el('select', { 'aria-label': label });
-        choices.forEach(([v, t]) => sel.append(el('option', { value: v, text: t })));
+        choices.forEach(([v, t]) => sel.append(el('option', { value: v, text: lab(t) })));
         sel.value = String(optVals[key]);
         if (sel.value !== String(optVals[key])) sel.value = String(def);
+        if (isDaily) { sel.value = String(dailyDef(key)); sel.disabled = true; }
         sel.addEventListener('change', () => {
           optVals[key] = sel.value; store.set('opt.' + id, optVals);
           if (ui.live) ui.record(false);
@@ -353,8 +409,8 @@
         if (ladder) refreshAuto(key);
         return sel;
       },
-      opt(key) { const v = optVals[key]; if (v === 'auto' && autoLadders[key]) return autoLadders[key].ladder[levelIdx(key)]; return v; },
-      rawOpt(key) { return optVals[key]; },
+      opt(key) { if (isDaily && key in defs) return dailyDef(key); const v = optVals[key]; if (v === 'auto' && autoLadders[key]) return autoLadders[key].ladder[levelIdx(key)]; return v; },
+      rawOpt(key) { return isDaily && key in defs ? dailyDef(key) : optVals[key]; },
       setOpt(key, v) { optVals[key] = v; store.set('opt.' + id, optVals); },
       // clock helpers: show time in the info bar
       clockEl() { if (!clock.el) { clock.el = el('span', { class: 'clk', html: '⏱ <b>0:00</b>' }); rt.prepend(clock.el); } return clock.el; },
@@ -372,7 +428,7 @@
         parts.forEach(([l, v]) => rt.append(el('span', { html: lab(l) + ' <b>' + v + '</b>' })));
       },
       record(won, o) {
-        o = o || {};
+        o = o || {}; if (isDaily) { o = Object.assign({}, o, { noAdapt: true }); if (won) markDaily(id); }
         const s = loadStats(id);
         s.played++; if (!(o && o.noAdapt)) adapt(won);
         if (won) { s.won++; s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak); } else s.streak = 0;
@@ -388,6 +444,7 @@
       win(title, html, o) {
         ui.stopClock && ui.stopClock();
         if (!(o && o.quiet)) confetti();
+        if (isDaily && dailyDone(id)) html = (html || '') + '<p class="daily-won">📅 ' + esc(tr('dailyDone')) + ' 🔥 ' + dailyStreak() + ' ' + esc(tr('streakLbl')) + '</p>';
         modal({ title: title || 'You win! 🎉', html: html || '', buttons: [{ text: tr('close') }, { text: tr('again'), primary: true, onClick: () => ui.restart() }] });
       },
       lose(title, html) {
@@ -398,7 +455,6 @@
     $('#newBtn').addEventListener('click', () => { if (ui.live) ui.record(false); newFn && newFn(); });
     undoBtn.addEventListener('click', () => undoFn && undoFn());
     undoBtn.hidden = true;
-    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     function rulesBody() {
       const R = window.SEL_RULES, l = getLang(), r = (R && ((R[l] && R[l][id]) || (R.en && R.en[id])));
       if (!r) return rulesHtml;
@@ -434,7 +490,7 @@
     })();
   }
 
-  window.SEL = { GAMES, tr, getLang, gname, gblurb, gtag, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
+  window.SEL = { daily: { list: DAILY, today: todayStr, pick: dailyPick, streak: dailyStreak, done: dailyDone }, GAMES, tr, getLang, gname, gblurb, gtag, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
   document.addEventListener('DOMContentLoaded', () => {
     initTheme(); initBig(); initLang(); initSkin();
     if (document.body.dataset.page === 'play') bootPlay();

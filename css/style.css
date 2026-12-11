@@ -192,3 +192,13 @@ html[dir="rtl"] .rl-steps li::before{left:auto;right:8px}
 html[dir="rtl"] .tile .rank{left:auto;right:10px}
 html[dir="rtl"] .modal,html[dir="rtl"] .rl,html[dir="rtl"] .infobar{text-align:right}
 html[dir="rtl"] .toast{direction:rtl}
+
+/* daily challenge */
+.daily-status{font-weight:800;font-size:1.05rem;margin:4px 0 10px}
+.daily-grid{grid-template-columns:minmax(0,420px)}
+.daily-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.daily-chips .chip{display:inline-block;padding:8px 12px;border:2px solid var(--line);border-radius:999px;background:var(--card,#fff);color:inherit;text-decoration:none;font-weight:700;font-size:.95rem}
+.daily-chips .chip:hover{border-color:var(--accent)}
+.daily-more{font-weight:700;opacity:.8}
+.daily-banner{margin:6px 0;padding:10px 14px;border:2px dashed var(--accent);border-radius:10px;font-weight:800}
+.daily-won{font-weight:800;font-size:1.1rem}

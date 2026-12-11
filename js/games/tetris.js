@@ -1,6 +1,8 @@
 /* Tetris */
 Game.start = function (ui) {
   const { el, store, shuffle } = SEL;
+  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'easy', { ladder: ['easy', 'medium', 'hard'] });
+  const startLv = () => ({ easy: 1, medium: 4, hard: 7 }[ui.opt('lv')] || 1);
   ui.rules(`<p><b>Goal:</b> stack the falling blocks to complete horizontal lines. Don't let the stack reach the top!</p>
   <ul><li><b>← →</b> move · <b>↑ / X</b> rotate · <b>Z</b> rotate back · <b>↓</b> soft drop · <b>Space</b> hard drop · <b>C / Shift</b> hold · <b>P</b> pause.</li>
   <li>On a phone use the on-screen buttons.</li>
@@ -36,7 +38,7 @@ Game.start = function (ui) {
   function cells(p, r = p.r, x = p.x, y = p.y) { const m = ROT[p.t][r], out = []; for (let i = 0; i < m.length; i++) for (let j = 0; j < m.length; j++) if (m[i][j]) out.push([x + j, y + i]); return out; }
   function collide(p, r = p.r, x = p.x, y = p.y) { return cells(p, r, x, y).some(([cx, cy]) => cx < 0 || cx >= W || cy >= H || (cy >= 0 && board[cy][cx])); }
   function newGame() {
-    cancelAnimationFrame(raf); board = Array.from({ length: H }, () => Array(W).fill(null)); bag = []; queue = []; hold = null; canHold = true; score = 0; lines = 0; level = 1; flash = null;
+    cancelAnimationFrame(raf); board = Array.from({ length: H }, () => Array(W).fill(null)); bag = []; queue = []; hold = null; canHold = true; score = 0; lines = 0; level = startLv(); flash = null;
     keys = {}; das = { dir: 0, t: 0, rep: 0 }; ui.live = false; state = 'ready';
     for (let i = 0; i < 4; i++) queue.push(next());
     spawn(queue.shift()); queue.push(next()); show(); size();
@@ -65,7 +67,7 @@ Game.start = function (ui) {
     if (cleared.length) {
       const pts = [0, 100, 300, 500, 800][cleared.length] * level; score += pts; lines += cleared.length; flash = { rows: cleared, t: 0 };
       cleared.forEach(y => { board.splice(y, 1); board.unshift(Array(W).fill(null)); });
-      const nl = 1 + Math.floor(lines / 10); if (nl > level) { level = nl; ui.toast('Level ' + level); }
+      const nl = startLv() + Math.floor(lines / 10); if (nl > level) { level = nl; ui.toast('Level ' + level); }
     }
     if (score > best) { best = score; store.set('tetris.best', best); }
     canHold = true; show();

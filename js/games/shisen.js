@@ -4,7 +4,7 @@ Game.start = function (ui) {
   ui.rules(`<p><b>Goal:</b> remove every tile.</p>
   <ul><li>Tap two tiles with the <b>same face</b> that can be joined by a line with <b>at most two turns</b> (three straight segments). The line may run along the outside of the board but may not cross other tiles.</li>
   <li><b>Hint</b> shows a pair; <b>Shuffle</b> rearranges what is left (3 free shuffles are allowed).</li></ul>`);
-  ui.option('size', 'Board', [['s', 'Small 10 × 6'], ['m', 'Medium 12 × 7'], ['l', 'Large 14 × 8']], 'm');
+  ui.option('size', 'Board', [['s', 'Small 10 × 6 (easy)'], ['m', 'Medium 12 × 7'], ['l', 'Large 14 × 8 (hard)']], 'm');
   ui.css(MJ.CSS + `.shb{position:relative;margin:8px auto;user-select:none;-webkit-user-select:none}
   .shb .mjt{box-shadow:1px 2px 0 #8d7a49,2px 3px 5px rgba(0,0,0,.3)}
   .shb svg{position:absolute;inset:0;pointer-events:none;z-index:1000;overflow:visible}

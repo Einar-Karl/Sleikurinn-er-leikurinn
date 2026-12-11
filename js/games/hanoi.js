@@ -5,7 +5,7 @@ Game.start = function (ui) {
   .hn .peg{position:relative;height:260px;background:var(--bg2);border:3px solid var(--line);border-radius:10px;display:flex;flex-direction:column-reverse;align-items:center;padding-bottom:6px;gap:3px;cursor:pointer;overflow:hidden}
   .hn .peg::before{content:"";position:absolute;bottom:0;top:18px;left:50%;width:10px;margin-left:-5px;background:#8a5a14;border-radius:5px;z-index:0}
   .hn .peg.sel{box-shadow:0 0 0 4px #ffd54a}.hn .peg .d{position:relative;z-index:1;height:24px;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.35);display:grid;place-items:center;font-weight:800;color:#fff;font-size:.8rem}`);
-  ui.option('n', 'Discs', [['3', '3 discs'], ['4', '4 discs'], ['5', '5 discs'], ['6', '6 discs'], ['7', '7 discs']], '4', { ladder: ['3', '4', '5', '6', '7'] });
+  ui.option('n', 'Discs', [['3', '3 discs (easy)'], ['4', '4 discs'], ['5', '5 discs (medium)'], ['6', '6 discs'], ['7', '7 discs (hard)']], '4', { ladder: ['3', '4', '5', '6', '7'] });
   const wrap = el('div', { class: 'hn' }); ui.root.append(wrap); let n, pegs, sel, moves, hist;
   function newGame() { n = +ui.opt('n') || 4; pegs = [Array.from({ length: n }, (_, i) => n - i), [], []]; sel = null; moves = 0; hist = []; ui.live = false; ui.setUndo(undo); render(); ui.status('Move the whole tower to the right-hand peg. A disc may only sit on a bigger one.'); }
   function render() {

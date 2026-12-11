@@ -4,7 +4,7 @@ Game.start = function (ui) {
   ui.css(`.sl{display:grid;gap:5px;width:min(100%,420px);aspect-ratio:1;margin:8px auto;padding:8px;background:#3b2410;border-radius:12px;box-shadow:var(--shadow)}
   .sl button{border:0;border-radius:8px;font-weight:800;font-size:clamp(1.2rem,7vw,2.2rem);background:linear-gradient(160deg,#ffd98a,#e39b2d);color:#3b2410;box-shadow:0 3px 0 #8a5a14;cursor:pointer;padding:0}
   .sl button.ok{background:linear-gradient(160deg,#bfe9a0,#5fb84a);box-shadow:0 3px 0 #2f7a24}.sl button.e{visibility:hidden}`);
-  ui.option('n', 'Size', [['3', '3 × 3 (8 tiles)'], ['4', '4 × 4 (15 tiles)'], ['5', '5 × 5 (24 tiles)']], '4', { ladder: ['3', '4', '5'] });
+  ui.option('n', 'Size', [['3', '3 × 3 (easy)'], ['4', '4 × 4 (medium)'], ['5', '5 × 5 (hard)']], '4', { ladder: ['3', '4', '5'] });
   const wrap = el('div', { class: 'sl' }); ui.root.append(wrap); let n, b, moves, hist, started;
   const solved = () => b.every((v, i) => v === (i + 1) % (n * n));
   function newGame() {

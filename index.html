@@ -29,6 +29,12 @@
     <div class="jump"><a class="pill" style="background:var(--accent)" href="#asia" data-i="asiaPill">🀄 Top 10 for Korea &amp; Japan</a><a class="pill" href="#cards" data-i="pillCards">♠ Top 10 card games</a><a class="pill alt" href="#simple" data-i="pillSimple">🧩 Top 10 simple games</a><a class="pill" href="#more" data-i="pillMore">🎲 More classics</a></div>
   </div>
 
+  <section class="cat daily" id="daily">
+    <h2 data-i="daily">Daily challenge</h2>
+    <p class="sub" data-i="dailySub"></p>
+    <div id="dailyBox"></div>
+  </section>
+
   <section class="cat asia" id="asia">
     <h2 data-i="asia">Top 10 for Korea &amp; Japan</h2>
     <p class="sub" data-i="asiaSub"></p>
@@ -71,6 +77,16 @@ document.addEventListener('DOMContentLoaded', function () {
       grid.append(a);
     });
   });
+  (function () {
+    var D = S.daily, gid = D.pick(), g = S.GAMES.find(function (x) { return x.id === gid; }), box = S.$('#dailyBox');
+    var a = S.el('a', { class: 'tile', href: 'play.html?g=' + gid + '&daily=1', style: '--h:' + g.hue },
+      S.el('div', { class: 'art' }, S.el('span', { text: g.icon })),
+      S.el('div', { class: 'info' }, S.el('h3', { text: S.gname(g) }), S.el('p', { text: S.gblurb(g) }), S.el('span', { class: 'playbtn', text: S.tr('dailyPlay') })));
+    box.append(S.el('div', { class: 'daily-status', text: '\uD83D\uDD25 ' + D.streak() + ' ' + S.tr('streakLbl') + ' \u00B7 ' + (D.done(gid) ? S.tr('doneToday') : S.tr('notYet')) }), S.el('div', { class: 'grid daily-grid' }, a));
+    var chips = S.el('div', { class: 'daily-chips' }, S.el('span', { class: 'daily-more', text: S.tr('moreDaily') + ':' }));
+    D.list.forEach(function (id) { if (id === gid) return; var x = S.GAMES.find(function (q) { return q.id === id; }); chips.append(S.el('a', { class: 'chip', href: 'play.html?g=' + id + '&daily=1', text: x.icon + ' ' + S.gname(x) + (D.done(id) ? ' \u2713' : '') })); });
+    box.append(chips);
+  })();
   S.$$('[data-i]').forEach(function (e) { var k = e.dataset.i; if (k === 'asiaPill') e.textContent = '🀄 ' + S.tr('asia'); else e.innerHTML = S.tr(k); });
   var hr = S.$('.hero h1'); hr.innerHTML = ''; hr.append(S.tr('h1a'), S.el('span', { text: S.tr('h1b') }));
   S.$('.hero p').textContent = S.tr('hero');
