@@ -14,8 +14,8 @@ Game.start = function (ui) {
   }
   function nbrs(i) { const r = (i / n) | 0, c = i % n, o = []; if (r > 0) o.push(i - n); if (r < n - 1) o.push(i + n); if (c > 0) o.push(i - 1); if (c < n - 1) o.push(i + 1); return o; }
   function render() {
-    wrap.style.gridTemplateColumns = `repeat(${n},1fr)`; wrap.innerHTML = '';
-    b.forEach((v, i) => wrap.append(el('button', { class: v === 0 ? 'e' : v === (i + 1) % (n * n) ? 'ok' : '', text: v ? String(v) : '', 'aria-label': v ? 'Tile ' + v : 'Gap', onclick: () => tap(i) })));
+    wrap.style.gridTemplateColumns = `repeat(${n},1fr)`; wrap.dataset.nopop = '1';
+    SEL.flipRender(wrap, () => { wrap.innerHTML = ''; b.forEach((v, i) => wrap.append(el('button', { class: v === 0 ? 'e' : v === (i + 1) % (n * n) ? 'ok' : '', text: v ? String(v) : '', 'data-k': v ? String(v) : '', 'aria-label': v ? 'Tile ' + v : 'Gap', onclick: () => tap(i) }))); });
     ui.showScore([['Moves', moves]]); ui.undoEnabled(hist.length > 0);
   }
   function tap(i) {

@@ -69,6 +69,7 @@
     get(k, d) { try { const v = localStorage.getItem('sel.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('sel.' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
   };
+  if (window.__fast) document.documentElement.dataset.fast = '1'; if (window.__motion) document.documentElement.dataset.motion = '1';
   const rand = n => Math.floor(Math.random() * n);
   const pick = a => a[rand(a.length)];
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -269,6 +270,7 @@
   // ---- daily leaderboard (optional: needs a Supabase project, see supabase/daily_scores.sql) ----
   const LB_LOWER = ['freecell', 'pyramid', 'nonogram', 'sliding', 'lightsout', 'mahjong', 'shisen', 'sudoku', 'memory', 'minesweeper'];
   const LB_TIME = ['freecell', 'nonogram', 'mahjong', 'shisen', 'sudoku', 'memory', 'minesweeper'];
+  const BEST_CEL = ['snake', 'tetris', 'breakout', 'simon', 'blackjack'];
   const SCORE_DAILY = ['snake', 'tetris', '2048'];
   const lbCfg = () => { const n = window.SEL_NET; if (!n || !n.url || !n.key) return null; return { rest: n.url.replace(/^ws(s?):/, 'http$1:').replace(/\/realtime\/v1\/websocket.*$/, ''), key: n.key }; };
   const lbReq = (path, opt) => { const c = lbCfg(); return fetch(c.rest + '/rest/v1/' + path, Object.assign({ headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json' } }, opt)); };
@@ -332,19 +334,105 @@
     if (first) first.focus();
     return close;
   }
-  function confetti() {
+  // ---------- motion, sound and celebration ----------
+  const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const motionOn = () => !reducedMotion() && (!window.__fast || !!window.__motion);
+  let actx = null;
+  const soundOn = () => store.get('sound', true) !== false;
+  function tone(freq, t0, dur, type, vol) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + t0;
+      o.type = type || 'triangle'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .12, t + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + .05);
+    } catch (e) { /* audio is optional */ }
+  }
+  function playSound(kind) {
+    if (!soundOn()) return;
+    if (kind === 'win') { [523, 659, 784, 1047].forEach((f, k) => tone(f, k * .11, .28)); [784, 988, 1175].forEach(f => tone(f, .5, .7, 'sine', .08)); }
+    else if (kind === 'best') [659, 880, 1175].forEach((f, k) => tone(f, k * .1, .3));
+    else if (kind === 'lose') [392, 330, 262].forEach((f, k) => tone(f, k * .16, .35, 'sine', .1));
+  }
+  // confetti: two cannons from the bottom corners plus a shower from the top
+  function confetti(mode) {
+    if (reducedMotion()) return;
     let c = $('#confetti');
     if (!c) { c = el('canvas', { id: 'confetti' }); document.body.append(c); }
-    c.width = innerWidth; c.height = innerHeight;
-    const g = c.getContext('2d');
-    const cols = ['#e6317d', '#6b3fe0', '#ffd54a', '#2ecc71', '#29b6f6', '#ff7043'];
-    const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, s: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: pick(cols) }));
-    let f = 0;
+    const W = c.width = innerWidth, H = c.height = innerHeight, g = c.getContext('2d');
+    const cols = ['#e6317d', '#6b3fe0', '#ffd54a', '#2ecc71', '#29b6f6', '#ff7043', '#ffffff'];
+    const small = mode === 'small', ps = [], mk = (x, y, ang, sp) => ({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, s: 6 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: cols[Math.floor(Math.random() * cols.length)], shape: Math.floor(Math.random() * 3), ph: Math.random() * 6, life: 0 });
+    const cannon = Math.round((small ? 28 : 80)), shower = small ? 0 : 70;
+    for (let k = 0; k < cannon; k++) { ps.push(mk(W * .04, H + 6, -Math.PI / 2 + .55 + (Math.random() - .5) * .45, (H / 45) * (.6 + Math.random() * .7))); ps.push(mk(W * .96, H + 6, -Math.PI / 2 - .55 + (Math.random() - .5) * .45, (H / 45) * (.6 + Math.random() * .7))); }
+    for (let k = 0; k < shower; k++) { const q = mk(Math.random() * W, -20 - Math.random() * H * .6, Math.PI / 2, 1.5 + Math.random() * 2.5); q.vx = (Math.random() - .5) * 2; ps.push(q); }
+    const MAXL = small ? 130 : 230; let alive = true;
     (function tick() {
-      g.clearRect(0, 0, c.width, c.height);
-      ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6); g.restore(); });
-      if (++f < 220) requestAnimationFrame(tick); else c.remove();
+      g.clearRect(0, 0, W, H); let n = 0;
+      ps.forEach(p => {
+        if (p.life > MAXL || p.y > H + 40) return; n++; p.life++;
+        p.vy += .22; p.vx *= .992; p.vy *= .992; p.x += p.vx + Math.sin(p.life * .1 + p.ph) * .6; p.y += p.vy; p.r += p.vr;
+        g.save(); g.globalAlpha = Math.min(1, (MAXL - p.life) / 30); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c;
+        if (p.shape === 0) g.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6); else if (p.shape === 1) { g.beginPath(); g.arc(0, 0, p.s / 2.4, 0, 6.3); g.fill(); } else g.fillRect(-p.s / 6, -p.s, p.s / 3, p.s * 2);
+        g.restore();
+      });
+      if (n && alive) requestAnimationFrame(tick); else c.remove();
     })();
+  }
+  let lastCel = 0;
+  // kind: 'win' (big), 'best' (new personal best), 'small'
+  function celebrate(kind) {
+    const now = Date.now(); if (now - lastCel < 1500) return; lastCel = now;
+    playSound(kind === 'best' ? 'best' : 'win');
+    const old = $('#celebrate'); if (old) old.remove();
+    const b = el('div', { id: 'celebrate', 'aria-hidden': 'true' }, el('span', { class: 'cel-ring' }), el('span', { class: 'cel-emoji', text: kind === 'best' ? '🏅' : '🏆' }));
+    document.body.append(b); setTimeout(() => b.remove(), 1900);
+    const game = $('#game'); if (game && motionOn()) { game.classList.remove('won'); void game.offsetWidth; game.classList.add('won'); setTimeout(() => game.classList.remove('won'), 1500); }
+    confetti(kind === 'win' ? 'full' : 'small');
+  }
+  function sadShake() {
+    playSound('lose'); const game = $('#game'); if (!game || !motionOn()) return;
+    game.classList.remove('shake'); void game.offsetWidth; game.classList.add('shake'); setTimeout(() => game.classList.remove('shake'), 600);
+  }
+  // pop-in for board cells / stones / tiles that changed since the last render (works with games that rebuild their DOM)
+  function initMotion(root) {
+    if (!window.MutationObserver) return;
+    const sigs = new Map();
+    const sigOf = n => n.nodeName + '|' + String(n.getAttribute('class') || '') + '|' + (n.textContent || '').slice(0, 14) + '|' + String(n.getAttribute('style') || '').slice(0, 80);
+    const pathOf = n => { const a = []; while (n && n !== root) { const q = n.parentElement; if (!q) return null; a.push(Array.prototype.indexOf.call(q.children, n)); n = q; } return a.reverse().join('/'); };
+    const okEl = k => { if (!(k instanceof Element) || k.closest('svg,canvas,.cardtable,[data-nopop],#confetti')) return false; const r = k.getBoundingClientRect(); if (r.width > 170 || r.height > 170 || !r.width) return false; const cs = getComputedStyle(k); return cs.position !== 'absolute' && cs.position !== 'fixed'; };
+    const pop = k => k.animate([{ transform: 'scale(.55)', opacity: .25 }, { transform: 'scale(1.14)', opacity: 1, offset: .55 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'ease-out', composite: 'add' });
+    new MutationObserver(muts => {
+      if (!motionOn()) return;
+      const targets = new Set(); muts.forEach(m => { if (m.target.nodeType === 1 && (m.addedNodes.length || m.removedNodes.length)) targets.add(m.target); else if (m.target.nodeType === 3 && m.target.parentElement) targets.add(m.target.parentElement); });
+      const hit = [];
+      targets.forEach(P => {
+        if (P !== root && !root.contains(P)) return; const key = P === root ? '' : pathOf(P); if (key == null) return;
+        const kids = Array.from(P.children), now = kids.map(sigOf), prev = sigs.get(key); sigs.set(key, now);
+        if (!kids.length) { const ls = 'L' + key, v = P.nodeName + '|' + (P.textContent || ''); const pv = sigs.get(ls); sigs.set(ls, v); if (pv !== undefined && pv !== v && P !== root && okEl(P)) hit.push(P); return; }
+        if (!prev) return;
+        const ch = []; kids.forEach((k, ix) => { if (prev[ix] !== now[ix]) ch.push(k); });
+        if (ch.length && ch.length <= 6 && ch.length <= Math.max(3, kids.length * .4)) ch.forEach(k => { if (okEl(k)) hit.push(k); });
+      });
+      hit.slice(0, 12).forEach(pop);
+    }).observe(root, { childList: true, subtree: true });
+  }
+  // slide animation for games with keyed tiles: elements carry data-k; rebuild() re-creates them
+  function flipRender(container, rebuild) {
+    const first = new Map(); if (motionOn()) container.querySelectorAll('[data-k]').forEach(e => first.set(e.dataset.k, e.getBoundingClientRect()));
+    rebuild(); if (!first.size) return;
+    container.querySelectorAll('[data-k]').forEach(e => {
+      const f = first.get(e.dataset.k); if (!f) return; const l = e.getBoundingClientRect(), dx = f.left - l.left, dy = f.top - l.top;
+      if (Math.abs(dx) + Math.abs(dy) > 2) e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    });
+  }
+  const SOUNDT = {
+    en: 'Sound', fr: 'Son', de: 'Ton', ja: '音', ko: '소리', zh: '声音', es: 'Sonido', hi: 'ध्वनि', ar: 'الصوت',
+  };
+  Object.keys(SOUNDT).forEach(l => { (T[l] || (T[l] = {})).soundLbl = SOUNDT[l]; });
+  function initSound() {
+    const big = $('#bigBtn'); if (!big || $('#soundBtn')) return;
+    const b = el('button', { class: 'icon-btn', id: 'soundBtn', type: 'button' }); const paint = () => { b.textContent = soundOn() ? '🔊' : '🔇'; b.title = b.ariaLabel = tr('soundLbl'); b.setAttribute('aria-pressed', String(soundOn())); };
+    b.addEventListener('click', () => { store.set('sound', !soundOn()); paint(); if (soundOn()) playSound('best'); }); paint(); big.before(b);
   }
 
   // ---- stats ----
@@ -390,7 +478,7 @@
     const ui = {
       root, game, live: false,
       onNew(fn) { newFn = isDaily ? () => { dailySeed(); fn(); } : fn; },
-      restart() { newFn && newFn(); },
+      restart() { endTok++; newFn && newFn(); },
       setUndo(fn) { undoFn = fn; undoBtn.hidden = !fn; },
       undoEnabled(on) { undoBtn.disabled = !on; },
       status(html) { st.innerHTML = html; },
@@ -447,20 +535,23 @@
         if (won) { s.won++; s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak); } else s.streak = 0;
         if (o.metric != null && (o.onlyWin ? won : true)) {
           const better = s.best == null || (o.lower ? o.metric < s.best : o.metric > s.best);
+          if (better && s.best != null && BEST_CEL.includes(id) && o.metric > 0) setTimeout(() => celebrate('best'), 200);
           if (better) { s.best = o.metric; s.bestLabel = o.label || 'Best'; s.lower = !!o.lower; s.fmt = o.fmt || ''; }
         }
         store.set('stats.' + id, s);
         ui.live = false;
         return s;
       },
-      toast, modal, confetti,
+      toast, modal, confetti: () => celebrate('win'),
       win(title, html, o) {
         ui.stopClock && ui.stopClock();
-        if (!(o && o.quiet)) confetti();
-        endModal(title || 'You win! 🎉', html, true);
+        const my = ++endTok; if (!(o && o.quiet)) celebrate('win');
+        later(my, () => endModal(title || 'You win! 🎉', html, true), 950);
       },
-      lose(title, html) { endModal(title || 'Game over', html, false); },
+      lose(title, html) { const my = ++endTok; sadShake(); later(my, () => endModal(title || 'Game over', html, false), 450); },
     };
+    let endTok = 0;
+    const later = (my, fn, ms) => { if (window.__fast || !motionOn()) { fn(); return; } setTimeout(() => { if (my === endTok) fn(); }, ms); };
 
     const fmtRes = r => r.fmt === 'time' ? fmtTime(r.metric) : r.metric;
     function shareData() {
@@ -498,7 +589,7 @@
       modal({ title, html: wrap, buttons });
     }
 
-    $('#newBtn').addEventListener('click', () => { if (ui.live) ui.record(false); newFn && newFn(); });
+    $('#newBtn').addEventListener('click', () => { endTok++; if (ui.live) ui.record(false); newFn && newFn(); });
     undoBtn.addEventListener('click', () => undoFn && undoFn());
     undoBtn.hidden = true;
     function rulesBody() {
@@ -532,14 +623,15 @@
         if (isDaily) { if (!window.SEL_NET) await load('js/net-config.js').catch(() => {}); if (lbCfg()) $('#dailyBtn').after(el('button', { class: 'btn', id: 'lbBtn', text: tr('lbBtn'), onclick: showBoard })); }
         await load('js/games/' + id + '.js');
         if (window.__fast) window.__ui = ui; // test hook
+        initMotion(root);
         window.Game.start(ui);
       } catch (e) { console.error(e); root.innerHTML = '<p class="notice">Sorry — this game failed to load: ' + e.message + '</p>'; }
     })();
   }
 
-  window.SEL = { daily: { list: DAILY, today: todayStr, pick: dailyPick, streak: dailyStreak, done: dailyDone }, GAMES, tr, getLang, gname, gblurb, gtag, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
+  window.SEL = { flipRender, celebrate, motionOn, daily: { list: DAILY, today: todayStr, pick: dailyPick, streak: dailyStreak, done: dailyDone }, GAMES, tr, getLang, gname, gblurb, gtag, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
   document.addEventListener('DOMContentLoaded', () => {
-    initTheme(); initBig(); initLang(); initSkin();
+    initTheme(); initBig(); initLang(); initSkin(); initSound();
     if (document.body.dataset.page === 'play') bootPlay();
   });
 })();

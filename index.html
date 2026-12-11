@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', function () {
   Object.keys(grids).forEach(function (cat) {
     var grid = S.$(grids[cat]);
     S.GAMES.filter(function (g) { return g.cat === cat; }).forEach(function (g, i) {
-      var a = S.el('a', { class: 'tile', href: 'play.html?g=' + g.id, style: '--h:' + g.hue },
+      var a = S.el('a', { class: 'tile', href: 'play.html?g=' + g.id, style: '--h:' + g.hue + ';--i:' + i },
         S.el('div', { class: 'art' }, S.el('span', { text: g.icon }), S.el('span', { class: 'rank', text: '#' + (i + 1) })),
         S.el('div', { class: 'info' }, S.el('h3', { text: S.gname(g) }), S.el('p', { text: S.gblurb(g) }), S.el('div', { class: 'meta', text: g.tag ? S.gtag(g) : '' }), S.el('span', { class: 'playbtn', text: S.tr('play') })));
       grid.append(a);

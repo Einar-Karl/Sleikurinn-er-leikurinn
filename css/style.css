@@ -213,3 +213,29 @@ html[dir="rtl"] .toast{direction:rtl}
 .lb-list{margin:8px 0 0;padding-left:1.6em}.lb-list li{padding:4px 0;font-size:1.05rem}.lb-list span{float:right;font-weight:800}
 html[dir="rtl"] .lb-list span{float:left}
 .lb-row{display:block;margin:10px 0 0;font-weight:700}.lb-nick{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;max-width:100%}
+
+/* ---------- motion: smooth, natural, never required ---------- */
+.btn,.icon-btn,.pill{transition:transform .12s ease,box-shadow .15s ease,background-color .15s,border-color .15s}
+.btn:active:not(:disabled),.icon-btn:active,.pill:active{transform:translateY(1px) scale(.97)}
+@media (hover:hover){.btn:hover:not(:disabled){transform:translateY(-1px)}}
+.modal{animation:modalIn .3s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+.toast{animation:toastIn .25s ease-out}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+body[data-page=home] .tile{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*40ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.tile{transition:transform .18s ease,box-shadow .18s ease}
+@media (hover:hover){.tile:hover{transform:translateY(-4px)}}
+#game{animation:gameIn .35s ease-out}
+@keyframes gameIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#game.won{animation:wonGlow 1.4s ease-out}
+@keyframes wonGlow{0%{filter:none}25%{filter:brightness(1.1) drop-shadow(0 0 18px gold)}100%{filter:none}}
+#game.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+#celebrate{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:260;overflow:hidden}
+#celebrate .cel-emoji{grid-area:1/1;font-size:clamp(90px,26vw,170px);animation:celPop 1.8s cubic-bezier(.2,1.2,.3,1) both;filter:drop-shadow(0 8px 20px rgba(0,0,0,.35))}
+@keyframes celPop{0%{transform:scale(.2) rotate(-18deg);opacity:0}25%{transform:scale(1.25) rotate(6deg);opacity:1}40%{transform:scale(1) rotate(0)}80%{transform:scale(1.04);opacity:1}100%{transform:scale(.9) translateY(-30px);opacity:0}}
+#celebrate .cel-ring{grid-area:1/1;width:30vmin;height:30vmin;border-radius:50%;border:6px solid gold;animation:celRing 1.1s ease-out both}
+@keyframes celRing{from{transform:scale(.3);opacity:.9}to{transform:scale(3.4);opacity:0}}
+html[data-fast]:not([data-motion]) *,html[data-fast]:not([data-motion]) *::before{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important;scroll-behavior:auto!important}#celebrate .cel-emoji{animation:none;opacity:1}}

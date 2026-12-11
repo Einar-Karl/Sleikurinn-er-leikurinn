@@ -9,8 +9,8 @@ Game.start = function (ui) {
   const wrap = el('div', { class: 'hn' }); ui.root.append(wrap); let n, pegs, sel, moves, hist;
   function newGame() { n = +ui.opt('n') || 4; pegs = [Array.from({ length: n }, (_, i) => n - i), [], []]; sel = null; moves = 0; hist = []; ui.live = false; ui.setUndo(undo); render(); ui.status('Move the whole tower to the right-hand peg. A disc may only sit on a bigger one.'); }
   function render() {
-    wrap.innerHTML = ''; pegs.forEach((p, i) => { const pe = el('button', { class: 'peg' + (sel === i ? ' sel' : ''), 'aria-label': 'Peg ' + (i + 1), onclick: () => tap(i), style: 'border:3px solid var(--line)' });
-      p.forEach(d => pe.append(el('div', { class: 'd', style: `width:${28 + d * (62 / n)}%;background:hsl(${d * 360 / (n + 1)} 70% 45%)`, text: String(d) }))); wrap.append(pe); });
+    wrap.dataset.nopop = '1'; SEL.flipRender(wrap, () => { wrap.innerHTML = ''; pegs.forEach((p, i) => { const pe = el('button', { class: 'peg' + (sel === i ? ' sel' : ''), 'aria-label': 'Peg ' + (i + 1), onclick: () => tap(i), style: 'border:3px solid var(--line)' });
+      p.forEach(d => pe.append(el('div', { class: 'd', 'data-k': String(d), style: `width:${28 + d * (62 / n)}%;background:hsl(${d * 360 / (n + 1)} 70% 45%)`, text: String(d) }))); wrap.append(pe); }); });
     ui.showScore([['Moves', moves], ['Best possible', (1 << n) - 1]]); ui.undoEnabled(hist.length > 0);
   }
   function tap(i) {

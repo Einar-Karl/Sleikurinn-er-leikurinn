@@ -85,7 +85,10 @@
         e.classList.toggle('dim', !!it.dim);
         seen.add(it.c.id);
       }
-      for (const [id, e] of this.els) if (!seen.has(id)) { e.remove(); this.els.delete(id); }
+      for (const [id, e] of this.els) if (!seen.has(id)) {
+        this.els.delete(id);
+        if (window.SEL && SEL.motionOn()) { e.style.pointerEvents = 'none'; e.style.transition = 'opacity .2s ease, transform .2s ease'; e.style.opacity = '0'; e.style.transform = 'scale(.7)'; setTimeout(() => e.remove(), 220); } else e.remove();
+      }
     }
     clear() { this.els.forEach(e => e.remove()); this.els.clear(); }
     hintCards(ids) { ids.forEach(id => { const e = this.els.get(id); if (e) { e.classList.remove('hint'); void e.offsetWidth; e.classList.add('hint'); } }); }
