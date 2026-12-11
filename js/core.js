@@ -36,6 +36,10 @@
     { id: 'memory', name: 'Memory Match', cat: 'simple', icon: '🧠', hue: 170, blurb: 'Flip cards and find all the matching pairs.', tag: 'memory' },
     { id: 'breakout', name: 'Breakout', cat: 'simple', icon: '🧨', hue: 195, blurb: 'Bounce the ball, smash the bricks, keep it alive.', tag: 'arcade', noWins: true },
     { id: 'reversi', net: true, name: 'Reversi', cat: 'simple', icon: '⚫', hue: 100, blurb: 'Flank your opponent’s discs to flip them. Othello rules.', tag: 'vs computer' },
+    // ---- More classics ----
+    { id: 'checkers', net: true, name: 'Checkers (Draughts)', ja: 'チェッカー', ko: '체커', cat: 'more', icon: '🔴', hue: 8, blurb: 'Jump and capture, reach the far side to crown a king. Captures are compulsory.', jaBlurb: '相手の駒を飛び越えて取ろう。向こう端で王様に。取れるときは必ず取ります。', koBlurb: '상대 말을 뛰어넘어 잡고, 끝까지 가면 왕이 됩니다. 잡을 수 있으면 반드시 잡아야 해요.', tag: '1–2 players' },
+    { id: 'mancala', net: true, name: 'Mancala', ja: 'マンカラ', ko: '만칼라', cat: 'more', icon: '🪨', hue: 28, blurb: 'Sow seeds around the board and collect the most in your store.', jaBlurb: 'タネをまいて、自分の倉にたくさん集めよう。', koBlurb: '씨앗을 나눠 뿌리고 내 창고에 가장 많이 모으세요.', tag: '1–2 players' },
+    { id: 'pegsolitaire', name: 'Peg Solitaire', ja: 'ペグソリティア', ko: '페그 솔리테어', cat: 'more', icon: '📍', hue: 45, blurb: 'Jump pegs over each other until only one is left.', jaBlurb: '駒を飛び越えて取り、最後の1個を目指すパズル。', koBlurb: '말을 뛰어넘어 하나만 남기는 퍼즐.', tag: '1 player' },
   ];
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -86,44 +90,44 @@
   const LANGS = ['en', 'ja', 'ko', 'zh', 'fr', 'de'];
   const T = {
     en: { newGame: 'New game', rules: 'Rules', stats: 'Stats', undo: '↶ Undo', all: 'All games', close: 'Close', again: 'Play again', how: 'how to play', statsOf: 'statistics',
-      h1a: 'Free games. ', h1b: 'No sign-up. No fuss.', hero: 'Thirty classic games that run right in your browser — on your phone, tablet or desktop. Pick one and start playing in one tap.',
+      h1a: 'Free games. ', h1b: 'No sign-up. No fuss.', hero: 'Thirty-three classic games that run right in your browser — on your phone, tablet or desktop. Pick one and start playing in one tap.',
       asia: 'Top 10 for Korea & Japan', asiaSub: 'Mahjong, Go-Stop, Go, Gomoku and other favourites — big, calm and easy to read.',
       cards: 'Top 10 card games', cardsSub: 'From solitaire classics to trick-takers and poker.', simple: 'Top 10 simple games', simpleSub: 'Puzzles, arcade favourites and board-game classics.',
       foot: 'Progress and statistics are stored only in your browser.', big: 'Large text', auto: 'Auto (adapts to you)', lvlUp: 'Level up ▲', lvlDown: 'Level down ▼', autoNow: 'now', online: 'Online — play a friend', createRoom: 'Create room', joinRoom: 'Join', roomCode: 'Room code', enterCode: 'Enter code', shareLink: 'Invite link', copy: 'Copy link', copied: 'Link copied', waitingFriend: 'Waiting for your friend to join…', connecting: 'Connecting…', connected: 'Connected! ', opponentLeft: 'Your opponent left or lost connection.', roomFull: 'That room is already full.', noRoom: 'No such room — check the code.', localOnly: 'Online server not set up — rooms work between tabs on this device only.', cancel: 'Cancel', youFirst: 'You play first', youSecond: 'You play second', rematchSent: 'New game started', oppNew: 'Your opponent started a new game.', oppTurn: 'Waiting for your opponent…' },
     ja: { newGame: '新しいゲーム', rules: 'ルール', stats: '成績', undo: '↶ 元に戻す', all: 'ゲーム一覧', close: '閉じる', again: 'もう一度', how: '遊び方', statsOf: '成績',
-      h1a: '無料で遊べる。', h1b: '登録なし、インストールなし。', hero: 'ブラウザでそのまま遊べる定番ゲーム30種。スマホ・タブレット・パソコンで、ワンタップで始められます。',
+      h1a: '無料で遊べる。', h1b: '登録なし、インストールなし。', hero: 'ブラウザでそのまま遊べる定番ゲーム33種。スマホ・タブレット・パソコンで、ワンタップで始められます。',
       asia: '日本・韓国で人気のゲーム TOP10', asiaSub: '麻雀、花札、囲碁、五目並べなど。大きな文字で見やすく、ゆったり遊べます。',
       cards: 'トランプゲーム TOP10', cardsSub: 'ソリティアからハートやポーカーまで。', simple: 'シンプルなゲーム TOP10', simpleSub: 'パズル、アーケード、ボードゲームの定番。',
       foot: '成績や設定はお使いのブラウザにのみ保存されます。', big: '大きな文字', auto: '自動 (腕前に合わせる)', lvlUp: 'レベルアップ ▲', lvlDown: 'レベルダウン ▼', autoNow: '現在', online: 'オンライン対戦 (友だちと)', createRoom: '部屋を作る', joinRoom: '参加', roomCode: '部屋コード', enterCode: 'コードを入力', shareLink: '招待リンク', copy: 'リンクをコピー', copied: 'コピーしました', waitingFriend: '友だちの参加を待っています…', connecting: '接続中…', connected: '接続しました! ', opponentLeft: '相手が退出したか、接続が切れました。', roomFull: 'その部屋は満員です。', noRoom: '部屋が見つかりません。コードを確認してください。', localOnly: 'オンラインサーバー未設定です。この端末のタブ間でのみ遊べます。', cancel: 'キャンセル', youFirst: 'あなたが先手です', youSecond: 'あなたが後手です', rematchSent: '新しいゲームを開始しました', oppNew: '相手が新しいゲームを始めました。', oppTurn: '相手の番です…' },
     ko: { newGame: '새 게임', rules: '규칙', stats: '기록', undo: '↶ 되돌리기', all: '전체 게임', close: '닫기', again: '다시 하기', how: '게임 방법', statsOf: '기록',
-      h1a: '무료 게임. ', h1b: '가입도 설치도 필요 없어요.', hero: '브라우저에서 바로 즐기는 고전 게임 30가지. 휴대폰, 태블릿, PC에서 한 번의 터치로 시작하세요.',
+      h1a: '무료 게임. ', h1b: '가입도 설치도 필요 없어요.', hero: '브라우저에서 바로 즐기는 고전 게임 33가지. 휴대폰, 태블릿, PC에서 한 번의 터치로 시작하세요.',
       asia: '한국·일본 인기 게임 TOP 10', asiaSub: '마작, 고스톱, 바둑, 오목 등. 큰 글씨로 편안하게 즐기세요.',
       cards: '카드 게임 TOP 10', cardsSub: '솔리테어부터 하트, 포커까지.', simple: '간단한 게임 TOP 10', simpleSub: '퍼즐, 아케이드, 보드게임 명작.',
       foot: '기록과 설정은 이 브라우저에만 저장됩니다.', big: '큰 글씨', auto: '자동 (실력에 맞춤)', lvlUp: '난이도 올림 ▲', lvlDown: '난이도 내림 ▼', autoNow: '현재', online: '온라인 대전 (친구와)', createRoom: '방 만들기', joinRoom: '입장', roomCode: '방 코드', enterCode: '코드 입력', shareLink: '초대 링크', copy: '링크 복사', copied: '복사했어요', waitingFriend: '친구가 들어오길 기다리는 중…', connecting: '연결 중…', connected: '연결되었습니다! ', opponentLeft: '상대방이 나갔거나 연결이 끊겼습니다.', roomFull: '방이 가득 찼습니다.', noRoom: '방을 찾을 수 없어요. 코드를 확인하세요.', localOnly: '온라인 서버가 설정되지 않아 이 기기의 탭끼리만 가능합니다.', cancel: '취소', youFirst: '당신이 선공입니다', youSecond: '당신이 후공입니다', rematchSent: '새 게임을 시작했어요', oppNew: '상대방이 새 게임을 시작했습니다.', oppTurn: '상대방 차례입니다…' },
     zh: { newGame: '新游戏', rules: '规则', stats: '统计', undo: '↶ 撤销', all: '全部游戏', close: '关闭', again: '再来一局', how: '玩法', statsOf: '统计',
-      h1a: '免费游戏。', h1b: '无需注册，无需安装。', hero: '30款经典游戏，直接在浏览器中畅玩——手机、平板、电脑都可以，一键开始。',
+      h1a: '免费游戏。', h1b: '无需注册，无需安装。', hero: '33款经典游戏，直接在浏览器中畅玩——手机、平板、电脑都可以，一键开始。',
       asia: '韩国与日本人气游戏 TOP10', asiaSub: '麻将、花斗、围棋、五子棋等——字大清晰，轻松易玩。',
       cards: '纸牌游戏 TOP10', cardsSub: '从接龙到红心大战和扑克。', simple: '简单游戏 TOP10', simpleSub: '益智、街机与经典棋类。',
       foot: '进度与统计仅保存在你的浏览器中。', big: '大字体', auto: '自动 (随水平调整)', lvlUp: '难度提升 ▲', lvlDown: '难度降低 ▼', autoNow: '当前', online: '在线对战 (与朋友)', createRoom: '创建房间', joinRoom: '加入', roomCode: '房间码', enterCode: '输入房间码', shareLink: '邀请链接', copy: '复制链接', copied: '已复制', waitingFriend: '正在等待朋友加入…', connecting: '连接中…', connected: '已连接！', opponentLeft: '对方已离开或连接中断。', roomFull: '房间已满。', noRoom: '找不到该房间，请检查房间码。', localOnly: '在线服务器未设置，仅可在本设备的标签页之间对战。', cancel: '取消', youFirst: '你先手', youSecond: '你后手', rematchSent: '已开始新一局', oppNew: '对方开始了新的一局。', oppTurn: '等待对方落子…' },
     fr: { newGame: 'Nouvelle partie', rules: 'Règles', stats: 'Statistiques', undo: '↶ Annuler', all: 'Tous les jeux', close: 'Fermer', again: 'Rejouer', how: 'règles du jeu', statsOf: 'statistiques',
-      h1a: 'Jeux gratuits. ', h1b: 'Sans inscription. Sans tracas.', hero: 'Trente jeux classiques qui se jouent directement dans votre navigateur — sur téléphone, tablette ou ordinateur. Choisissez-en un et jouez en un seul clic.',
+      h1a: 'Jeux gratuits. ', h1b: 'Sans inscription. Sans tracas.', hero: 'Trente-trois jeux classiques qui se jouent directement dans votre navigateur — sur téléphone, tablette ou ordinateur. Choisissez-en un et jouez en un seul clic.',
       asia: 'Top 10 Corée & Japon', asiaSub: 'Mah-jong, Go-Stop, Go, Gomoku et autres favoris — grands, calmes et faciles à lire.',
       cards: 'Top 10 des jeux de cartes', cardsSub: 'Des solitaires classiques aux jeux de levées et au poker.', simple: 'Top 10 des jeux simples', simpleSub: 'Casse-têtes, jeux d’arcade et classiques de plateau.',
       foot: 'Votre progression et vos statistiques restent uniquement dans votre navigateur.', big: 'Grands caractères', auto: 'Auto (s’adapte à vous)', lvlUp: 'Niveau supérieur ▲', lvlDown: 'Niveau inférieur ▼', autoNow: 'actuel', online: 'En ligne — jouer avec un ami', createRoom: 'Créer un salon', joinRoom: 'Rejoindre', roomCode: 'Code du salon', enterCode: 'Saisir le code', shareLink: 'Lien d’invitation', copy: 'Copier le lien', copied: 'Lien copié', waitingFriend: 'En attente de votre ami…', connecting: 'Connexion…', connected: 'Connecté ! ', opponentLeft: 'Votre adversaire est parti ou la connexion est perdue.', roomFull: 'Ce salon est déjà complet.', noRoom: 'Salon introuvable — vérifiez le code.', localOnly: 'Serveur en ligne non configuré — les salons fonctionnent seulement entre onglets de cet appareil.', cancel: 'Annuler', youFirst: 'Vous jouez en premier', youSecond: 'Vous jouez en second', rematchSent: 'Nouvelle partie lancée', oppNew: 'Votre adversaire a lancé une nouvelle partie.', oppTurn: 'En attente de l’adversaire…' },
     de: { newGame: 'Neues Spiel', rules: 'Regeln', stats: 'Statistik', undo: '↶ Zurück', all: 'Alle Spiele', close: 'Schließen', again: 'Nochmal spielen', how: 'Spielanleitung', statsOf: 'Statistik',
-      h1a: 'Kostenlose Spiele. ', h1b: 'Ohne Anmeldung. Ohne Umstände.', hero: 'Dreißig klassische Spiele, direkt im Browser — auf Handy, Tablet oder Computer. Spiel auswählen und mit einem Klick loslegen.',
+      h1a: 'Kostenlose Spiele. ', h1b: 'Ohne Anmeldung. Ohne Umstände.', hero: 'Dreiunddreißig klassische Spiele, direkt im Browser — auf Handy, Tablet oder Computer. Spiel auswählen und mit einem Klick loslegen.',
       asia: 'Top 10 aus Korea & Japan', asiaSub: 'Mahjong, Go-Stop, Go, Gomoku und andere Lieblinge — groß, ruhig und gut lesbar.',
       cards: 'Top 10 Kartenspiele', cardsSub: 'Von Solitär-Klassikern bis zu Stichspielen und Poker.', simple: 'Top 10 einfache Spiele', simpleSub: 'Rätsel, Arcade-Favoriten und Brettspiel-Klassiker.',
       foot: 'Fortschritt und Statistik werden nur in Ihrem Browser gespeichert.', big: 'Große Schrift', auto: 'Auto (passt sich an)', lvlUp: 'Stufe hoch ▲', lvlDown: 'Stufe runter ▼', autoNow: 'aktuell', online: 'Online — mit einem Freund spielen', createRoom: 'Raum erstellen', joinRoom: 'Beitreten', roomCode: 'Raumcode', enterCode: 'Code eingeben', shareLink: 'Einladungslink', copy: 'Link kopieren', copied: 'Link kopiert', waitingFriend: 'Warte auf Ihren Freund…', connecting: 'Verbinde…', connected: 'Verbunden! ', opponentLeft: 'Ihr Gegner hat den Raum verlassen oder die Verbindung ist abgebrochen.', roomFull: 'Dieser Raum ist bereits voll.', noRoom: 'Raum nicht gefunden — bitte Code prüfen.', localOnly: 'Online-Server nicht eingerichtet — Räume funktionieren nur zwischen Tabs auf diesem Gerät.', cancel: 'Abbrechen', youFirst: 'Sie beginnen', youSecond: 'Sie sind als Zweiter dran', rematchSent: 'Neues Spiel gestartet', oppNew: 'Ihr Gegner hat ein neues Spiel gestartet.', oppTurn: 'Warte auf den Gegner…' },
   };
   // extra labels (every language): play button, header links, tooltips
   const EXTRA = {
-    en: { play: '▶ Play', navAsia: '🀄 Korea·Japan', navCards: '♠ Cards', navSimple: '🧩 Simple', pillCards: '♠ Top 10 card games', pillSimple: '🧩 Top 10 simple games', langLbl: 'Language', themeLbl: 'Dark / light mode', bigLbl: 'Large text', back: '← All games' },
-    fr: { play: '▶ Jouer', navAsia: '🀄 Corée·Japon', navCards: '♠ Cartes', navSimple: '🧩 Simples', pillCards: '♠ Top 10 jeux de cartes', pillSimple: '🧩 Top 10 jeux simples', langLbl: 'Langue', themeLbl: 'Mode sombre / clair', bigLbl: 'Grands caractères', back: '← Tous les jeux' },
-    de: { play: '▶ Spielen', navAsia: '🀄 Korea·Japan', navCards: '♠ Karten', navSimple: '🧩 Einfach', pillCards: '♠ Top 10 Kartenspiele', pillSimple: '🧩 Top 10 einfache Spiele', langLbl: 'Sprache', themeLbl: 'Dunkel / Hell', bigLbl: 'Große Schrift', back: '← Alle Spiele' },
-    ja: { play: '▶ 遊ぶ', navAsia: '🀄 日本・韓国', navCards: '♠ トランプ', navSimple: '🧩 かんたん', pillCards: '♠ トランプゲーム TOP10', pillSimple: '🧩 シンプルなゲーム TOP10', langLbl: '言語', themeLbl: 'ダーク / ライト', bigLbl: '大きな文字', back: '← ゲーム一覧' },
-    ko: { play: '▶ 플레이', navAsia: '🀄 한국·일본', navCards: '♠ 카드', navSimple: '🧩 간단', pillCards: '♠ 카드 게임 TOP 10', pillSimple: '🧩 간단한 게임 TOP 10', langLbl: '언어', themeLbl: '다크 / 라이트', bigLbl: '큰 글씨', back: '← 전체 게임' },
-    zh: { play: '▶ 开始', navAsia: '🀄 日韩', navCards: '♠ 纸牌', navSimple: '🧩 简单', pillCards: '♠ 纸牌游戏 TOP10', pillSimple: '🧩 简单游戏 TOP10', langLbl: '语言', themeLbl: '深色 / 浅色', bigLbl: '大字体', back: '← 全部游戏' },
+    en: { goalLbl: 'Goal', stepsLbl: 'How to play', detailLbl: 'More details (English)', more: 'More classics', moreSub: 'Checkers, Mancala and Peg Solitaire — calm games for two or for one.', pillMore: '🎲 More classics', navMore: '🎲 More', skinLbl: 'Look', skinRetro: 'Retro', skinModern: 'Modern', skinClassic: 'Classic', skinContrast: 'High contrast', play: '▶ Play', navAsia: '🀄 Korea·Japan', navCards: '♠ Cards', navSimple: '🧩 Simple', pillCards: '♠ Top 10 card games', pillSimple: '🧩 Top 10 simple games', langLbl: 'Language', themeLbl: 'Dark / light mode', bigLbl: 'Large text', back: '← All games' },
+    fr: { goalLbl: 'But du jeu', stepsLbl: 'Comment jouer', detailLbl: 'Plus de détails (anglais)', more: 'Plus de classiques', moreSub: 'Dames, Mancala et Solitaire à pions — des jeux calmes à deux ou en solo.', pillMore: '🎲 Plus de classiques', navMore: '🎲 Plus', skinLbl: 'Apparence', skinRetro: 'Rétro', skinModern: 'Moderne', skinClassic: 'Classique', skinContrast: 'Contraste élevé', play: '▶ Jouer', navAsia: '🀄 Corée·Japon', navCards: '♠ Cartes', navSimple: '🧩 Simples', pillCards: '♠ Top 10 jeux de cartes', pillSimple: '🧩 Top 10 jeux simples', langLbl: 'Langue', themeLbl: 'Mode sombre / clair', bigLbl: 'Grands caractères', back: '← Tous les jeux' },
+    de: { goalLbl: 'Ziel', stepsLbl: 'So wird gespielt', detailLbl: 'Mehr Details (Englisch)', more: 'Weitere Klassiker', moreSub: 'Dame, Mancala und Steckhalma — ruhige Spiele für zwei oder allein.', pillMore: '🎲 Weitere Klassiker', navMore: '🎲 Mehr', skinLbl: 'Aussehen', skinRetro: 'Retro', skinModern: 'Modern', skinClassic: 'Klassisch', skinContrast: 'Hoher Kontrast', play: '▶ Spielen', navAsia: '🀄 Korea·Japan', navCards: '♠ Karten', navSimple: '🧩 Einfach', pillCards: '♠ Top 10 Kartenspiele', pillSimple: '🧩 Top 10 einfache Spiele', langLbl: 'Sprache', themeLbl: 'Dunkel / Hell', bigLbl: 'Große Schrift', back: '← Alle Spiele' },
+    ja: { goalLbl: '目的', stepsLbl: '遊び方', detailLbl: 'くわしいルール (英語)', more: 'そのほかの定番', moreSub: 'チェッカー、マンカラ、ペグソリティア。ゆったり遊べる二人用・一人用。', pillMore: '🎲 そのほかの定番', navMore: '🎲 その他', skinLbl: '見た目', skinRetro: 'レトロ', skinModern: 'モダン', skinClassic: 'クラシック', skinContrast: '高コントラスト', play: '▶ 遊ぶ', navAsia: '🀄 日本・韓国', navCards: '♠ トランプ', navSimple: '🧩 かんたん', pillCards: '♠ トランプゲーム TOP10', pillSimple: '🧩 シンプルなゲーム TOP10', langLbl: '言語', themeLbl: 'ダーク / ライト', bigLbl: '大きな文字', back: '← ゲーム一覧' },
+    ko: { goalLbl: '목표', stepsLbl: '하는 방법', detailLbl: '자세한 규칙 (영어)', more: '더 많은 고전 게임', moreSub: '체커, 만칼라, 페그 솔리테어 — 느긋하게 즐기는 1~2인 게임.', pillMore: '🎲 더 많은 고전 게임', navMore: '🎲 더보기', skinLbl: '모양', skinRetro: '레트로', skinModern: '모던', skinClassic: '클래식', skinContrast: '고대비', play: '▶ 플레이', navAsia: '🀄 한국·일본', navCards: '♠ 카드', navSimple: '🧩 간단', pillCards: '♠ 카드 게임 TOP 10', pillSimple: '🧩 간단한 게임 TOP 10', langLbl: '언어', themeLbl: '다크 / 라이트', bigLbl: '큰 글씨', back: '← 전체 게임' },
+    zh: { goalLbl: '目标', stepsLbl: '玩法', detailLbl: '更多细节（英文）', more: '更多经典', moreSub: '国际跳棋、曼卡拉和孔明棋——轻松的单人或双人游戏。', pillMore: '🎲 更多经典', navMore: '🎲 更多', skinLbl: '外观', skinRetro: '复古', skinModern: '现代', skinClassic: '经典', skinContrast: '高对比度', play: '▶ 开始', navAsia: '🀄 日韩', navCards: '♠ 纸牌', navSimple: '🧩 简单', pillCards: '♠ 纸牌游戏 TOP10', pillSimple: '🧩 简单游戏 TOP10', langLbl: '语言', themeLbl: '深色 / 浅色', bigLbl: '大字体', back: '← 全部游戏' },
   };
   Object.keys(EXTRA).forEach(l => { T[l] = Object.assign({}, EXTRA[l], T[l]); });
   const TAGS = {
@@ -136,6 +140,7 @@
   const NAMES_FD = {
     mahjong: ['Mah-jong solitaire', 'Mahjong Solitär'], shisen: ['Shisen-Sho', 'Shisen-Sho'], gostop: ['Go-Stop (Matgo)', 'Go-Stop (Matgo)'], omok: ['Gomoku (Omok)', 'Gomoku (Omok)'], baduk: ['Go (Baduk)', 'Go (Baduk)'],
     nonogram: ['Nonogramme (Picross)', 'Nonogramm (Picross)'], sevens: ['Les Sept (Sevens)', 'Sevens (Siebener-Reihe)'], oldmaid: ['Vieux Garçon (Old Maid)', 'Schwarzer Peter'], daifugo: ['Daifugō (Président)', 'Daifugō (Präsident)'], yut: ['Yut Nori', 'Yut Nori'],
+    checkers: ['Dames (jeu de dames)', 'Dame (Checkers)'], mancala: ['Mancala (Kalah)', 'Mancala (Kalaha)'], pegsolitaire: ['Solitaire à pions', 'Steckhalma (Solitär)'],
     klondike: ['Solitaire', 'Solitär'], spider: ['Solitaire Araignée', 'Spider-Solitär'], freecell: ['FreeCell', 'FreeCell'], hearts: ['Cœurs (Hearts)', 'Hearts (Herzspiel)'], spades: ['Pique (Spades)', 'Spades (Pik)'],
     blackjack: ['Blackjack', 'Blackjack'], crazy8: ['Huit américain', 'Mau-Mau (Crazy Eights)'], gofish: ['Pêche (Go Fish)', 'Fischen (Go Fish)'], holdem: ['Texas Hold’em', 'Texas Hold’em'], gin: ['Gin-rummy', 'Gin Rommé'],
     '2048': ['2048', '2048'], minesweeper: ['Démineur', 'Minesweeper (Minensucher)'], snake: ['Snake (Serpent)', 'Snake (Schlange)'], sudoku: ['Sudoku', 'Sudoku'], tetris: ['Tetris', 'Tetris'],
@@ -152,6 +157,7 @@
     oldmaid: ['Formez des paires et défaussez — ne gardez pas le Joker !', 'Paare ablegen — und nicht auf dem Joker sitzen bleiben!'],
     daifugo: ['Posez vos cartes avec des combinaisons plus fortes. Coupe des 8 et révolution inclus.', 'Werden Sie Ihre Karten mit stärkeren Zügen los. Mit 8er-Schnitt und Revolution.'],
     yut: ['Lancez les bâtons et menez quatre pions à l’arrivée. Capturer permet de rejouer.', 'Würfeln Sie mit den Stäben und bringen Sie vier Figuren ins Ziel. Schlagen gibt einen Extrawurf.'],
+    checkers: ['Sautez et capturez, atteignez le bord opposé pour devenir dame. La prise est obligatoire.', 'Springen und schlagen, am Ende wird der Stein zur Dame. Schlagen ist Pflicht.'], mancala: ['Semez les graines autour du plateau et gardez-en le plus dans votre réserve.', 'Säen Sie Steine rund um das Brett und sammeln Sie die meisten in Ihrem Speicher.'], pegsolitaire: ['Sautez par-dessus les pions jusqu’à n’en laisser qu’un.', 'Springen Sie über Steine, bis nur einer übrig bleibt.'],
     klondike: ['Le solitaire classique. Construisez quatre piles de l’As au Roi.', 'Der klassische Klondike. Vier Ablagestapel vom Ass bis zum König aufbauen.'],
     spider: ['Formez huit suites du Roi à l’As — en 1, 2 ou 4 couleurs.', 'Räumen Sie acht Reihen vom König bis zum Ass — mit 1, 2 oder 4 Farben.'],
     freecell: ['Toutes les cartes sont visibles. Réfléchissez et utilisez vos quatre cases libres.', 'Alle Karten liegen offen. Vorausdenken und die vier freien Zellen nutzen.'],
@@ -180,14 +186,15 @@
     blackjack: ['ブラックジャック', '블랙잭', '二十一点'], crazy8: ['クレイジーエイト', '크레이지 에이트', '疯狂八'], gofish: ['ゴーフィッシュ', '고 피시', '钓鱼牌'], holdem: ['テキサスホールデム', '텍사스 홀덤', '德州扑克'], gin: ['ジンラミー', '진 러미', '金拉米'],
     '2048': ['2048', '2048', '2048'], minesweeper: ['マインスイーパー', '지뢰 찾기', '扫雷'], snake: ['スネーク', '스네이크', '贪吃蛇'], sudoku: ['ナンプレ (数独)', '스도쿠', '数独'], tetris: ['テトリス', '테트리스', '俄罗斯方块'],
     connect4: ['四目並べ', '커넥트 포', '四子棋'], tictactoe: ['三目並べ', '틱택토', '井字棋'], memory: ['神経衰弱', '카드 짝 맞추기', '记忆翻牌'], breakout: ['ブロック崩し', '벽돌 깨기', '打砖块'], reversi: ['リバーシ', '오델로', '黑白棋'],
-    mahjong: [null, null, '麻将接龙'], shisen: [null, null, '四川省 (连连看)'], gostop: [null, null, '花斗 (高止)'], omok: [null, null, '五子棋'], baduk: [null, null, '围棋'], nonogram: [null, null, '数织'], sevens: [null, null, '排七'], oldmaid: [null, null, '抽乌龟'], daifugo: [null, null, '大富豪'], yut: [null, null, '尤茨游戏 (윷놀이)'],
+    checkers: [null, null, '国际跳棋'], mancala: [null, null, '曼卡拉'], pegsolitaire: [null, null, '孔明棋'], mahjong: [null, null, '麻将接龙'], shisen: [null, null, '四川省 (连连看)'], gostop: [null, null, '花斗 (高止)'], omok: [null, null, '五子棋'], baduk: [null, null, '围棋'], nonogram: [null, null, '数织'], sevens: [null, null, '排七'], oldmaid: [null, null, '抽乌龟'], daifugo: [null, null, '大富豪'], yut: [null, null, '尤茨游戏 (윷놀이)'],
   };
   const ZH_BLURB = {
+    checkers: '跳吃对方棋子，走到底线升为王。能吃子时必须吃子。', mancala: '沿棋盘播撒种子，把最多的种子收进自己的仓。', pegsolitaire: '互相跳过棋子并吃掉，直到只剩一颗。',
     mahjong: '两两消除相同的自由牌，清空整个龟形牌阵。', shisen: '用不超过两次转弯的线连接相同的牌。', gostop: '韩国人最爱的花牌双人玩法，得分后选择“Go”或“Stop”。', omok: '先连成五子者获胜。', baduk: '9路或13路棋盘上的古老围棋。', nonogram: '根据数字提示还原隐藏的图案。',
     sevens: '从7开始向两边接牌，过牌太多就出局。', oldmaid: '成对弃牌，别让鬼牌留在手里。', daifugo: '用更大的牌出完手牌。含8切与革命。', yut: '投掷木棍，让四个棋子先回家。吃子可再投。',
   };
   const NAMEIDX = { ja: 0, ko: 1, zh: 2 };
-  const getLang = () => { const l = store.get('lang', null); if (LANGS.includes(l)) return l; const n = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').slice(0, 2).toLowerCase(); return LANGS.includes(n) ? n : 'en'; };
+  const getLang = () => { try { const q = new URLSearchParams(location.search).get('lang'); if (q && LANGS.includes(q)) { store.set('lang', q); } } catch (e) { /* ignore */ } const l = store.get('lang', null); if (LANGS.includes(l)) return l; const n = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').slice(0, 2).toLowerCase(); return LANGS.includes(n) ? n : 'en'; };
   const gtag = g => { const l = getLang(); const base = String(g.tag || '').split(' · ')[0]; return (TAGS[l] && TAGS[l][base]) || base; };
   const tr = k => (T[getLang()] || T.en)[k] || T.en[k];
   const gname = g => { const l = getLang(); if (l === 'en') return g.name; if (l === 'fr' || l === 'de') return (NAMES_FD[g.id] || [])[l === 'fr' ? 0 : 1] || g.name; return (l === 'ja' && g.ja) || (l === 'ko' && g.ko) || (NAMES[g.id] && NAMES[g.id][NAMEIDX[l]]) || g.name; };
@@ -206,6 +213,17 @@
     apply(!!store.get('big', false));
     const b = $('#bigBtn');
     if (b) { b.addEventListener('click', () => { const on = !document.documentElement.dataset.big; apply(on); store.set('big', on); b.setAttribute('aria-pressed', on); }); b.setAttribute('aria-pressed', !!document.documentElement.dataset.big); }
+  }
+  function initSkin() {
+    const th = $('#themeBtn'); if (!th) return;
+    const cur = document.documentElement.dataset.skin || 'retro';
+    const sel = el('select', { id: 'skinSel', class: 'icon-btn langsel', 'aria-label': tr('skinLbl'), title: tr('skinLbl') });
+    [['retro', 'skinRetro'], ['modern', 'skinModern'], ['classic', 'skinClassic'], ['contrast', 'skinContrast']].forEach(([v, k]) => sel.append(el('option', { value: v, text: tr(k) })));
+    sel.value = cur; sel.addEventListener('change', () => { store.set('skin', sel.value); location.reload(); });
+    th.before(sel);
+    // phones hide the header picker, so the home page footer carries a labelled copy
+    const foot = $('.site-foot');
+    if (foot) { const s2 = sel.cloneNode(true); s2.id = 'skinSel2'; s2.value = cur; s2.addEventListener('change', () => { store.set('skin', s2.value); location.reload(); }); foot.after(el('p', { class: 'skinrow' }, el('label', null, tr('skinLbl') + ': ', s2))); }
   }
   function initLang(after) {
     const b = $('#langBtn'); const names = { en: 'English', ja: '日本語', ko: '한국어', zh: '中文', fr: 'Français', de: 'Deutsch' };
@@ -369,7 +387,15 @@
     $('#newBtn').addEventListener('click', () => { if (ui.live) ui.record(false); newFn && newFn(); });
     undoBtn.addEventListener('click', () => undoFn && undoFn());
     undoBtn.hidden = true;
-    $('#rulesBtn').addEventListener('click', () => modal({ title: gname(game) + ' — ' + tr('how'), html: rulesHtml }));
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    function rulesBody() {
+      const R = window.SEL_RULES, l = getLang(), r = (R && ((R[l] && R[l][id]) || (R.en && R.en[id])));
+      if (!r) return rulesHtml;
+      let h = '<div class="rl"><div class="rl-goal"><b>🎯 ' + esc(tr('goalLbl')) + '</b><span>' + esc(r.g) + '</span></div><h3 class="rl-h">' + esc(tr('stepsLbl')) + '</h3><ol class="rl-steps">' + r.s.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></div>';
+      if (rulesHtml && rulesHtml.length > 40) h += '<details class="rl-more"><summary>' + esc(tr('detailLbl')) + '</summary>' + rulesHtml + '</details>';
+      return h;
+    }
+    $('#rulesBtn').addEventListener('click', () => modal({ title: gname(game) + ' — ' + tr('how'), html: rulesBody() }));
     $('#statsBtn').addEventListener('click', () => {
       const s = loadStats(id);
       const rate = s.played ? Math.round(100 * s.won / s.played) + '%' : '–';
@@ -388,6 +414,7 @@
       try {
         if (game.cat === 'cards' || game.cards) await load('js/cards.js');
         for (const l of (game.libs || [])) await load('js/lib/' + l + '.js');
+        await load('js/rules/' + getLang() + '.js').catch(() => load('js/rules/en.js').catch(() => {}));
         if (game.net) { await load('js/net-config.js').catch(() => {}); await load('js/net.js'); document.head.append(el('style', { text: window.SEL.netCss })); }
         await load('js/games/' + id + '.js');
         if (window.__fast) window.__ui = ui; // test hook
@@ -398,7 +425,7 @@
 
   window.SEL = { GAMES, tr, getLang, gname, gblurb, gtag, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
   document.addEventListener('DOMContentLoaded', () => {
-    initTheme(); initBig(); initLang();
+    initTheme(); initBig(); initLang(); initSkin();
     if (document.body.dataset.page === 'play') bootPlay();
   });
 })();

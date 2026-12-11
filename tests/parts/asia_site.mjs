@@ -23,7 +23,7 @@ export default async function ({ test, page, load, ok, eq, BASE }) {
       const p = await page({ locale: loc }); await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile');
       eq(await p.evaluate(() => document.documentElement.lang), lang, 'auto-detected ' + loc); ok((await p.textContent('#asia h2')).includes(heading), await p.textContent('#asia h2'));
       const tiles = await p.$$eval('.tile', t => t.map(x => ({ n: x.querySelector('h3').textContent, b: x.querySelector('p').textContent, m: x.querySelector('.meta').textContent, p: x.querySelector('.playbtn').textContent })));
-      eq(tiles.length, 30); ok(tiles.every(t => t.p.includes(play) && t.b.length > 10 && t.n.length > 1), 'play + text on every tile');
+      eq(tiles.length, 33); ok(tiles.every(t => t.p.includes(play) && t.b.length > 10 && t.n.length > 1), 'play + text on every tile');
       ok(tiles.every(t => !/^vs |players?$/.test(t.m)), 'tags translated: ' + tiles.map(t => t.m).join('|'));
       ok(tiles.every(t => !/[a-z]+ the |Match |Build |Flip /.test(t.b)), 'blurbs not left in English'); eq(p.errors, []); await p.context().close();
     }

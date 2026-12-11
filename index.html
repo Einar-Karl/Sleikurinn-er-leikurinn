@@ -7,6 +7,7 @@
 <meta name="description" content="Play the top 10 games of Korea &amp; Japan, the top 10 card games and the top 10 simple games free in your browser. No sign-up, no downloads — Solitaire, Hearts, Spades, Blackjack, 2048, Sudoku, Tetris and more.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍭%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<script>(function(){var s='retro';try{var v=JSON.parse(localStorage.getItem('sel.skin'));if(v==='modern'||v==='retro'||v==='classic'||v==='contrast')s=v}catch(e){}document.documentElement.dataset.skin=s;if(s!=='modern')document.write('<link rel="stylesheet" href="css/skin-'+s+'.css">')})()</script>
 </head>
 <body data-page="home">
 <header class="site-head"><div class="wrap">
@@ -15,6 +16,7 @@
   <a class="icon-btn" href="#asia" data-i="navAsia">Asia</a>
   <a class="icon-btn" href="#cards" data-i="navCards">Cards</a>
   <a class="icon-btn" href="#simple" data-i="navSimple">Simple</a>
+  <a class="icon-btn" href="#more" data-i="navMore">More</a>
   <button class="icon-btn" id="langBtn" aria-label="Language">EN</button>
   <button class="icon-btn" id="bigBtn" aria-label="Large text" title="Large text">A+</button>
   <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
@@ -24,7 +26,7 @@
   <div class="hero">
     <h1>Free games. <span>No sign-up. No fuss.</span></h1>
     <p>Twenty classic games that run right in your browser — on your phone, tablet or desktop. Pick a card game or something quick and simple, and start playing in one tap.</p>
-    <div class="jump"><a class="pill" style="background:var(--accent)" href="#asia" data-i="asiaPill">🀄 Top 10 for Korea &amp; Japan</a><a class="pill" href="#cards" data-i="pillCards">♠ Top 10 card games</a><a class="pill alt" href="#simple" data-i="pillSimple">🧩 Top 10 simple games</a></div>
+    <div class="jump"><a class="pill" style="background:var(--accent)" href="#asia" data-i="asiaPill">🀄 Top 10 for Korea &amp; Japan</a><a class="pill" href="#cards" data-i="pillCards">♠ Top 10 card games</a><a class="pill alt" href="#simple" data-i="pillSimple">🧩 Top 10 simple games</a><a class="pill" href="#more" data-i="pillMore">🎲 More classics</a></div>
   </div>
 
   <section class="cat asia" id="asia">
@@ -45,6 +47,12 @@
     <div class="grid" id="gridSimple"></div>
   </section>
 
+  <section class="cat" id="more">
+    <h2 data-i="more">More classics</h2>
+    <p class="sub" data-i="moreSub"></p>
+    <div class="grid" id="gridMore"></div>
+  </section>
+
   <footer class="site-foot">🍭 Sleikurinn er leikurinn — "the lollipop is the game". Progress and statistics are stored only in your browser.</footer>
 </main>
 
@@ -52,7 +60,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var S = window.SEL;
-  var grids = { asia: '#gridAsia', cards: '#gridCards', simple: '#gridSimple' };
+  var grids = { asia: '#gridAsia', cards: '#gridCards', simple: '#gridSimple', more: '#gridMore' };
   Object.keys(grids).forEach(function (cat) {
     var grid = S.$(grids[cat]);
     S.GAMES.filter(function (g) { return g.cat === cat; }).forEach(function (g, i) {

@@ -1,0 +1,30 @@
+/* ===== SKIN: HIGH CONTRAST — maximum legibility: pure black/white, thick borders, big focus rings, no decoration ===== */
+:root{--bg:#ffffff;--bg2:#ffffff;--ink:#000000;--muted:#1a1a1a;--line:#000000;--accent:#b00020;--accent2:#0033cc;--shadow:none;--radius:6px;--felt:#0a5a2a;--felt2:#0a5a2a}
+:root[data-theme="dark"]{--bg:#000000;--bg2:#000000;--ink:#ffff66;--muted:#ffffff;--line:#ffff66;--accent:#ff8080;--accent2:#7fb0ff;--shadow:none}
+body{font-size:1.12rem;font-family:Verdana,Arial,sans-serif;line-height:1.55}
+.site-head{background:var(--bg);border-bottom:4px solid var(--ink);backdrop-filter:none}
+.icon-btn,.btn,.pill,.dpad button{border:3px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:800;min-height:44px}
+.btn.primary,.pill{background:var(--accent2);color:#fff;border-color:var(--ink)}
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .pill{color:#000}
+.pill.alt{background:var(--accent)}
+:root[data-theme="dark"] .pill.alt{color:#000}
+:focus-visible{outline:5px solid #ff9900!important;outline-offset:3px}
+.hero h1 span{background:none;color:var(--accent);-webkit-background-clip:border-box;background-clip:border-box}
+.hero p,section.cat .sub,.tile p{color:var(--ink)}
+section.cat h2{border-bottom:4px solid var(--ink);padding-bottom:4px}
+.tile{border:3px solid var(--ink);box-shadow:none;transition:none}
+.tile .art{background:hsl(var(--h) 55% 32%);border-bottom:3px solid var(--ink)}
+.tile .rank{background:#fff;color:#000;border:2px solid #000;border-radius:4px}
+.tile .meta{display:inline-block;padding:1px 8px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);font-weight:800}
+.tile .playbtn{display:block;margin-top:10px;text-align:center;padding:9px;font-weight:800;background:var(--accent2);color:#fff;border:3px solid var(--ink);border-radius:6px}
+:root[data-theme="dark"] .tile .playbtn{color:#000}
+.infobar,.opts select,.stat-grid div{border:3px solid var(--ink)!important;border-radius:6px}
+.opts{color:var(--ink)}
+.modal{border:4px solid var(--ink);border-radius:8px;box-shadow:none}
+.felt{border:4px solid var(--ink);box-shadow:none}
+.toast{border:3px solid #fff;background:#000}
+footer.site-foot{color:var(--ink)}
+.site-head .icon-btn{white-space:nowrap;padding:0 10px;font-size:.95rem;min-height:40px}
+select.langsel{min-width:0;max-width:11em}
+@media(max-width:1180px){.site-head .icon-btn[href]{display:none}}
+@media(max-width:560px){#skinSel{display:none}}
