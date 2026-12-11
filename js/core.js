@@ -238,15 +238,15 @@
     ar: { Easy: 'سهل', Medium: 'متوسط', Hard: 'صعب', Normal: 'عادي', Strong: 'قوي', Smart: 'ذكي', Slow: 'بطيء', Fast: 'سريع', Difficulty: 'الصعوبة', Opponent: 'الخصم', 'Two players': 'لاعبان', 'hard (unbeatable)': 'صعب (لا يُهزم)' },
   };
   const DAILYT = {
-    en: { daily: 'Daily challenge', dailySub: 'The same deal for everyone today. Finish it and keep your streak going.', dailyPlay: '▶ Play today’s challenge', dailyBtn: '📅 Daily challenge', dailyOff: '← Normal game', dailyBanner: 'Daily challenge · same deal for everyone today', dailyDone: 'Daily challenge complete!', streakLbl: 'day streak', doneToday: '✓ done today', notYet: 'not played yet', moreDaily: 'More daily games' },
-    fr: { daily: 'Défi du jour', dailySub: 'La même donne pour tous aujourd’hui. Terminez-la et gardez votre série.', dailyPlay: '▶ Jouer le défi du jour', dailyBtn: '📅 Défi du jour', dailyOff: '← Partie normale', dailyBanner: 'Défi du jour · la même donne pour tous aujourd’hui', dailyDone: 'Défi du jour réussi !', streakLbl: 'jours de suite', doneToday: '✓ fait aujourd’hui', notYet: 'pas encore joué', moreDaily: 'Autres jeux du jour' },
-    de: { daily: 'Tagesaufgabe', dailySub: 'Heute für alle dasselbe Spiel. Schaffe es und halte deine Serie am Laufen.', dailyPlay: '▶ Heutige Aufgabe spielen', dailyBtn: '📅 Tagesaufgabe', dailyOff: '← Normales Spiel', dailyBanner: 'Tagesaufgabe · heute für alle dasselbe Spiel', dailyDone: 'Tagesaufgabe geschafft!', streakLbl: 'Tage in Folge', doneToday: '✓ heute erledigt', notYet: 'noch nicht gespielt', moreDaily: 'Weitere Tagesspiele' },
-    ja: { daily: '今日のチャレンジ', dailySub: '今日は全員が同じ配置です。クリアして連続記録を伸ばしましょう。', dailyPlay: '▶ 今日のチャレンジを遊ぶ', dailyBtn: '📅 今日のチャレンジ', dailyOff: '← 通常のゲーム', dailyBanner: '今日のチャレンジ · 今日は全員が同じ配置', dailyDone: '今日のチャレンジ達成！', streakLbl: '日連続', doneToday: '✓ 今日はクリア済み', notYet: 'まだ遊んでいません', moreDaily: 'ほかの今日のゲーム' },
-    ko: { daily: '오늘의 도전', dailySub: '오늘은 모두가 같은 판입니다. 완료하고 연속 기록을 이어가세요.', dailyPlay: '▶ 오늘의 도전 하기', dailyBtn: '📅 오늘의 도전', dailyOff: '← 일반 게임', dailyBanner: '오늘의 도전 · 오늘은 모두 같은 판', dailyDone: '오늘의 도전 완료!', streakLbl: '일 연속', doneToday: '✓ 오늘 완료', notYet: '아직 안 함', moreDaily: '다른 오늘의 게임' },
-    zh: { daily: '每日挑战', dailySub: '今天所有人玩同一局。完成它，保持连续记录。', dailyPlay: '▶ 玩今天的挑战', dailyBtn: '📅 每日挑战', dailyOff: '← 普通游戏', dailyBanner: '每日挑战 · 今天所有人同一局', dailyDone: '每日挑战完成！', streakLbl: '天连续', doneToday: '✓ 今天已完成', notYet: '今天还没玩', moreDaily: '更多每日游戏' },
-    es: { daily: 'Reto diario', dailySub: 'La misma partida para todos hoy. Complétala y mantén tu racha.', dailyPlay: '▶ Jugar el reto de hoy', dailyBtn: '📅 Reto diario', dailyOff: '← Partida normal', dailyBanner: 'Reto diario · la misma partida para todos hoy', dailyDone: '¡Reto diario completado!', streakLbl: 'días seguidos', doneToday: '✓ hecho hoy', notYet: 'aún sin jugar', moreDaily: 'Más juegos diarios' },
-    hi: { daily: 'रोज़ की चुनौती', dailySub: 'आज सबके लिए एक ही खेल है। इसे पूरा करें और अपनी लगातार कड़ी बनाए रखें।', dailyPlay: '▶ आज की चुनौती खेलें', dailyBtn: '📅 रोज़ की चुनौती', dailyOff: '← सामान्य खेल', dailyBanner: 'रोज़ की चुनौती · आज सबके लिए एक ही खेल', dailyDone: 'रोज़ की चुनौती पूरी!', streakLbl: 'दिन लगातार', doneToday: '✓ आज पूरा हुआ', notYet: 'अभी खेला नहीं', moreDaily: 'और रोज़ के खेल' },
-    ar: { daily: 'تحدي اليوم', dailySub: 'اللعبة نفسها للجميع اليوم. أكملها واحتفظ بسلسلتك.', dailyPlay: '▶ العب تحدي اليوم', dailyBtn: '📅 تحدي اليوم', dailyOff: '← لعبة عادية', dailyBanner: 'تحدي اليوم · اللعبة نفسها للجميع اليوم', dailyDone: 'اكتمل تحدي اليوم!', streakLbl: 'أيام متتالية', doneToday: '✓ تم اليوم', notYet: 'لم تُلعب بعد', moreDaily: 'المزيد من ألعاب اليوم' },
+    en: { daily: 'Daily challenge', dailySub: 'The same deal for everyone today. Finish it and keep your streak going.', dailyPlay: '▶ Play today’s challenge', dailyBtn: '📅 Daily challenge', dailyOff: '← Normal game', dailyBanner: 'Daily challenge · same deal for everyone today', dailyDone: 'Daily challenge complete!', streakLbl: 'day streak', doneToday: '✓ done today', notYet: 'not played yet', moreDaily: 'More daily games', share: 'Share', copied: 'Copied — paste it anywhere', lbBtn: '🏆 Today’s top 10', lbTitle: 'Today’s top 10', lbNick: 'Your name', lbSubmit: '🏆 Submit score', lbSent: 'Score submitted', lbEmpty: 'No scores yet — be the first!', lbFail: 'Could not reach the leaderboard' },
+    fr: { daily: 'Défi du jour', dailySub: 'La même donne pour tous aujourd’hui. Terminez-la et gardez votre série.', dailyPlay: '▶ Jouer le défi du jour', dailyBtn: '📅 Défi du jour', dailyOff: '← Partie normale', dailyBanner: 'Défi du jour · la même donne pour tous aujourd’hui', dailyDone: 'Défi du jour réussi !', streakLbl: 'jours de suite', doneToday: '✓ fait aujourd’hui', notYet: 'pas encore joué', moreDaily: 'Autres jeux du jour', share: 'Partager', copied: 'Copié — collez-le où vous voulez', lbBtn: '🏆 Top 10 du jour', lbTitle: 'Top 10 du jour', lbNick: 'Votre nom', lbSubmit: '🏆 Envoyer le score', lbSent: 'Score envoyé', lbEmpty: 'Aucun score pour l’instant — soyez le premier !', lbFail: 'Classement inaccessible' },
+    de: { daily: 'Tagesaufgabe', dailySub: 'Heute für alle dasselbe Spiel. Schaffe es und halte deine Serie am Laufen.', dailyPlay: '▶ Heutige Aufgabe spielen', dailyBtn: '📅 Tagesaufgabe', dailyOff: '← Normales Spiel', dailyBanner: 'Tagesaufgabe · heute für alle dasselbe Spiel', dailyDone: 'Tagesaufgabe geschafft!', streakLbl: 'Tage in Folge', doneToday: '✓ heute erledigt', notYet: 'noch nicht gespielt', moreDaily: 'Weitere Tagesspiele', share: 'Teilen', copied: 'Kopiert — überall einfügen', lbBtn: '🏆 Heutige Top 10', lbTitle: 'Heutige Top 10', lbNick: 'Dein Name', lbSubmit: '🏆 Punktzahl senden', lbSent: 'Punktzahl gesendet', lbEmpty: 'Noch keine Ergebnisse — sei der Erste!', lbFail: 'Bestenliste nicht erreichbar' },
+    ja: { daily: '今日のチャレンジ', dailySub: '今日は全員が同じ配置です。クリアして連続記録を伸ばしましょう。', dailyPlay: '▶ 今日のチャレンジを遊ぶ', dailyBtn: '📅 今日のチャレンジ', dailyOff: '← 通常のゲーム', dailyBanner: '今日のチャレンジ · 今日は全員が同じ配置', dailyDone: '今日のチャレンジ達成！', streakLbl: '日連続', doneToday: '✓ 今日はクリア済み', notYet: 'まだ遊んでいません', moreDaily: 'ほかの今日のゲーム', share: '共有', copied: 'コピーしました。好きな場所に貼り付けてください', lbBtn: '🏆 今日のトップ10', lbTitle: '今日のトップ10', lbNick: 'お名前', lbSubmit: '🏆 スコアを送る', lbSent: 'スコアを送信しました', lbEmpty: 'まだスコアがありません。一番乗りになりましょう！', lbFail: 'ランキングに接続できません' },
+    ko: { daily: '오늘의 도전', dailySub: '오늘은 모두가 같은 판입니다. 완료하고 연속 기록을 이어가세요.', dailyPlay: '▶ 오늘의 도전 하기', dailyBtn: '📅 오늘의 도전', dailyOff: '← 일반 게임', dailyBanner: '오늘의 도전 · 오늘은 모두 같은 판', dailyDone: '오늘의 도전 완료!', streakLbl: '일 연속', doneToday: '✓ 오늘 완료', notYet: '아직 안 함', moreDaily: '다른 오늘의 게임', share: '공유', copied: '복사했습니다. 원하는 곳에 붙여넣으세요', lbBtn: '🏆 오늘의 TOP 10', lbTitle: '오늘의 TOP 10', lbNick: '이름', lbSubmit: '🏆 점수 보내기', lbSent: '점수를 보냈습니다', lbEmpty: '아직 점수가 없습니다. 첫 번째가 되세요!', lbFail: '순위표에 연결할 수 없습니다' },
+    zh: { daily: '每日挑战', dailySub: '今天所有人玩同一局。完成它，保持连续记录。', dailyPlay: '▶ 玩今天的挑战', dailyBtn: '📅 每日挑战', dailyOff: '← 普通游戏', dailyBanner: '每日挑战 · 今天所有人同一局', dailyDone: '每日挑战完成！', streakLbl: '天连续', doneToday: '✓ 今天已完成', notYet: '今天还没玩', moreDaily: '更多每日游戏', share: '分享', copied: '已复制，可粘贴到任何地方', lbBtn: '🏆 今日前10名', lbTitle: '今日前10名', lbNick: '你的名字', lbSubmit: '🏆 提交成绩', lbSent: '成绩已提交', lbEmpty: '还没有成绩，来当第一名吧！', lbFail: '无法连接排行榜' },
+    es: { daily: 'Reto diario', dailySub: 'La misma partida para todos hoy. Complétala y mantén tu racha.', dailyPlay: '▶ Jugar el reto de hoy', dailyBtn: '📅 Reto diario', dailyOff: '← Partida normal', dailyBanner: 'Reto diario · la misma partida para todos hoy', dailyDone: '¡Reto diario completado!', streakLbl: 'días seguidos', doneToday: '✓ hecho hoy', notYet: 'aún sin jugar', moreDaily: 'Más juegos diarios', share: 'Compartir', copied: 'Copiado: pégalo donde quieras', lbBtn: '🏆 Top 10 de hoy', lbTitle: 'Top 10 de hoy', lbNick: 'Tu nombre', lbSubmit: '🏆 Enviar puntuación', lbSent: 'Puntuación enviada', lbEmpty: 'Aún no hay puntuaciones: ¡sé el primero!', lbFail: 'No se pudo conectar con la clasificación' },
+    hi: { daily: 'रोज़ की चुनौती', dailySub: 'आज सबके लिए एक ही खेल है। इसे पूरा करें और अपनी लगातार कड़ी बनाए रखें।', dailyPlay: '▶ आज की चुनौती खेलें', dailyBtn: '📅 रोज़ की चुनौती', dailyOff: '← सामान्य खेल', dailyBanner: 'रोज़ की चुनौती · आज सबके लिए एक ही खेल', dailyDone: 'रोज़ की चुनौती पूरी!', streakLbl: 'दिन लगातार', doneToday: '✓ आज पूरा हुआ', notYet: 'अभी खेला नहीं', moreDaily: 'और रोज़ के खेल', share: 'साझा करें', copied: 'कॉपी हो गया, कहीं भी चिपकाएँ', lbBtn: '🏆 आज के टॉप 10', lbTitle: 'आज के टॉप 10', lbNick: 'आपका नाम', lbSubmit: '🏆 स्कोर भेजें', lbSent: 'स्कोर भेज दिया गया', lbEmpty: 'अभी कोई स्कोर नहीं, पहले बनें!', lbFail: 'लीडरबोर्ड से जुड़ नहीं सका' },
+    ar: { daily: 'تحدي اليوم', dailySub: 'اللعبة نفسها للجميع اليوم. أكملها واحتفظ بسلسلتك.', dailyPlay: '▶ العب تحدي اليوم', dailyBtn: '📅 تحدي اليوم', dailyOff: '← لعبة عادية', dailyBanner: 'تحدي اليوم · اللعبة نفسها للجميع اليوم', dailyDone: 'اكتمل تحدي اليوم!', streakLbl: 'أيام متتالية', doneToday: '✓ تم اليوم', notYet: 'لم تُلعب بعد', moreDaily: 'المزيد من ألعاب اليوم', share: 'مشاركة', copied: 'تم النسخ، الصقه في أي مكان', lbBtn: '🏆 أفضل 10 اليوم', lbTitle: 'أفضل 10 اليوم', lbNick: 'اسمك', lbSubmit: '🏆 أرسل النتيجة', lbSent: 'تم إرسال النتيجة', lbEmpty: 'لا نتائج بعد، كن الأول!', lbFail: 'تعذّر الاتصال بلوحة الصدارة' },
   };
   Object.keys(DAILYT).forEach(l => { Object.assign(T[l] || (T[l] = {}), DAILYT[l]); const w = WORDS[l] || (WORDS[l] = {}); Object.assign(w, DIFFW[l]); Object.keys(DIFFW[l]).forEach(k => { w[k.charAt(0).toLowerCase() + k.slice(1)] = DIFFW[l][k].charAt(0).toLowerCase() + DIFFW[l][k].slice(1); }); });
 
@@ -265,6 +265,13 @@
   }
   function markDaily(gid) { const d = dailyDays(), k = todayStr(); d[k] = d[k] || []; if (!d[k].includes(gid)) d[k].push(gid); store.set('daily', { days: d }); }
   const dailyPick = () => DAILY[hashStr('pick' + todayStr()) % DAILY.length];
+
+  // ---- daily leaderboard (optional: needs a Supabase project, see supabase/daily_scores.sql) ----
+  const LB_LOWER = ['freecell', 'pyramid', 'nonogram', 'sliding', 'lightsout', 'mahjong', 'shisen', 'sudoku', 'memory', 'minesweeper'];
+  const LB_TIME = ['freecell', 'nonogram', 'mahjong', 'shisen', 'sudoku', 'memory', 'minesweeper'];
+  const SCORE_DAILY = ['snake', 'tetris', '2048'];
+  const lbCfg = () => { const n = window.SEL_NET; if (!n || !n.url || !n.key) return null; return { rest: n.url.replace(/^ws(s?):/, 'http$1:').replace(/\/realtime\/v1\/websocket.*$/, ''), key: n.key }; };
+  const lbReq = (path, opt) => { const c = lbCfg(); return fetch(c.rest + '/rest/v1/' + path, Object.assign({ headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json' } }, opt)); };
   function initBig() {
     const apply = on => { if (on) document.documentElement.dataset.big = '1'; else delete document.documentElement.dataset.big; };
     apply(!!store.get('big', false));
@@ -360,7 +367,7 @@
     const optVals = store.get('opt.' + id, {});
     const defs = {}, isDaily = DAILY.includes(id) && new URLSearchParams(location.search).get('daily') === '1';
     const dailyDef = key => (DAILY_OPT[id] && DAILY_OPT[id][key] != null) ? DAILY_OPT[id][key] : defs[key];
-    let rng = null; const dailySeed = () => { rng = mulberry(hashStr(todayStr() + id)); };
+    let lastRes = null, rng = null; const dailySeed = () => { rng = mulberry(hashStr(todayStr() + id)); };
     if (isDaily) { dailySeed(); Math.random = () => rng(); }
     if (DAILY.includes(id)) {
       $('#newBtn').after(el('a', { class: 'btn', id: 'dailyBtn', href: 'play.html?g=' + id + (isDaily ? '' : '&daily=1'), text: isDaily ? tr('dailyOff') : tr('dailyBtn') }));
@@ -428,7 +435,13 @@
         parts.forEach(([l, v]) => rt.append(el('span', { html: lab(l) + ' <b>' + v + '</b>' })));
       },
       record(won, o) {
-        o = o || {}; if (isDaily) { o = Object.assign({}, o, { noAdapt: true }); if (won) markDaily(id); }
+        o = o || {};
+        if (o.metric != null && (won || !o.onlyWin)) lastRes = { metric: o.metric, label: o.label || 'Best', fmt: o.fmt || '' };
+        if (isDaily) {
+          o = Object.assign({}, o, { noAdapt: true });
+          if (o.metric == null && won && ui.elapsed() > 0) Object.assign(o, { metric: Math.round(ui.elapsed()), lower: true, label: 'Best time', fmt: 'time' });
+          if (won || (o.metric != null && SCORE_DAILY.includes(id))) markDaily(id);
+        }
         const s = loadStats(id);
         s.played++; if (!(o && o.noAdapt)) adapt(won);
         if (won) { s.won++; s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak); } else s.streak = 0;
@@ -444,13 +457,46 @@
       win(title, html, o) {
         ui.stopClock && ui.stopClock();
         if (!(o && o.quiet)) confetti();
-        if (isDaily && dailyDone(id)) html = (html || '') + '<p class="daily-won">📅 ' + esc(tr('dailyDone')) + ' 🔥 ' + dailyStreak() + ' ' + esc(tr('streakLbl')) + '</p>';
-        modal({ title: title || 'You win! 🎉', html: html || '', buttons: [{ text: tr('close') }, { text: tr('again'), primary: true, onClick: () => ui.restart() }] });
+        endModal(title || 'You win! 🎉', html, true);
       },
-      lose(title, html) {
-        modal({ title: title || 'Game over', html: html || '', buttons: [{ text: tr('close') }, { text: tr('again'), primary: true, onClick: () => ui.restart() }] });
-      },
+      lose(title, html) { endModal(title || 'Game over', html, false); },
     };
+
+    const fmtRes = r => r.fmt === 'time' ? fmtTime(r.metric) : r.metric;
+    function shareData() {
+      let t = '🍭 ' + gname(game) + (isDaily ? ' · 📅 ' + todayStr() : '');
+      if (lastRes) t += '\n' + lab(lastRes.label) + ': ' + fmtRes(lastRes);
+      if (isDaily) t += '\n🔥 ' + dailyStreak() + ' ' + tr('streakLbl');
+      return { text: t, url: location.origin + location.pathname.replace(/[^/]*$/, '') + 'play.html?g=' + id + (isDaily ? '&daily=1' : '') + '&lang=' + getLang() };
+    }
+    async function doShare() {
+      const d = shareData();
+      try { if (navigator.share) { await navigator.share(d); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(d.text + '\n' + d.url); toast(tr('copied')); } catch (e) { toast(d.url, 6000); }
+    }
+    async function showBoard() {
+      let body;
+      try {
+        const r = await lbReq('daily_scores?select=nick,score&day=eq.' + todayStr() + '&game=eq.' + encodeURIComponent(id) + '&order=score.' + (LB_LOWER.includes(id) ? 'asc' : 'desc') + '&limit=10');
+        if (!r.ok) throw new Error('http ' + r.status);
+        const rows = await r.json(), fmt = v => LB_TIME.includes(id) ? fmtTime(v) : v;
+        body = rows.length ? el('ol', { class: 'lb-list' }, ...rows.map(x => el('li', null, el('b', { text: x.nick }), ' ', el('span', { text: String(fmt(x.score)) })))) : el('p', { text: tr('lbEmpty') });
+      } catch (e) { body = el('p', { text: tr('lbFail') }); }
+      modal({ title: '🏆 ' + gname(game) + ' · ' + todayStr(), html: body });
+    }
+    async function submitScore(nick) {
+      nick = String(nick || '').trim().slice(0, 16); if (!nick || !lastRes) return; store.set('nick', nick);
+      try { const r = await lbReq('daily_scores', { method: 'POST', headers: { apikey: lbCfg().key, Authorization: 'Bearer ' + lbCfg().key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ day: todayStr(), game: id, nick, score: lastRes.metric }) }); if (!r.ok) throw new Error('http ' + r.status); toast(tr('lbSent')); showBoard(); } catch (e) { toast(tr('lbFail')); }
+    }
+    function endModal(title, html, isWin) {
+      const wrap = el('div'); wrap.innerHTML = html || '';
+      const done = isDaily && dailyDone(id), buttons = [{ text: tr('close') }];
+      if (done) wrap.append(el('p', { class: 'daily-won', text: '📅 ' + tr('dailyDone') + ' 🔥 ' + dailyStreak() + ' ' + tr('streakLbl') }));
+      if (isWin || done) buttons.push({ text: '📤 ' + tr('share'), onClick: doShare });
+      if (done && lastRes && lbCfg()) { const inp = el('input', { class: 'lb-nick', maxlength: '16', value: store.get('nick', ''), 'aria-label': tr('lbNick') }); wrap.append(el('label', { class: 'lb-row' }, tr('lbNick') + ' ', inp)); buttons.push({ text: tr('lbSubmit'), onClick: () => submitScore(inp.value) }); }
+      buttons.push({ text: tr('again'), primary: true, onClick: () => ui.restart() });
+      modal({ title, html: wrap, buttons });
+    }
 
     $('#newBtn').addEventListener('click', () => { if (ui.live) ui.record(false); newFn && newFn(); });
     undoBtn.addEventListener('click', () => undoFn && undoFn());
@@ -483,6 +529,7 @@
         for (const l of (game.libs || [])) await load('js/lib/' + l + '.js');
         await load('js/rules/' + getLang() + '.js').catch(() => load('js/rules/en.js').catch(() => {}));
         if (game.net) { await load('js/net-config.js').catch(() => {}); await load('js/net.js'); document.head.append(el('style', { text: window.SEL.netCss })); }
+        if (isDaily) { if (!window.SEL_NET) await load('js/net-config.js').catch(() => {}); if (lbCfg()) $('#dailyBtn').after(el('button', { class: 'btn', id: 'lbBtn', text: tr('lbBtn'), onclick: showBoard })); }
         await load('js/games/' + id + '.js');
         if (window.__fast) window.__ui = ui; // test hook
         window.Game.start(ui);

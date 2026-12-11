@@ -1,5 +1,6 @@
 /* Daifugō / Daihinmin (大富豪) */
 Game.start = function (ui) {
+  const blunder = () => ({ easy: .5, medium: .2, hard: 0 }[ui.opt('lv')] || 0), oops = () => Math.random() < blunder();
   const { el, shuffle, sleep } = SEL;
   ui.rules(`<p><b>Goal:</b> get rid of all your cards as early as possible. The first one out is the <b>Daifugō</b> (Millionaire), the last is the <b>Daihinmin</b> (Beggar).</p>
   <ul><li><b>Card strength</b> (weak → strong): 3 4 5 6 7 8 9 10 J Q K A <b>2</b>.</li>
@@ -28,7 +29,8 @@ Game.start = function (ui) {
   const couldBe = (h, c) => { const n = countRank(h, c.r); if (!pile) return true; return n >= pile.cards.length && beats(c.r, pile.cards[0].r); };
   const sortHand = h => h.sort((a, b) => str(a.r) - str(b.r) || a.s - b.s);
   function options(h) { const out = []; const need = pile ? pile.cards.length : 0; const by = {}; h.forEach(c => (by[c.r] = by[c.r] || []).push(c)); Object.values(by).forEach(a => { const ks = pile ? [need] : [1, 2, 3, 4].filter(k => k <= a.length); ks.forEach(k => { if (a.length >= k && (!pile || beats(a[0].r, pile.cards[0].r))) out.push(a.slice(0, k)); }); }); return out; }
-  function aiChoose(p) {
+  function aiChoose(p) { const op = options(hands[p]); if (op.length && oops()) return op[Math.floor(Math.random() * op.length)]; return aiChoose0(p); }
+  function aiChoose0(p) {
     const h = hands[p]; const op = options(h); if (!op.length) return null;
     const left = h.length; const goOut = op.find(o => o.length === left); if (goOut) return goOut;
     const score = o => { const r = o[0].r; const s = rev ? 12 - str(r) : str(r); let v = s * 2 - o.length * 1.6; if (r === 8 && left > o.length + 1) v += 10; if (o.length === 4 && left > 4) v += 3; if (s >= 11) v += 6; return v + Math.random() * 1.2; };
@@ -102,5 +104,6 @@ Game.start = function (ui) {
   window.__T = { viol, get hands() { return hands; }, get over() { return over; }, get pending() { return pending; }, get finished() { return finished; }, get rev() { return rev; }, get pile() { return pile; }, valid, beats, str, options,
     humanAct() { if (!pending) return false; const op = options(hands[0]); const p = pending; pending = null; sel.clear(); p.resolve(op.length && (!pile || Math.random() < 0.85) ? op[Math.floor(Math.random() * op.length)] : (pile ? 'pass' : op[0])); return true; },
     setRev(v) { rev = v; }, setPile(cards) { pile = cards ? { cards, who: 1 } : null; } };
+  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
   ui.onNew(newGame); newGame();
 };

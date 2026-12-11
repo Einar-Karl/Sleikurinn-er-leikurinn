@@ -1,5 +1,6 @@
 /* Hearts — you (south) vs three computer players */
 Game.start = function (ui) {
+  const blunder = () => ({ easy: .5, medium: .2, hard: 0 }[ui.opt('lv')] || 0), oops = () => Math.random() < blunder();
   const { shuffle, sleep } = SEL;
   ui.rules(`<p><b>Goal:</b> finish with the <b>lowest score</b> when someone reaches 100 points.</p>
   <ul><li>Each <b>heart</b> you take is 1 point; the <b>Queen of ♠</b> is 13 points.</li>
@@ -59,7 +60,8 @@ Game.start = function (ui) {
   const maxBy = (a, f) => a.reduce((b, c) => (f(c) > f(b) ? c : b));
   const minBy = (a, f) => a.reduce((b, c) => (f(c) < f(b) ? c : b));
   function winningPlay() { const led = trick[0].c.s; return maxBy(trick.filter(t => t.c.s === led), t => rv(t.c)); }
-  function aiChoose(p, legal) {
+  function aiChoose(p, legal) { if (legal.length > 1 && oops()) return legal[Math.floor(Math.random() * legal.length)]; return aiChoose0(p, legal); }
+  function aiChoose0(p, legal) {
     const h = hands[p];
     if (legal.length === 1) return legal[0];
     if (!trick.length) {
@@ -190,5 +192,6 @@ Game.start = function (ui) {
     else { for (let p = 0; p < 4; p++) scores[p] += roundPts[p]; msg('Hand over: ' + NAMES.map((n, p) => n + ' +' + roundPts[p]).join(' · ')); }
     drawHands();
   }
+  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
   ui.onNew(newGame); newGame();
 };

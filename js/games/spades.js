@@ -1,5 +1,6 @@
 /* Spades — you + North vs West + East */
 Game.start = function (ui) {
+  const blunder = () => ({ easy: .5, medium: .2, hard: 0 }[ui.opt('lv')] || 0), oops = () => Math.random() < blunder();
   const { shuffle, sleep } = SEL;
   ui.rules(`<p><b>Goal:</b> be the first team to reach <b>250 points</b>. You and <b>North</b> are partners against West and East.</p>
   <ul><li>Everyone bids how many tricks they expect to win. Your team's bid is the total of both partners' bids.</li>
@@ -61,7 +62,8 @@ Game.start = function (ui) {
     if (e < .8 && h.filter(c => c.s === 0).length <= 2 && !h.some(c => c.r === 1) && Math.random() < .6) return 0;
     return Math.max(1, Math.min(9, Math.round(e)));
   }
-  function aiPlay(p, legal) {
+  function aiPlay(p, legal) { if (legal.length > 1 && oops()) return legal[Math.floor(Math.random() * legal.length)]; return aiPlay0(p, legal); }
+  function aiPlay0(p, legal) {
     if (legal.length === 1) return legal[0];
     const partner = (p + 2) % 4, nil = bids[p] === 0;
     if (!trick.length) {
@@ -171,5 +173,6 @@ Game.start = function (ui) {
     }
     msg('Hand over — ' + lines.join(' · ')); drawHands();
   }
+  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
   ui.onNew(newGame); newGame();
 };

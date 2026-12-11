@@ -1,5 +1,6 @@
 /* Sevens (七並べ) */
 Game.start = function (ui) {
+  const blunder = () => ({ easy: .5, medium: .2, hard: 0 }[ui.opt('lv')] || 0), oops = () => Math.random() < blunder();
   const { el, shuffle, sleep } = SEL;
   ui.rules(`<p><b>Goal:</b> be the first to get rid of all your cards.</p>
   <ul><li>The player holding the <b>7♦</b> starts by playing it. After that, <b>any 7</b> may be played at any time, and each suit grows outward from its 7: 6 and 8 next, then 5 and 9, and so on up to the Ace and King.</li>
@@ -51,7 +52,8 @@ Game.start = function (ui) {
     if (!hands[p].some(x => x.id === c.id) || !playable(c)) viol.push('illegal play ' + p + ' ' + Cards.cardName(c));
     hands[p] = hands[p].filter(x => x.id !== c.id); placed[c.s][c.r] = true; last = c; started = true;
   }
-  function aiChoose(p) {
+  function aiChoose(p) { const pl = hands[p].filter(playable); if (pl.length && oops()) return pl[Math.floor(Math.random() * pl.length)]; return aiChoose0(p); }
+  function aiChoose0(p) {
     const h = hands[p], pl2 = h.filter(playable); if (!pl2.length) return null;
     const score = c => { let v = 0; const dir = c.r <= 7 ? -1 : 1; for (let r = c.r + dir; r >= 1 && r <= 13; r += dir) { if (h.some(x => x.s === c.s && x.r === r)) v += 3; else break; } // chain we can follow
       if (c.r === 7) v -= 2; // opening a new suit helps opponents
@@ -98,5 +100,6 @@ Game.start = function (ui) {
   }
   window.__T = { viol, get hands() { return hands; }, get placed() { return placed; }, get over() { return over; }, get pending() { return pending; }, get turn() { return turn; }, playable, get out() { return out; }, get passes() { return passes; },
     humanAct() { if (!pending) return false; const pl3 = hands[0].filter(playable); const p = pending; pending = null; p.resolve(pl3.length ? pl3[Math.floor(Math.random() * pl3.length)] : 'pass'); return true; } };
+  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
   ui.onNew(newGame); newGame();
 };

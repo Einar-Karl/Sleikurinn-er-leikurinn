@@ -1,5 +1,6 @@
 /* Crazy Eights */
 Game.start = function (ui) {
+  const blunder = () => ({ easy: .5, medium: .2, hard: 0 }[ui.opt('lv')] || 0), oops = () => Math.random() < blunder();
   const { shuffle, sleep, el } = SEL;
   ui.rules(`<p><b>Goal:</b> be the first to get rid of all your cards.</p>
   <ul><li>On your turn play a card that matches the top discard by <b>suit</b> or <b>rank</b>.</li>
@@ -53,7 +54,8 @@ Game.start = function (ui) {
       pending = { type: 'suit', reject };
     }).finally(() => { if (mine === g) { pending = null; } });
   }
-  function aiPick(h) {
+  function aiPick(h) { if (oops()) { const pl = h.filter(playable); if (pl.length) return pl[Math.floor(Math.random() * pl.length)]; } return aiPick0(h); }
+  function aiPick0(h) {
     const pl = h.filter(playable), non8 = pl.filter(c => c.r !== 8);
     const cnt = s => h.filter(c => c.s === s && c.r !== 8).length;
     if (non8.length) return non8.reduce((b, c) => (cnt(c.s) * 3 + (c.r === discard.at(-1).r ? 0 : 1) > cnt(b.s) * 3 + (b.r === discard.at(-1).r ? 0 : 1) ? c : b));
@@ -109,5 +111,6 @@ Game.start = function (ui) {
       turn = (turn + 1) % order.length;
     }
   }
+  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
   ui.onNew(newGame); newGame();
 };

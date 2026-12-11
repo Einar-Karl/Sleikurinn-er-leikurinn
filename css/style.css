@@ -202,3 +202,14 @@ html[dir="rtl"] .toast{direction:rtl}
 .daily-more{font-weight:700;opacity:.8}
 .daily-banner{margin:6px 0;padding:10px 14px;border:2px dashed var(--accent);border-radius:10px;font-weight:800}
 .daily-won{font-weight:800;font-size:1.1rem}
+
+/* static search pages (g/<lang>/<id>.html) */
+.seo-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.seo-links a{display:inline-block;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card,#fff);color:inherit;text-decoration:none;font-weight:700;font-size:.95rem}
+.seo-links a:hover{border-color:var(--accent)}
+[data-page=seo] .btn.big{display:inline-block;font-size:1.3rem;padding:14px 28px;text-decoration:none}
+
+/* leaderboard + share */
+.lb-list{margin:8px 0 0;padding-left:1.6em}.lb-list li{padding:4px 0;font-size:1.05rem}.lb-list span{float:right;font-weight:800}
+html[dir="rtl"] .lb-list span{float:left}
+.lb-row{display:block;margin:10px 0 0;font-weight:700}.lb-nick{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;max-width:100%}

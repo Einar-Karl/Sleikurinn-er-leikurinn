@@ -12,8 +12,14 @@ Senior-friendly extras: **A+** button (large-text mode), a labelled **language d
 
 ## Difficulty and daily challenge
 
-- **Easy / Medium / Hard** (plus Auto) wherever it makes sense: computer opponents (Checkers, Mancala, Reversi, Connect Four, Tic-Tac-Toe, Gomoku, Go, Dots and Boxes), Sudoku, Lights Out, Tetris (start speed), Breakout (ball speed), Battleship (computer's aim), Pyramid (stock turn-overs), and board/deck sizes (Sliding, Memory, Nonogram, Spider, Shisen-Sho, Minesweeper, Hanoi) are labelled easy/medium/hard. Not available yet: the card-game computer players (Hearts, Spades, Hold'em, Gin, …).
+- **Easy / Medium / Hard** (plus Auto) wherever it makes sense: computer opponents (Checkers, Mancala, Reversi, Connect Four, Tic-Tac-Toe, Gomoku, Go, Dots and Boxes), Sudoku, Lights Out, Tetris (start speed), Breakout (ball speed), Battleship (computer's aim), Pyramid (stock turn-overs), and board/deck sizes (Sliding, Memory, Nonogram, Spider, Shisen-Sho, Minesweeper, Hanoi) are labelled easy/medium/hard. Hearts, Spades, Crazy Eights, Daifugo and Sevens also have Easy/Medium/Hard computer players (Easy plays a random legal card half the time, Medium one time in five, Hard never). Not yet: Hold'em, Gin, Go-Stop, Yut, Go Fish, Old Maid, Blackjack.
 - **Daily challenge** (`play.html?g=<id>&daily=1`, 16 games listed in `DAILY` in `js/core.js`): `Math.random` is replaced by a generator seeded from the **UTC date + game id**, so everyone gets the same deal that day; options are locked to fixed defaults (`DAILY_OPT`). Finishing it is stored in `localStorage` (`sel.daily`) and builds a day streak, shown on the home page ("Daily challenge" section: today's pick + the other daily games). Tests can set `window.__today`.
+
+## Growth features
+
+- **Search pages**: `SITE_URL=https://your-domain node tools/build-seo.mjs` (site must be served at `http://localhost:8123/`, Playwright installed) writes `g/<lang>/<game>.html` for 41 games × 9 languages + a language index, `sitemap.xml` and `robots.txt`. Each page has a translated title/description, goal + 3 steps, `hreflang` alternates, JSON-LD and a Play button that opens the game in that language. Re-run after changing any text; the committed pages use the placeholder domain `https://www.example.com`.
+- **Share button**: every win dialog (and daily-challenge result) has 📤 Share: native share sheet on phones, otherwise copies result + link.
+- **Daily leaderboard** (optional): run `supabase/daily_scores.sql` in the same Supabase project and fill `js/net-config.js`; daily games then show 🏆 Today's top 10 and a "submit score" box after a win. Scores come from the browser, so they can be faked — fine for a friendly board, not for prizes.
 
 ## Adaptive difficulty ("Auto")
 Games with a difficulty setting (Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Sudoku, Minesweeper, Spider, Nonogram) have an **Auto** choice: two wins in a row → next level up, any loss → one level down (a toast says so). The level is remembered per game in localStorage. Fixed levels are never changed.

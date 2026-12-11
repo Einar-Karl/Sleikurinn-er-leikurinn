@@ -30,3 +30,8 @@ Status key: ✅ done in the repo · 🔧 needs a decision/credential from the ow
 
 ## D. What is already built
 41 games · 9 languages (en, zh, hi, es, ar, fr, de, ja, ko: UI, names, blurbs, rules) · 4 looks (retro, modern, classic, high contrast) · large-text mode · adaptive "Auto" difficulty · online 2-player rooms for Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Checkers, Mancala · automated browser tests.
+
+## E. Growth switches you still have to flip
+1. Pick the domain, then `SITE_URL=https://<domain> node tools/build-seo.mjs`, commit, deploy, and submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools (also Naver/Yandex if you target Korea/Russia).
+2. Create the dedicated Supabase project, run `supabase/daily_scores.sql`, fill `js/net-config.js` → online rooms **and** the daily leaderboard switch on.
+3. Still missing versus the big sites: matchmaking with strangers + chat, accounts/ratings, a visual polish pass (animation, sound), strong Hold'em/Gin/Go-Stop computer players.
