@@ -19,7 +19,7 @@ Game.start = function (ui) {
   .sd-pad button{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:8px;padding:8px 0;font:700 1.2rem system-ui;cursor:pointer;position:relative}
   .sd-pad button[disabled]{opacity:.3}.sd-pad small{display:block;font-size:.6rem;color:var(--muted);font-weight:500}
   .sd-tools{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}`);
-  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'easy');
+  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'easy', { ladder: ['easy', 'medium', 'hard'] });
   const CLUES = { easy: 40, medium: 32, hard: 26 };
 
   // ---- generator ----

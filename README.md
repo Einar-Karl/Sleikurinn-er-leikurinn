@@ -7,7 +7,16 @@ Works on desktop and phones; stats, options, language and theme are saved in loc
 **Top 10 card games:** Klondike Solitaire, Spider, FreeCell, Hearts, Spades, Blackjack, Crazy Eights, Go Fish, Texas Hold'em, Gin Rummy
 **Top 10 simple games:** 2048, Minesweeper, Snake, Sudoku, Tetris, Connect Four, Tic-Tac-Toe, Memory, Breakout, Reversi
 
-Senior-friendly extras: **A+** button (large-text mode), **EN / 日本語 / 한국어** switch for the home page, game names and buttons (rules and in-game messages are English only), no sign-up, no timers unless you start a game clock.
+Senior-friendly extras: **A+** button (large-text mode), **EN / 日本語 / 한국어 / 中文 (Simplified)** switch for the home page, game names, buttons and lobby (rules and in-game messages are English only; ja/ko/zh need native review), no sign-up, no timers unless you start a game clock.
+
+## Adaptive difficulty ("Auto")
+Games with a difficulty setting (Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Sudoku, Minesweeper, Spider, Nonogram) have an **Auto** choice: two wins in a row → next level up, any loss → one level down (a toast says so). The level is remembered per game in localStorage. Fixed levels are never changed.
+
+## Online 2-player rooms
+Gomoku, Go, Connect Four, Reversi and Tic-Tac-Toe have an **Online** choice: *Create room* gives a 5-letter code + invite link (`play.html?g=omok&room=ABCDE`); the friend opens the link or types the code. Host plays first.
+- Without configuration rooms work **between tabs on the same device** (BroadcastChannel) – good for demos and tests.
+- For real internet play set `js/net-config.js`: `window.SEL_NET = { url: 'wss://<project-ref>.supabase.co/realtime/v1/websocket', key: '<publishable/anon key>' }`. Uses Supabase Realtime *broadcast* only (no tables, no accounts, nothing stored). Use a dedicated free Supabase project. `tests/mock-realtime.mjs` is a local stand-in used by the tests; it has **not** been checked against a real Supabase server yet.
+- Games with hidden information or dice (Go-Stop, Yut, card games) need a host-authoritative design and are not online yet.
 
 ## Run
 ```bash

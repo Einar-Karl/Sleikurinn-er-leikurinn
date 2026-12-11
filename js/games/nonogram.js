@@ -6,7 +6,7 @@ Game.start = function (ui) {
   <li>Tap or drag to fill squares. Switch to <b>✕ Mark</b> mode to note squares you know are empty. On a computer, right-click also marks.</li>
   <li>Clues turn grey when their line is complete. Every puzzle can be solved by logic alone — no guessing.</li>
   <li><b>Hint</b> fills one correct square for you.</li></ul>`);
-  ui.option('size', 'Size', [['5', '5 × 5 (easy)'], ['10', '10 × 10'], ['15', '15 × 15 (hard)']], '5');
+  ui.option('size', 'Size', [['5', '5 × 5 (easy)'], ['10', '10 × 10'], ['15', '15 × 15 (hard)']], '5', { ladder: ['5', '10', '15'] });
   ui.css(`.ng{display:grid;margin:8px auto;gap:0;width:max-content;max-width:100%;user-select:none;-webkit-user-select:none;touch-action:none}
   .ng .cl{display:flex;font-weight:700;color:var(--ink);font-size:var(--cf);background:var(--bg2);line-height:1.05}
   .ng .rc{justify-content:flex-end;align-items:center;gap:.35em;padding:0 8px 0 4px;border-bottom:1px solid var(--line)}

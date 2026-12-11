@@ -12,17 +12,24 @@ Game.start = function (ui) {
   .c4 .disc.r{background:radial-gradient(circle at 35% 30%,#ff7b7b,#e22 60%,#b00)}.c4 .disc.y{background:radial-gradient(circle at 35% 30%,#fff3a0,#fc2 60%,#c90)}
   .c4 .disc.w{box-shadow:0 0 0 4px #fff,0 0 14px 4px rgba(255,255,255,.8)}
   @keyframes c4d{from{transform:translateY(calc(var(--drop)*-100%))}to{transform:none}}`);
-  ui.option('mode', 'Opponent', [['1', 'Computer — easy'], ['3', 'Computer — medium'], ['5', 'Computer — hard'], ['2p', 'Two players']], '3');
+  const modeSel = ui.option('mode', 'Opponent', [['1', 'Computer — easy'], ['3', 'Computer — medium'], ['5', 'Computer — hard'], ['2p', 'Two players'], ['online', SEL.tr('online')]], '3', { ladder: ['1', '3', '5'] });
   const bd = el('div', { class: 'c4' }); ui.root.append(bd);
   const R = 6, C = 7; let b, turn, over, busy, my, stats = store.get('c4.sess', { w: 0, l: 0, d: 0 });
   const cols = []; for (let c = 0; c < C; c++) { const col = el('div', { class: 'col', 'data-c': c, role: 'button', 'aria-label': 'Column ' + (c + 1) }); const cells = []; for (let r = 0; r < R; r++) { const ce = el('div', { class: 'cell' }); col.append(ce); cells.push(ce); } bd.append(col); cols.push({ col, cells }); }
-  const ai = () => ui.opt('mode') !== '2p';
-  function newGame() {
+  const isOn = () => ui.opt('mode') === 'online';
+  const ai = () => !['2p', 'online'].includes(ui.opt('mode'));
+  const OL = SEL.online(ui, 'connect4', { optKey: 'mode', sel: modeSel,
+    onStart: () => newGame(true), onNew: () => newGame(true),
+    onMsg: d => { if (d && d.k === 'move') remoteMove(d.c); }, onGone: () => { busy = true; ui.status(SEL.tr('opponentLeft')); } });
+  const remoteMove = c => { if (over || !OL.active) return; if (busy) { setTimeout(() => remoteMove(c), 60); return; } if (turn !== OL.role) drop(c, true); };
+  const canMove = () => !over && !busy && (isOn() ? OL.active && turn === OL.role : !(ai() && turn === 2));
+  function newGame(fromNet) {
+    if (isOn()) { if (!OL.active) OL.open(); else if (fromNet !== true) OL.newGame(); } else OL.close();
     my++; b = Array.from({ length: R }, () => Array(C).fill(0)); turn = 1; over = false; busy = false; ui.live = false;
-    cols.forEach(c => c.cells.forEach(ce => { ce.innerHTML = ''; })); status(); score();
+    cols.forEach(c => c.cells.forEach(ce => { ce.innerHTML = ''; })); if (isOn() && !OL.active) busy = true; status(); score(); ui.setUndo(null);
   }
   function score() { ui.showScore(ai() ? [['Wins', stats.w], ['Losses', stats.l], ['Draws', stats.d]] : []); }
-  function status() { ui.status(over ? ui._end : ai() ? (turn === 1 ? 'Your turn — you are <b style="color:#e22">red</b>.' : 'Computer is thinking…') : (turn === 1 ? '<b style="color:#e22">Red</b>’s turn' : '<b style="color:#c90">Yellow</b>’s turn')); }
+  function status() { ui.status(over ? ui._end : isOn() ? (OL.active ? (turn === OL.role ? 'Your turn — you are ' + (OL.role === 1 ? '<b style="color:#e22">red</b>' : '<b style="color:#c90">yellow</b>') + '.' : SEL.tr('oppTurn')) : '') : ai() ? (turn === 1 ? 'Your turn — you are <b style="color:#e22">red</b>.' : 'Computer is thinking…') : (turn === 1 ? '<b style="color:#e22">Red</b>’s turn' : '<b style="color:#c90">Yellow</b>’s turn')); }
   const free = (bb, c) => { for (let r = R - 1; r >= 0; r--) if (!bb[r][c]) return r; return -1; };
   function winLine(bb, p) {
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
@@ -60,10 +67,10 @@ Game.start = function (ui) {
     }
     return mv[Math.floor(Math.random() * mv.length)];
   }
-  async function drop(c) {
+  async function drop(c, remote) {
     if (over || busy) return; const r = free(b, c); if (r < 0) return;
     busy = true; const p = turn; ui.markLive(); const mine = my;
-    b[r][c] = p; const d = el('div', { class: 'disc ' + (p === 1 ? 'r' : 'y') }); d.style.setProperty('--drop', r + 1.2); cols[c].cells[r].append(d);
+    b[r][c] = p; if (isOn() && !remote) OL.send({ k: 'move', c }); const d = el('div', { class: 'disc ' + (p === 1 ? 'r' : 'y') }); d.style.setProperty('--drop', r + 1.2); cols[c].cells[r].append(d);
     await sleep(340); if (mine !== my) return;
     const w = winLine(b, p);
     if (w) { w.forEach(([rr, cc]) => cols[cc].cells[rr].firstChild.classList.add('w')); end(p); return; }
@@ -73,14 +80,15 @@ Game.start = function (ui) {
   }
   function end(p) {
     over = true; busy = false;
+    if (isOn()) { const won = p === OL.role; ui.record(won); ui._end = p === 0 ? 'It’s a draw!' : won ? 'You win! 🎉' : 'Your opponent wins.'; status(); setTimeout(() => { if (won) ui.win(ui._end); else ui.lose(p === 0 ? 'Draw' : 'You lose', '<p>' + ui._end + '</p>'); }, 600); return; }
     if (ai()) { if (p === 1) { stats.w++; } else if (p === 2) stats.l++; else stats.d++; store.set('c4.sess', stats); ui.record(p === 1); }
     else ui.live = false;
     ui._end = p === 0 ? 'It’s a draw!' : ai() ? (p === 1 ? 'You win! 🎉' : 'The computer wins.') : (p === 1 ? 'Red wins! 🎉' : 'Yellow wins! 🎉');
     status(); score();
     setTimeout(() => { if (p === 1 || (!ai() && p)) ui.win(ui._end); else ui.lose(p === 0 ? 'Draw' : 'You lose', '<p>' + ui._end + '</p>'); }, 600);
   }
-  bd.addEventListener('click', e => { const col = e.target.closest('.col'); if (col && !(ai() && turn === 2)) drop(+col.dataset.c); });
-  document.addEventListener('keydown', e => { if (/^[1-7]$/.test(e.key) && !(e.target.closest && e.target.closest('select')) && !document.querySelector('.modal-back') && !(ai() && turn === 2)) drop(+e.key - 1); });
+  bd.addEventListener('click', e => { const col = e.target.closest('.col'); if (col && canMove()) drop(+col.dataset.c); });
+  document.addEventListener('keydown', e => { if (/^[1-7]$/.test(e.key) && !(e.target.closest && e.target.closest('select')) && !document.querySelector('.modal-back') && canMove()) drop(+e.key - 1); });
   my = 0; window.__c4 = { negamax, winLine };
   ui.onNew(newGame); newGame();
 };

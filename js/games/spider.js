@@ -7,7 +7,7 @@ Game.start = function (ui) {
   <li>Click the stock to deal one new card onto every column. You can't deal while a column is empty.</li>
   <li>Choose 1, 2 or 4 suits: fewer suits is much easier.</li>
   <li>Score starts at 500, −1 per move, +100 per finished run.</li></ul>`);
-  ui.option('suits', 'Suits', [['1', '1 suit (easy)'], ['2', '2 suits'], ['4', '4 suits (hard)']], '1');
+  ui.option('suits', 'Suits', [['1', '1 suit (easy)'], ['2', '2 suits'], ['4', '4 suits (hard)']], '1', { ladder: ['1', '2', '4'] });
 
   let S, hist = [], busy = false, started = false;
   const t = new Cards.Table(ui.root, { cols: 10, gap: 4, onResize: () => render() });

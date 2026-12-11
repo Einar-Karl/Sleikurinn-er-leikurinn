@@ -9,6 +9,7 @@ Game.start = function (ui) {
   <li>The computer is a beginner-level opponent — great for learning. It avoids filling its own eyes and passes when it sees no good move.</li></ul>`);
   ui.option('size', 'Board', [['9', '9 × 9'], ['13', '13 × 13']], '9');
   ui.option('side', 'You play', [['1', 'Black (first)'], ['2', 'White']], '1');
+  const lvlSel = ui.option('lvl', 'Opponent', [['1', 'Computer — easy'], ['2', 'Computer — normal'], ['3', 'Computer — strong'], ['online', SEL.tr('online')]], '2', { ladder: ['1', '2', '3'] });
   ui.css(`.go-wrap{margin:8px auto;width:min(100%,620px)}
   .go-wrap svg{width:100%;height:auto;display:block;border-radius:10px;box-shadow:var(--shadow);touch-action:manipulation}
   .gobar{display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap}`);
@@ -20,6 +21,10 @@ Game.start = function (ui) {
   bar.append(passBtn, resBtn);
   const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
   let n, b, turn, over, hist, seen, caps, me, passes, last, svg, stones, terr, g = 0, busy = false, moveNo = 0, terrMap = null;
+  const isOn = () => ui.opt('lvl') === 'online';
+  const OL = SEL.online(ui, 'baduk', { optKey: 'lvl', sel: lvlSel, onStart: () => newGame(true), onNew: () => newGame(true),
+    onMsg: d => { if (!d || over || !OL.active || turn === me) return; if (d.k === 'move' && Number.isInteger(d.i) && d.i >= 0 && d.i < b.length) { if (commit(d.i, 3 - me)) { render(); ui.status('Your move.'); } } else if (d.k === 'pass') { snapshot(); passes++; moveNo++; last = null; turn = me; render(); if (passes >= 2) return finish(); ui.status('Your opponent passed. Your move — pass too if you are done.'); } else if (d.k === 'resign') { over = true; ui.stopClock(); ui.record(true); render(); ui.status('Your opponent resigned.'); ui.win('Your opponent resigned', '<p>Well played!</p>'); } },
+    onGone: () => { busy = true; render(); ui.status(SEL.tr('opponentLeft')); } });
   const idx = (r, c) => r * n + c;
   const nbrs = i => { const r = (i / n) | 0, c = i % n, o = []; if (r > 0) o.push(i - n); if (r < n - 1) o.push(i + n); if (c > 0) o.push(i - 1); if (c < n - 1) o.push(i + 1); return o; };
   function group(bb, i) { const col = bb[i], seenG = new Set([i]), libs = new Set(), st = [i]; while (st.length) { const x = st.pop(); for (const y of nbrs(x)) { if (bb[y] === 0) libs.add(y); else if (bb[y] === col && !seenG.has(y)) { seenG.add(y); st.push(y); } } } return { stones: [...seenG], libs }; }
@@ -41,7 +46,7 @@ Game.start = function (ui) {
     const r = (i / n) | 0, c = i % n; let bad = 0, tot = 0; for (const [dr, dc] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= n || cc >= n) { bad += 0; continue; } tot++; if (bb[idx(rr, cc)] === 3 - col) bad++; }
     const edge = r === 0 || c === 0 || r === n - 1 || c === n - 1; return edge ? bad === 0 : bad <= 1; })();
   function aiMove(bb, col, hs) {
-    const opp = 3 - col; let best = null, bestS = -1e9; const empties = []; for (let i = 0; i < bb.length; i++) if (!bb[i]) empties.push(i);
+    const lv = ui.opt('lvl') || '2'; const noise = lv === '1' ? 45 : lv === '3' ? 2 : 7; const opp = 3 - col; let best = null, bestS = -1e9; const empties = []; for (let i = 0; i < bb.length; i++) if (!bb[i]) empties.push(i);
     for (const i of empties) {
       const mv = tryMove(bb, i, col, hs); if (!mv) continue;
       if (mv.captured === 0 && isOwnEye(bb, i, col)) continue;
@@ -58,7 +63,7 @@ Game.start = function (ui) {
       s += (edge === 0 ? -14 : edge === 1 ? -2 : edge === 2 ? 6 : 4) + nearOpp * 3 + (nearOwn >= 3 ? -8 : 0);
       let adj = 0; for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < n && cc < n && bb[idx(rr, cc)]) adj++; } s += adj * 1.5;
       // territory preference: reduce enemy area / extend own
-      s += Math.random() * 6;
+      s += Math.random() * noise;
       if (s > bestS) { bestS = s; best = i; }
     }
     return best == null ? null : { i: best, score: bestS };
@@ -79,8 +84,10 @@ Game.start = function (ui) {
     const a = area(b); ui.showScore([['Captured B/W', caps[1] + '/' + caps[2]], ['Area B', a.bs + a.bt], ['W', (a.ws + a.wt) + '+6.5']]); ui.undoEnabled(hist.length > 0 && !busy && !over);
     passBtn.disabled = over || busy; resBtn.disabled = over;
   }
-  function newGame() {
-    g++; n = +ui.opt('size') || 9; me = +ui.opt('side') || 1; b = new Array(n * n).fill(0); turn = 1; over = false; hist = []; seen = new Set([key(b)]); caps = { 1: 0, 2: 0 }; passes = 0; last = null; busy = false; terrMap = null; ui.live = false; moveNo = 0;
+  function newGame(fromNet) {
+    if (isOn()) { if (!OL.active) OL.open(); else if (fromNet !== true) OL.newGame(); } else OL.close();
+    g++; n = +ui.opt('size') || 9; me = isOn() ? (OL.active ? OL.role : 1) : (+ui.opt('side') || 1); b = new Array(n * n).fill(0); turn = 1; over = false; hist = []; seen = new Set([key(b)]); caps = { 1: 0, 2: 0 }; passes = 0; last = null; busy = false; terrMap = null; ui.live = false; moveNo = 0;
+    if (isOn()) { busy = !OL.active; draw(); render(); ui.status(OL.active ? (me === 1 ? 'Your move — you are Black.' : SEL.tr('oppTurn')) : ''); passBtn.disabled = !OL.active; return; }
     draw(); render(); ui.status(me === 1 ? 'Your move — you are Black.' : 'You are White — the computer starts.'); if (me === 2) aiTurn();
   }
   function snapshot() { hist.push({ b: b.slice(), turn, caps: { ...caps }, seen: new Set(seen), last, passes, moveNo }); }
@@ -88,9 +95,10 @@ Game.start = function (ui) {
   function human(i) {
     if (over || busy || turn !== me) return; ui.markLive(); ui.startClock();
     if (b[i]) return; if (!commit(i, me)) { ui.toast(seen.has(key(tryMove(b, i, me) ? tryMove(b, i, me).board : b)) ? 'Ko — you can’t repeat a position' : 'Illegal move (no liberties)', 1400); return; }
+    if (isOn()) { OL.send({ k: 'move', i }); render(); ui.status(SEL.tr('oppTurn')); return; }
     render(); aiTurn();
   }
-  function humanPass() { if (over || busy || turn !== me) return; ui.markLive(); snapshot(); passes++; moveNo++; last = null; turn = 3 - me; if (passes >= 2) return finish(); ui.status('You passed.'); render(); aiTurn(); }
+  function humanPass() { if (over || busy || turn !== me) return; ui.markLive(); snapshot(); passes++; moveNo++; last = null; turn = 3 - me; if (isOn()) OL.send({ k: 'pass' }); if (passes >= 2) return finish(); ui.status('You passed.'); render(); if (isOn()) { ui.status(SEL.tr('oppTurn')); return; } aiTurn(); }
   async function aiTurn() {
     const my = g; busy = true; render(); ui.status('Computer is thinking…'); await sleep(450); if (my !== g) return;
     const col = 3 - me; const a = area(b); const aiAhead = (col === 1 ? a.black : a.white) > (col === 1 ? a.white : a.black);
@@ -104,12 +112,12 @@ Game.start = function (ui) {
     over = true; ui.stopClock(); const a = area(b); terrMap = a.own; render();
     const youB = me === 1; const mine = youB ? a.black : a.white, theirs = youB ? a.white : a.black; const diff = Math.abs(mine - theirs);
     const won = mine > theirs; ui.record(won, { metric: won ? Math.round(diff * 2) / 2 : null, label: 'Biggest win (pts)' });
-    ui.status((won ? 'You win' : 'The computer wins') + ' by ' + diff + '.');
+    ui.status((won ? 'You win' : isOn() ? 'Your opponent wins' : 'The computer wins') + ' by ' + diff + '.');
     const html = `<p>Black: <b>${a.black}</b> (stones ${a.bs} + territory ${a.bt})<br>White: <b>${a.white}</b> (stones ${a.ws} + territory ${a.wt} + 6.5 komi)</p>`;
-    if (won) ui.win('You win by ' + diff + ' ⚫', html); else ui.lose('The computer wins by ' + diff, html);
+    if (won) ui.win('You win by ' + diff + ' ⚫', html); else ui.lose((isOn() ? 'Your opponent wins by ' : 'The computer wins by ') + diff, html);
   }
-  function resign() { if (over) return; over = true; ui.stopClock(); ui.record(false); ui.status('You resigned.'); render(); ui.lose('You resigned', '<p>Practice makes perfect — try a 9 × 9 game again.</p>'); }
-  function undo() { if (busy || over || !hist.length) return; let s; do { s = hist.pop(); } while (s && s.turn !== me && hist.length); if (!s) return; b = s.b; turn = s.turn; caps = s.caps; seen = s.seen; last = s.last; passes = s.passes; moveNo = s.moveNo; terrMap = null; render(); ui.status('Move undone.'); }
+  function resign() { if (over) return; if (isOn() && OL.active) OL.send({ k: 'resign' }); over = true; ui.stopClock(); ui.record(false); ui.status('You resigned.'); render(); ui.lose('You resigned', '<p>Practice makes perfect — try a 9 × 9 game again.</p>'); }
+  function undo() { if (isOn() || busy || over || !hist.length) return; let s; do { s = hist.pop(); } while (s && s.turn !== me && hist.length); if (!s) return; b = s.b; turn = s.turn; caps = s.caps; seen = s.seen; last = s.last; passes = s.passes; moveNo = s.moveNo; terrMap = null; render(); ui.status('Move undone.'); }
   ui.setUndo(undo); ui.onNew(newGame);
   window.__T = { tryMove, group, area, aiMove, get b() { return b; }, get n() { return n; }, setN(k) { n = k; }, set(rows) { n = rows.length; b = rows.flatMap(r => [...r].map(ch => (ch === 'X' ? 1 : ch === 'O' ? 2 : 0))); }, get over() { return over; }, key, human, humanPass, get turn() { return turn; }, get busy() { return busy; }, get caps() { return caps; } };
   newGame();

@@ -1,6 +1,6 @@
 // Language switch (EN/日本語/한국어) and large-text mode
 export default async function ({ test, page, load, ok, eq, BASE }) {
-  await test('site: language switch cycles EN → 日本語 → 한국어, persists, localises home and game page', async () => {
+  await test('site: language switch cycles EN → 日本語 → 한국어 → 中文, persists, localises home and game page', async () => {
     const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('#gridAsia .tile');
     eq(await p.textContent('#langBtn'), 'EN'); ok((await p.textContent('#gridAsia .tile h3')).includes('Mahjong'));
     await p.click('#langBtn'); await p.waitForSelector('#gridAsia .tile'); eq(await p.textContent('#langBtn'), '日本語');
@@ -12,6 +12,7 @@ export default async function ({ test, page, load, ok, eq, BASE }) {
     eq(await p.textContent('#newBtn'), '新しいゲーム'); eq(await p.textContent('#rulesBtn'), 'ルール');
     await p.click('#langBtn'); await p.waitForFunction(() => document.querySelector('#gameTitle').textContent.includes('바둑')); eq(await p.textContent('#newBtn'), '새 게임');
     await p.click('#rulesBtn'); ok((await p.textContent('.modal h2')).includes('게임 방법')); await p.keyboard.press('Escape');
+    await p.click('#langBtn'); await p.waitForFunction(() => document.documentElement.lang === 'zh'); eq(await p.textContent('#langBtn'), '中文'); ok(/[\u4e00-\u9fff]/.test(await p.textContent('#gameTitle')), 'zh title'); ok((await p.textContent('#newBtn')).includes('新'), 'zh new game');
     await p.click('#langBtn'); await p.waitForFunction(() => document.querySelector('#gameTitle').textContent.includes('Go (Baduk')); eq(await p.textContent('#newBtn'), 'New game');
     eq(p.errors, []); await p.context().close();
   });

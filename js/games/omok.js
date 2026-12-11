@@ -7,12 +7,14 @@ Game.start = function (ui) {
   <li>Undo takes back your last move and the computer's reply.</li></ul>`);
   ui.option('size', 'Board', [['15', '15 × 15'], ['19', '19 × 19']], '15');
   ui.option('side', 'You play', [['1', 'Black (first)'], ['2', 'White (second)']], '1');
-  ui.option('lvl', 'Computer', [['1', 'Easy'], ['2', 'Normal'], ['3', 'Strong'], ['2p', 'Two players']], '2');
+  const lvlSel = ui.option('lvl', 'Computer', [['1', 'Easy'], ['2', 'Normal'], ['3', 'Strong'], ['2p', 'Two players'], ['online', SEL.tr('online')]], '2', { ladder: ['1', '2', '3'] });
   ui.css(`.go-wrap{margin:8px auto;width:min(100%,640px)}
   .go-wrap svg{width:100%;height:auto;display:block;border-radius:10px;box-shadow:var(--shadow);touch-action:manipulation}`);
   const NS = 'http://www.w3.org/2000/svg';
   const wrap = el('div', { class: 'go-wrap' }); ui.root.append(wrap);
   let n, b, turn, over, last, hist, me, vs, g = 0, svg, stones, hover, busy = false;
+  const OL = SEL.online(ui, 'omok', { optKey: 'lvl', sel: lvlSel, onStart: () => newGame(true), onNew: () => newGame(true),
+    onMsg: d => { if (d && d.k === 'move' && !over && OL.active && turn !== OL.role && Number.isInteger(d.r) && Number.isInteger(d.c) && inb(d.r, d.c) && !b[d.r][d.c]) place(d.r, d.c, turn); }, onGone: () => { busy = true; ui.status(SEL.tr('opponentLeft')); } });
   const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
   const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
   const inb = (r, c) => r >= 0 && c >= 0 && r < n && c < n;
@@ -77,33 +79,37 @@ Game.start = function (ui) {
     if (win) win.forEach(([r, c]) => stones.append(mk('circle', { cx: pad + c * cell, cy: pad + r * cell, r: 16, fill: 'none', stroke: '#e53935', 'stroke-width': 3 })));
     ui.undoEnabled(hist.length > 0 && !busy);
   }
-  function newGame() {
-    g++; n = +ui.opt('size') || 15; vs = ui.opt('lvl') || '2'; me = +ui.opt('side') || 1; b = Array.from({ length: n }, () => Array(n).fill(0)); turn = 1; over = false; last = null; hist = []; busy = false; ui.live = false;
+  function newGame(fromNet) {
+    vs = ui.opt('lvl') || '2'; if (vs === 'online') { if (!OL.active) OL.open(); else if (fromNet !== true) OL.newGame(); } else OL.close();
+    g++; n = +ui.opt('size') || 15; me = vs === 'online' ? (OL.active ? OL.role : 1) : (+ui.opt('side') || 1); b = Array.from({ length: n }, () => Array(n).fill(0)); turn = 1; over = false; last = null; hist = []; busy = false; ui.live = false;
     draw(); render(); ui.resetClock();
+    if (vs === 'online') { busy = !OL.active; ui.status(OL.active ? (me === 1 ? 'Your move — you are Black.' : SEL.tr('oppTurn')) : ''); ui.showScore([['Moves', 0]]); return; }
     ui.status(vs === '2p' ? 'Black to move.' : me === 1 ? 'Your move — you are Black.' : 'You are White — the computer starts.'); ui.showScore([['Moves', 0]]);
     if (vs !== '2p' && me === 2) aiTurn();
   }
-  function place(r, c, p) { b[r][c] = p; last = [r, c]; hist.push([r, c, p]); ui.showScore([['Moves', hist.length]]); const w = winLine(b, r, c); if (w) return end(p, w); if (hist.length === n * n) return end(0, null); turn = 3 - p; render(); return false; }
+  function place(r, c, p) { b[r][c] = p; last = [r, c]; hist.push([r, c, p]); ui.showScore([['Moves', hist.length]]); const w = winLine(b, r, c); if (w) return end(p, w); if (hist.length === n * n) return end(0, null); turn = 3 - p; render(); if (vs === 'online' && p !== me) ui.status('Your move.'); return false; }
   function end(p, w) {
     over = true; render(w);
     if (!p) { ui.record(false); ui.status('A draw — the board is full.'); ui.lose('Draw', '<p>The board is full.</p>'); return true; }
     if (vs === '2p') { ui.record(true); ui.status((p === 1 ? 'Black' : 'White') + ' wins!'); ui.win((p === 1 ? 'Black' : 'White') + ' wins! ⚪', '<p>Five in a row.</p>'); return true; }
+    if (vs === 'online') { if (p === me) { ui.record(true, { metric: hist.length, lower: true, label: 'Fewest moves to win' }); ui.status('You win! 🎉'); ui.win('Five in a row! 🎉', '<p>You beat your friend.</p>'); } else { ui.record(false); ui.status('Your opponent wins.'); ui.lose('Your opponent wins', '<p>Rematch?</p>'); } return true; }
     if (p === me) { ui.record(true, { metric: hist.length, lower: true, label: 'Fewest moves to win' }); ui.status('You win! 🎉'); ui.win('Five in a row! 🎉', `<p>You won in <b>${Math.ceil(hist.length / 2)}</b> of your moves.</p>`); }
     else { ui.record(false); ui.status('The computer wins.'); ui.lose('The computer wins', '<p>It lined up five. Try blocking open threes earlier!</p>'); }
     return true;
   }
   function human(r, c) {
     if (over || busy || b[r][c]) return;
+    if (vs === 'online' && !OL.active) return;
     if (vs !== '2p' && turn !== me) return;
-    ui.markLive(); ui.startClock(); if (place(r, c, turn)) return;
-    if (vs === '2p') ui.status((turn === 1 ? 'Black' : 'White') + ' to move.'); else aiTurn();
+    ui.markLive(); ui.startClock(); const mover = turn; if (vs === 'online') OL.send({ k: 'move', r, c }); if (place(r, c, turn)) return;
+    if (vs === 'online') ui.status(SEL.tr('oppTurn')); else if (vs === '2p') ui.status((turn === 1 ? 'Black' : 'White') + ' to move.'); else aiTurn();
   }
   async function aiTurn() {
     const my = g; busy = true; ui.status('Computer is thinking…'); ui.undoEnabled(false); await sleep(380); if (my !== g) return;
     const lvl = +vs; const p = 3 - me; const [r, c] = aiPick(b, p, lvl); busy = false; if (place(r, c, p)) return; ui.status('Your move.');
   }
   function undo() {
-    if (busy || over || !hist.length) return; const k = vs === '2p' ? 1 : 2; for (let i = 0; i < k && hist.length; i++) { const [r, c] = hist.pop(); b[r][c] = 0; }
+    if (vs === 'online' || busy || over || !hist.length) return; const k = vs === '2p' ? 1 : 2; for (let i = 0; i < k && hist.length; i++) { const [r, c] = hist.pop(); b[r][c] = 0; }
     if (vs !== '2p' && me === 2 && !hist.length) { aiTurn(); return; }
     turn = hist.length ? 3 - hist.at(-1)[2] : 1; last = hist.length ? [hist.at(-1)[0], hist.at(-1)[1]] : null; render(); ui.showScore([['Moves', hist.length]]); ui.status('Move undone.');
   }

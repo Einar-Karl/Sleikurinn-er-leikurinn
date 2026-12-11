@@ -12,7 +12,7 @@ Game.start = function (ui) {
   .ms b.n1{color:#1976d2}.ms b.n2{color:#2e7d32}.ms b.n3{color:#d32f2f}.ms b.n4{color:#283593}.ms b.n5{color:#8e2c1a}.ms b.n6{color:#00838f}.ms b.n7{color:#222}.ms b.n8{color:#777}
   .ms-bar{display:flex;gap:10px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}`);
   const LV = { b: ['Beginner', 9, 9, 10], i: ['Intermediate', 16, 16, 40], e: ['Expert', 30, 16, 99] };
-  ui.option('lv', 'Level', [['b', 'Beginner 9×9'], ['i', 'Intermediate 16×16'], ['e', 'Expert 30×16']], 'b');
+  ui.option('lv', 'Level', [['b', 'Beginner 9×9'], ['i', 'Intermediate 16×16'], ['e', 'Expert 30×16']], 'b', { ladder: ['b', 'i', 'e'] });
   const bar = el('div', { class: 'ms-bar' });
   const flagBtn = el('button', { class: 'btn sm', text: '🚩 Flag mode: off' });
   bar.append(flagBtn);
