@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sleikurinn er leikurinn — free card games & simple games</title>
-<meta name="description" content="Play the top 10 card games and the top 10 simple games free in your browser. No sign-up, no downloads — Solitaire, Hearts, Spades, Blackjack, 2048, Sudoku, Tetris and more.">
+<meta name="description" content="Play the top 10 games of Korea &amp; Japan, the top 10 card games and the top 10 simple games free in your browser. No sign-up, no downloads — Solitaire, Hearts, Spades, Blackjack, 2048, Sudoku, Tetris and more.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍭%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -12,8 +12,11 @@
 <header class="site-head"><div class="wrap">
   <a class="logo" href="index.html"><span class="pop">🍭</span><span>Sleikurinn er leikurinn</span></a>
   <span class="sp"></span>
+  <a class="icon-btn" href="#asia" data-i="asiaNav">Asia</a>
   <a class="icon-btn" href="#cards">Cards</a>
   <a class="icon-btn" href="#simple">Simple</a>
+  <button class="icon-btn" id="langBtn" aria-label="Language">EN</button>
+  <button class="icon-btn" id="bigBtn" aria-label="Large text" title="Large text">A+</button>
   <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
 </div></header>
 
@@ -21,18 +24,24 @@
   <div class="hero">
     <h1>Free games. <span>No sign-up. No fuss.</span></h1>
     <p>Twenty classic games that run right in your browser — on your phone, tablet or desktop. Pick a card game or something quick and simple, and start playing in one tap.</p>
-    <div class="jump"><a class="pill" href="#cards">♠ Top 10 card games</a><a class="pill alt" href="#simple">🧩 Top 10 simple games</a></div>
+    <div class="jump"><a class="pill" style="background:var(--accent)" href="#asia" data-i="asiaPill">🀄 Top 10 for Korea &amp; Japan</a><a class="pill" href="#cards">♠ Top 10 card games</a><a class="pill alt" href="#simple">🧩 Top 10 simple games</a></div>
   </div>
 
+  <section class="cat asia" id="asia">
+    <h2 data-i="asia">Top 10 for Korea &amp; Japan</h2>
+    <p class="sub" data-i="asiaSub"></p>
+    <div class="grid" id="gridAsia"></div>
+  </section>
+
   <section class="cat" id="cards">
-    <h2>Top 10 card games <small>vs the computer, or solo</small></h2>
-    <p class="sub">From solitaire classics to trick-takers and poker.</p>
+    <h2 data-i="cards">Top 10 card games</h2>
+    <p class="sub" data-i="cardsSub"></p>
     <div class="grid" id="gridCards"></div>
   </section>
 
   <section class="cat" id="simple">
-    <h2>Top 10 simple games <small>quick to learn</small></h2>
-    <p class="sub">Puzzles, arcade favourites and board-game classics.</p>
+    <h2 data-i="simple">Top 10 simple games</h2>
+    <p class="sub" data-i="simpleSub"></p>
     <div class="grid" id="gridSimple"></div>
   </section>
 
@@ -43,15 +52,20 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var S = window.SEL;
-  ['cards', 'simple'].forEach(function (cat) {
-    var grid = S.$(cat === 'cards' ? '#gridCards' : '#gridSimple');
+  var grids = { asia: '#gridAsia', cards: '#gridCards', simple: '#gridSimple' };
+  Object.keys(grids).forEach(function (cat) {
+    var grid = S.$(grids[cat]);
     S.GAMES.filter(function (g) { return g.cat === cat; }).forEach(function (g, i) {
       var a = S.el('a', { class: 'tile', href: 'play.html?g=' + g.id, style: '--h:' + g.hue },
         S.el('div', { class: 'art' }, S.el('span', { text: g.icon }), S.el('span', { class: 'rank', text: '#' + (i + 1) })),
-        S.el('div', { class: 'info' }, S.el('h3', { text: g.name }), S.el('p', { text: g.blurb }), S.el('div', { class: 'meta', text: g.tag })));
+        S.el('div', { class: 'info' }, S.el('h3', { text: S.gname(g) }), S.el('p', { text: S.gblurb(g) }), S.el('div', { class: 'meta', text: g.tag })));
       grid.append(a);
     });
   });
+  S.$$('[data-i]').forEach(function (e) { var k = e.dataset.i; if (k === 'asiaNav') e.textContent = '🀄 KR·JP'; else if (k === 'asiaPill') e.textContent = '🀄 ' + S.tr('asia'); else e.innerHTML = S.tr(k); });
+  var hr = S.$('.hero h1'); hr.innerHTML = ''; hr.append(S.tr('h1a'), S.el('span', { text: S.tr('h1b') }));
+  S.$('.hero p').textContent = S.tr('hero');
+  S.$('.site-foot').textContent = '🍭 Sleikurinn er leikurinn — ' + S.tr('foot');
 });
 </script>
 </body>

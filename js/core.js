@@ -3,6 +3,17 @@
   'use strict';
 
   const GAMES = [
+    // ---- Top 10 for Korea & Japan ----
+    { id: 'mahjong', name: 'Mahjong Solitaire', ja: '麻雀ソリティア', ko: '마작 솔리테어', cat: 'asia', icon: '🀄', hue: 5, blurb: 'Match free pairs of tiles to clear the classic turtle.', jaBlurb: '同じ牌のペアを選んで消していこう。', koBlurb: '같은 패 두 개를 짝지어 모두 없애 보세요.', tag: '1 player · 1人 · 1인', libs: ['mj'] },
+    { id: 'shisen', name: 'Shisen-Sho', ja: '四川省', ko: '사천성', cat: 'asia', icon: '🎴', hue: 20, blurb: 'Connect equal tiles with a path of at most two turns.', jaBlurb: '2回までの折れ線でつなげて消すパズル。', koBlurb: '두 번까지 꺾이는 선으로 연결해 없애요.', tag: '1 player · 1人 · 1인', libs: ['mj'] },
+    { id: 'gostop', name: 'Go-Stop (Matgo)', ja: '花札 (ゴストップ)', ko: '고스톱 (맞고)', cat: 'asia', icon: '🌸', hue: 340, blurb: 'Korea’s favourite Hwatu game for two. Score, then call Go or Stop.', jaBlurb: '韓国の花札ゲーム。「ゴー」か「ストップ」か。', koBlurb: '화투로 즐기는 맞고. 고냐 스톱이냐!', tag: 'vs computer · 対戦 · 대전', libs: ['hwatu'] },
+    { id: 'omok', name: 'Gomoku (Omok)', ja: '五目並べ', ko: '오목', cat: 'asia', icon: '⚪', hue: 35, blurb: 'Be first to line up five stones on the board.', jaBlurb: '先に5つ並べたら勝ち。', koBlurb: '먼저 다섯 알을 나란히 놓으면 승리!', tag: 'vs computer · 対戦 · 대전' },
+    { id: 'baduk', name: 'Go (Baduk / Igo)', ja: '囲碁', ko: '바둑', cat: 'asia', icon: '⚫', hue: 60, blurb: 'The ancient territory game on a 9×9 or 13×13 board.', jaBlurb: '9路盤・13路盤で遊べる囲碁。', koBlurb: '9줄·13줄 바둑판에서 즐기는 바둑.', tag: 'vs computer · 対戦 · 대전' },
+    { id: 'nonogram', name: 'Nonogram (Picross)', ja: 'お絵かきロジック', ko: '노노그램', cat: 'asia', icon: '🖼️', hue: 195, blurb: 'Use the number clues to reveal a hidden picture.', jaBlurb: '数字のヒントから絵を完成させよう。', koBlurb: '숫자 힌트로 숨은 그림을 완성하세요.', tag: 'logic · 論理 · 논리' },
+    { id: 'sevens', name: 'Sevens', ja: '七並べ', ko: '일곱 줄 세우기', cat: 'asia', icon: '7️⃣', hue: 130, blurb: 'Build each suit outward from the 7s. Pass too often and you’re out.', jaBlurb: '7から順に並べよう。パスは3回まで。', koBlurb: '7에서 시작해 숫자를 이어 놓으세요.', tag: '3–4 players · 3〜4人 · 3~4인', cards: true },
+    { id: 'oldmaid', name: 'Old Maid (Babanuki)', ja: 'ババ抜き', ko: '도둑잡기', cat: 'asia', icon: '🃏', hue: 280, blurb: 'Pair up and discard — don’t get stuck with the Joker.', jaBlurb: 'ペアを捨てて、ジョーカーを持たないように。', koBlurb: '짝을 버리고 조커만은 피하세요.', tag: '3–4 players · 3〜4人 · 3~4인', cards: true },
+    { id: 'daifugo', name: 'Daifugō (Millionaire)', ja: '大富豪', ko: '대부호', cat: 'asia', icon: '👑', hue: 48, blurb: 'Shed your cards with stronger plays. 8-cut and revolution included.', jaBlurb: '強いカードで出し切ろう。8切り・革命あり。', koBlurb: '더 강한 카드를 내며 먼저 털어내세요.', tag: '4 players · 4人 · 4인', cards: true },
+    { id: 'yut', name: 'Yut Nori', ja: 'ユンノリ', ko: '윷놀이', cat: 'asia', icon: '🎲', hue: 15, blurb: 'Throw the sticks and race four pieces home. Capture to throw again.', jaBlurb: '棒を投げて4つの駒をゴールへ。', koBlurb: '윷을 던져 말 네 개를 먼저 보내세요.', tag: 'vs computer · 対戦 · 대전' },
     // ---- Top 10 card games ----
     { id: 'klondike', name: 'Solitaire', cat: 'cards', icon: '🃏', hue: 150, blurb: 'Classic Klondike. Build four foundations from Ace to King.', tag: '1 player' },
     { id: 'spider', name: 'Spider Solitaire', cat: 'cards', icon: '🕷️', hue: 265, blurb: 'Clear eight runs from King to Ace — in 1, 2 or 4 suits.', tag: '1 player' },
@@ -70,6 +81,44 @@
     }
   }
 
+
+  // ---- language (UI chrome only) + large text ----
+  const LANGS = ['en', 'ja', 'ko'];
+  const T = {
+    en: { newGame: 'New game', rules: 'Rules', stats: 'Stats', undo: '↶ Undo', all: 'All games', close: 'Close', again: 'Play again', how: 'how to play', statsOf: 'statistics',
+      h1a: 'Free games. ', h1b: 'No sign-up. No fuss.', hero: 'Thirty classic games that run right in your browser — on your phone, tablet or desktop. Pick one and start playing in one tap.',
+      asia: 'Top 10 for Korea & Japan', asiaSub: 'Mahjong, Go-Stop, Go, Gomoku and other favourites — big, calm and easy to read.',
+      cards: 'Top 10 card games', cardsSub: 'From solitaire classics to trick-takers and poker.', simple: 'Top 10 simple games', simpleSub: 'Puzzles, arcade favourites and board-game classics.',
+      foot: 'Progress and statistics are stored only in your browser.', big: 'Large text' },
+    ja: { newGame: '新しいゲーム', rules: 'ルール', stats: '成績', undo: '↶ 元に戻す', all: 'ゲーム一覧', close: '閉じる', again: 'もう一度', how: '遊び方', statsOf: '成績',
+      h1a: '無料で遊べる。', h1b: '登録なし、インストールなし。', hero: 'ブラウザでそのまま遊べる定番ゲーム30種。スマホ・タブレット・パソコンで、ワンタップで始められます。',
+      asia: '日本・韓国で人気のゲーム TOP10', asiaSub: '麻雀、花札、囲碁、五目並べなど。大きな文字で見やすく、ゆったり遊べます。',
+      cards: 'トランプゲーム TOP10', cardsSub: 'ソリティアからハートやポーカーまで。', simple: 'シンプルなゲーム TOP10', simpleSub: 'パズル、アーケード、ボードゲームの定番。',
+      foot: '成績や設定はお使いのブラウザにのみ保存されます。', big: '大きな文字' },
+    ko: { newGame: '새 게임', rules: '규칙', stats: '기록', undo: '↶ 되돌리기', all: '전체 게임', close: '닫기', again: '다시 하기', how: '게임 방법', statsOf: '기록',
+      h1a: '무료 게임. ', h1b: '가입도 설치도 필요 없어요.', hero: '브라우저에서 바로 즐기는 고전 게임 30가지. 휴대폰, 태블릿, PC에서 한 번의 터치로 시작하세요.',
+      asia: '한국·일본 인기 게임 TOP 10', asiaSub: '마작, 고스톱, 바둑, 오목 등. 큰 글씨로 편안하게 즐기세요.',
+      cards: '카드 게임 TOP 10', cardsSub: '솔리테어부터 하트, 포커까지.', simple: '간단한 게임 TOP 10', simpleSub: '퍼즐, 아케이드, 보드게임 명작.',
+      foot: '기록과 설정은 이 브라우저에만 저장됩니다.', big: '큰 글씨' },
+  };
+  const getLang = () => { const l = store.get('lang', null); return LANGS.includes(l) ? l : 'en'; };
+  const tr = k => (T[getLang()] || T.en)[k] || T.en[k];
+  const gname = g => (getLang() === 'ja' && g.ja) || (getLang() === 'ko' && g.ko) || g.name;
+  const gblurb = g => (getLang() === 'ja' && g.jaBlurb) || (getLang() === 'ko' && g.koBlurb) || g.blurb;
+  function initBig() {
+    const apply = on => { if (on) document.documentElement.dataset.big = '1'; else delete document.documentElement.dataset.big; };
+    apply(!!store.get('big', false));
+    const b = $('#bigBtn');
+    if (b) { b.addEventListener('click', () => { const on = !document.documentElement.dataset.big; apply(on); store.set('big', on); b.setAttribute('aria-pressed', on); }); b.setAttribute('aria-pressed', !!document.documentElement.dataset.big); }
+  }
+  function initLang(after) {
+    const b = $('#langBtn'); const names = { en: 'EN', ja: '日本語', ko: '한국어' };
+    document.documentElement.lang = getLang();
+    if (!b) return;
+    b.textContent = names[getLang()];
+    b.addEventListener('click', () => { store.set('lang', LANGS[(LANGS.indexOf(getLang()) + 1) % 3]); location.reload(); });
+  }
+
   // ---- toast / modal / confetti ----
   let toastT;
   function toast(msg, ms) {
@@ -90,7 +139,7 @@
     const close = () => { back.remove(); document.removeEventListener('keydown', onKey); };
     const onKey = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', onKey);
-    (opts.buttons || [{ text: 'Close' }]).forEach(b => {
+    (opts.buttons || [{ text: tr('close') }]).forEach(b => {
       acts.append(el('button', { class: 'btn' + (b.primary ? ' primary' : ''), text: b.text, onclick: () => { close(); if (b.onClick) b.onClick(); } }));
     });
     m.append(acts); back.append(m);
@@ -124,8 +173,9 @@
     const game = GAMES.find(g => g.id === id);
     const root = $('#game');
     if (!game) { root.innerHTML = '<p class="notice">Game not found. <a href="index.html">Back to all games</a></p>'; return; }
-    document.title = game.name + ' — Sleikurinn er leikurinn';
-    $('#gameTitle').textContent = game.icon + ' ' + game.name;
+    document.title = gname(game) + ' — Sleikurinn er leikurinn';
+    $('#gameTitle').textContent = game.icon + ' ' + gname(game);
+    $('#newBtn').textContent = tr('newGame'); $('#rulesBtn').textContent = tr('rules'); $('#statsBtn').textContent = tr('stats'); $('#undoBtn').textContent = tr('undo'); $('.logo span:last-child').textContent = tr('all');
 
     let newFn = null, undoFn = null, rulesHtml = '<p>No rules written yet.</p>';
     const st = $('#st'), rt = $('#rt'), undoBtn = $('#undoBtn');
@@ -190,17 +240,17 @@
       win(title, html, o) {
         ui.stopClock && ui.stopClock();
         if (!(o && o.quiet)) confetti();
-        modal({ title: title || 'You win! 🎉', html: html || '', buttons: [{ text: 'Close' }, { text: 'Play again', primary: true, onClick: () => ui.restart() }] });
+        modal({ title: title || 'You win! 🎉', html: html || '', buttons: [{ text: tr('close') }, { text: tr('again'), primary: true, onClick: () => ui.restart() }] });
       },
       lose(title, html) {
-        modal({ title: title || 'Game over', html: html || '', buttons: [{ text: 'Close' }, { text: 'Play again', primary: true, onClick: () => ui.restart() }] });
+        modal({ title: title || 'Game over', html: html || '', buttons: [{ text: tr('close') }, { text: tr('again'), primary: true, onClick: () => ui.restart() }] });
       },
     };
 
     $('#newBtn').addEventListener('click', () => { if (ui.live) ui.record(false); newFn && newFn(); });
     undoBtn.addEventListener('click', () => undoFn && undoFn());
     undoBtn.hidden = true;
-    $('#rulesBtn').addEventListener('click', () => modal({ title: game.name + ' — how to play', html: rulesHtml }));
+    $('#rulesBtn').addEventListener('click', () => modal({ title: gname(game) + ' — ' + tr('how'), html: rulesHtml }));
     $('#statsBtn').addEventListener('click', () => {
       const s = loadStats(id);
       const rate = s.played ? Math.round(100 * s.won / s.played) + '%' : '–';
@@ -208,7 +258,7 @@
         ? [['Games', s.played], [s.bestLabel || 'Best', s.best == null ? '–' : s.best], ['', '']]
         : [['Played', s.played], ['Won', s.won], ['Win rate', rate], ['Streak', s.streak], ['Best streak', s.bestStreak], [s.bestLabel || 'Best', s.best == null ? '–' : (s.fmt === 'time' ? fmtTime(s.best) : s.best)]];
       const html = '<div class="stat-grid">' + cells.filter(c => c[0]).map(c => `<div><b>${c[1]}</b><span>${c[0]}</span></div>`).join('') + '</div>';
-      modal({ title: game.name + ' — statistics', html, buttons: [{ text: 'Reset', onClick: () => { try { localStorage.removeItem('sel.stats.' + id); } catch (e) { /* ignore */ } toast('Statistics reset'); } }, { text: 'Close', primary: true }] });
+      modal({ title: gname(game) + ' — ' + tr('statsOf'), html, buttons: [{ text: 'Reset', onClick: () => { try { localStorage.removeItem('sel.stats.' + id); } catch (e) { /* ignore */ } toast('Statistics reset'); } }, { text: tr('close'), primary: true }] });
     });
 
     function load(src) {
@@ -217,16 +267,17 @@
     window.Game = {};
     (async () => {
       try {
-        if (game.cat === 'cards') await load('js/cards.js');
+        if (game.cat === 'cards' || game.cards) await load('js/cards.js');
+        for (const l of (game.libs || [])) await load('js/lib/' + l + '.js');
         await load('js/games/' + id + '.js');
         window.Game.start(ui);
       } catch (e) { console.error(e); root.innerHTML = '<p class="notice">Sorry — this game failed to load: ' + e.message + '</p>'; }
     })();
   }
 
-  window.SEL = { GAMES, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
+  window.SEL = { GAMES, tr, gname, gblurb, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
   document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
+    initTheme(); initBig(); initLang();
     if (document.body.dataset.page === 'play') bootPlay();
   });
 })();
