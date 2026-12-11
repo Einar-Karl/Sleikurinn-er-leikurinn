@@ -12,9 +12,9 @@
 <header class="site-head"><div class="wrap">
   <a class="logo" href="index.html"><span class="pop">🍭</span><span>Sleikurinn er leikurinn</span></a>
   <span class="sp"></span>
-  <a class="icon-btn" href="#asia" data-i="asiaNav">Asia</a>
-  <a class="icon-btn" href="#cards">Cards</a>
-  <a class="icon-btn" href="#simple">Simple</a>
+  <a class="icon-btn" href="#asia" data-i="navAsia">Asia</a>
+  <a class="icon-btn" href="#cards" data-i="navCards">Cards</a>
+  <a class="icon-btn" href="#simple" data-i="navSimple">Simple</a>
   <button class="icon-btn" id="langBtn" aria-label="Language">EN</button>
   <button class="icon-btn" id="bigBtn" aria-label="Large text" title="Large text">A+</button>
   <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
@@ -24,7 +24,7 @@
   <div class="hero">
     <h1>Free games. <span>No sign-up. No fuss.</span></h1>
     <p>Twenty classic games that run right in your browser — on your phone, tablet or desktop. Pick a card game or something quick and simple, and start playing in one tap.</p>
-    <div class="jump"><a class="pill" style="background:var(--accent)" href="#asia" data-i="asiaPill">🀄 Top 10 for Korea &amp; Japan</a><a class="pill" href="#cards">♠ Top 10 card games</a><a class="pill alt" href="#simple">🧩 Top 10 simple games</a></div>
+    <div class="jump"><a class="pill" style="background:var(--accent)" href="#asia" data-i="asiaPill">🀄 Top 10 for Korea &amp; Japan</a><a class="pill" href="#cards" data-i="pillCards">♠ Top 10 card games</a><a class="pill alt" href="#simple" data-i="pillSimple">🧩 Top 10 simple games</a></div>
   </div>
 
   <section class="cat asia" id="asia">
@@ -58,13 +58,14 @@ document.addEventListener('DOMContentLoaded', function () {
     S.GAMES.filter(function (g) { return g.cat === cat; }).forEach(function (g, i) {
       var a = S.el('a', { class: 'tile', href: 'play.html?g=' + g.id, style: '--h:' + g.hue },
         S.el('div', { class: 'art' }, S.el('span', { text: g.icon }), S.el('span', { class: 'rank', text: '#' + (i + 1) })),
-        S.el('div', { class: 'info' }, S.el('h3', { text: S.gname(g) }), S.el('p', { text: S.gblurb(g) }), S.el('div', { class: 'meta', text: g.tag })));
+        S.el('div', { class: 'info' }, S.el('h3', { text: S.gname(g) }), S.el('p', { text: S.gblurb(g) }), S.el('div', { class: 'meta', text: g.tag ? S.gtag(g) : '' }), S.el('span', { class: 'playbtn', text: S.tr('play') })));
       grid.append(a);
     });
   });
-  S.$$('[data-i]').forEach(function (e) { var k = e.dataset.i; if (k === 'asiaNav') e.textContent = '🀄 KR·JP'; else if (k === 'asiaPill') e.textContent = '🀄 ' + S.tr('asia'); else e.innerHTML = S.tr(k); });
+  S.$$('[data-i]').forEach(function (e) { var k = e.dataset.i; if (k === 'asiaPill') e.textContent = '🀄 ' + S.tr('asia'); else e.innerHTML = S.tr(k); });
   var hr = S.$('.hero h1'); hr.innerHTML = ''; hr.append(S.tr('h1a'), S.el('span', { text: S.tr('h1b') }));
   S.$('.hero p').textContent = S.tr('hero');
+  var bb = S.$('#bigBtn'); if (bb) { bb.title = S.tr('bigLbl'); bb.setAttribute('aria-label', S.tr('bigLbl')); } var tb = S.$('#themeBtn'); if (tb) { tb.title = S.tr('themeLbl'); tb.setAttribute('aria-label', S.tr('themeLbl')); }
   S.$('.site-foot').textContent = '🍭 Sleikurinn er leikurinn — ' + S.tr('foot');
 });
 </script>

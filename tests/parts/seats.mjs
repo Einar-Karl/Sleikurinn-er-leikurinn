@@ -79,7 +79,7 @@ export default async function ({ test, page, load, ok, eq, clickBtn, modalOpen }
 
   await test('crazy8: full games with 1, 2 and 3 opponents finish with a result and legal AI play', async () => {
     for (const n of ['1', '2', '3']) {
-      const p = await page(); await load(p, 'crazy8'); await p.selectOption('select', n); await p.waitForTimeout(200);
+      const p = await page(); await load(p, 'crazy8'); await p.selectOption('#opts select', n); await p.waitForTimeout(200);
       await startBot(p, '.seat.s .card:not(.dim)', 3);
       await p.evaluate(() => { window.__stockBot = setInterval(() => { const st = document.querySelector('[data-pile="stock"]'); if (st) st.click(); }, 7); });
       await waitModal(p, 60000); const t = await p.textContent('.modal h2'); ok(/win|wins/i.test(t), t); eq(await p.evaluate(() => window.__T.viol), [], 'illegal plays');
@@ -88,7 +88,7 @@ export default async function ({ test, page, load, ok, eq, clickBtn, modalOpen }
   });
   await test('gofish: 13 books are made in total; winner has the most; 1–3 opponents', async () => {
     for (const n of ['1', '2', '3']) {
-      const p = await page(); await load(p, 'gofish'); await p.selectOption('select', n); await p.waitForTimeout(200);
+      const p = await page(); await load(p, 'gofish'); await p.selectOption('#opts select', n); await p.waitForTimeout(200);
       await startBot(p, '.seat.s .card', 3);
       await waitModal(p, 60000); const body = await p.textContent('.modal .body'); const books = [...body.matchAll(/(\d+) books/g)].map(m => +m[1]);
       eq(books.reduce((a, b) => a + b, 0), 13, 'total books (' + body + ')'); eq(books.length, +n + 1);

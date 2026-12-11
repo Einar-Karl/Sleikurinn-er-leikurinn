@@ -5,7 +5,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen }) {
   await test('sevens: legality audit over full games (3 and 4 players), passes/elimination, 7♦ opens, conservation', async () => {
     const p = await page(); await load(p, 'sevens');
     for (const np of ['4', '3']) {
-      await p.selectOption('select >> nth=0', np); await p.waitForTimeout(100);
+      await p.selectOption('#opts select >> nth=0', np); await p.waitForTimeout(100);
       for (let game = 0; game < 4; game++) {
         const first = await p.evaluate(() => { const T = window.__T; return T.hands.reduce((a, h) => a + h.length, 0) + T.placed.flat().filter(Boolean).length; });
         eq(first, 52, 'deal: 52 cards (hands + laid)');
@@ -30,7 +30,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen }) {
   await test('oldmaid: pair removal, joker invariant, conservation (53 cards), full games with random picks', async () => {
     const p = await page(); await load(p, 'oldmaid');
     for (const np of ['3', '4', '2']) {
-      await p.selectOption('select', np); await p.waitForTimeout(60);
+      await p.selectOption('#opts select', np); await p.waitForTimeout(60);
       for (let game = 0; game < 5; game++) {
         for (let i = 0; i < 600 && !(await modalOpen(p)); i++) { await p.evaluate(() => window.__T.autoPick()); await p.waitForTimeout(6); }
         ok(await modalOpen(p), 'game ended (' + np + ' players)');

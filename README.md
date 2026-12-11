@@ -7,7 +7,7 @@ Works on desktop and phones; stats, options, language and theme are saved in loc
 **Top 10 card games:** Klondike Solitaire, Spider, FreeCell, Hearts, Spades, Blackjack, Crazy Eights, Go Fish, Texas Hold'em, Gin Rummy
 **Top 10 simple games:** 2048, Minesweeper, Snake, Sudoku, Tetris, Connect Four, Tic-Tac-Toe, Memory, Breakout, Reversi
 
-Senior-friendly extras: **A+** button (large-text mode), **EN / 日本語 / 한국어 / 中文 (Simplified)** switch for the home page, game names, buttons and lobby (rules and in-game messages are English only; ja/ko/zh need native review), no sign-up, no timers unless you start a game clock.
+Senior-friendly extras: **A+** button (large-text mode), a labelled **language drop-down** — English, 日本語, 한국어, 中文 (Simplified), Français, Deutsch (first visit follows the browser language). Home page, game names, blurbs, player-count labels, buttons, score/statistics labels and the online lobby are translated; rules text and in-game status messages are still English; ja/ko/zh/fr/de need native review. Retro "old school" skin: the last block of `css/style.css` (delete it to get the modern look back), no sign-up, no timers unless you start a game clock.
 
 ## Adaptive difficulty ("Auto")
 Games with a difficulty setting (Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Sudoku, Minesweeper, Spider, Nonogram) have an **Auto** choice: two wins in a row → next level up, any loss → one level down (a toast says so). The level is remembered per game in localStorage. Fixed levels are never changed.

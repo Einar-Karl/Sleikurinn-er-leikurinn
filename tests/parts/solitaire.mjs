@@ -36,7 +36,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen }) {
     // click top-of-stock card explicitly
     await p.evaluate(() => { const S = window.__T.S; const id = S.stock.at(-1).id; document.querySelector('.card[data-id="' + id + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1 })); document.querySelector('.card[data-id="' + id + '"]').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 1 })); });
     await p.waitForTimeout(100); const after1 = await st(); ok(after1[0] <= 23 && after1[1] >= 1, 'drew at least one: ' + after1);
-    await p.selectOption('select', '3'); await p.waitForTimeout(500); eq(await st(), [24, 0]);
+    await p.selectOption('#opts select', '3'); await p.waitForTimeout(500); eq(await st(), [24, 0]);
     for (let i = 0; i < 8; i++) { await p.evaluate(() => { const S = window.__T.S; const el = S.stock.length ? document.querySelector('.card[data-id="' + S.stock.at(-1).id + '"]') : document.querySelector('.slot[data-slot="stock"]'); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1 })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 1 })); }); await p.waitForTimeout(40); }
     eq(await st(), [0, 24], '8 draws of 3 empties the stock');
     await p.evaluate(() => { const el = document.querySelector('.slot[data-slot="stock"]'); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1 })); });
@@ -93,7 +93,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen }) {
   await test('spider: only same-suit descending runs can be dragged; suits option builds 104 cards', async () => {
     const p = await page(); await load(p, 'spider');
     for (const [v, n] of [['1', 1], ['2', 2], ['4', 4]]) {
-      await p.selectOption('select', v); await p.waitForTimeout(400);
+      await p.selectOption('#opts select', v); await p.waitForTimeout(400);
       const info = await p.evaluate(() => { const S = window.__T.S; const all = [...S.stock, ...S.tab.flat()]; return { n: all.length, suits: new Set(all.map(c => c.s)).size, ids: new Set(all.map(c => c.id)).size }; });
       eq([info.n, info.suits, info.ids], [104, n, 104], 'suits=' + v);
     }

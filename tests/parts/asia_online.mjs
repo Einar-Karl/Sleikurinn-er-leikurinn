@@ -9,7 +9,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
     if (relay) { const mk = async () => { const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } }); await ctx.route('**/js/net-config.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.SEL_NET={url:"ws://127.0.0.1:${relay}/realtime/v1/websocket",key:"test-key"};` })); return attach(await ctx.newPage()); }; h = await mk(); g = await mk(); }
     else { h = await page(); attach(h); g = attach(await h.context().newPage()); }
     await h.goto(BASE + 'play.html?g=' + id); await h.waitForSelector('#opts select');
-    await h.selectOption(`select >> nth=${optKey}`, 'online'); await h.waitForSelector('#netCreate'); await h.click('#netCreate'); await h.waitForSelector('#netCode');
+    await h.selectOption(`#opts select >> nth=${optKey}`, 'online'); await h.waitForSelector('#netCreate'); await h.click('#netCreate'); await h.waitForSelector('#netCode');
     const code = await h.textContent('#netCode'); ok(/^[A-HJ-NP-Z2-9]{5}$/.test(code), 'room code ' + code);
     await g.goto(BASE + 'play.html?g=' + id + '&room=' + code); await g.waitForSelector('.netrow.ok', { timeout: 10000 }); await h.waitForSelector('.netrow.ok', { timeout: 10000 });
     return { h, g, code };
@@ -19,7 +19,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
 
   await test('online omok (tabs): create → invite link joins → roles, moves sync, turn enforced, five wins/loses, rematch', async () => {
     const { h, g, code } = await pair('omok', 2);
-    eq(await g.evaluate(() => document.querySelectorAll('select')[2].value), 'online', 'invite link switched guest to online');
+    eq(await g.evaluate(() => document.querySelectorAll('#opts select')[2].value), 'online', 'invite link switched guest to online');
     ok((await h.textContent('.netp')).includes(code)); ok((await h.textContent('.netp')).includes('You play first')); ok((await g.textContent('.netp')).includes('You play second'));
     const click = async (p, r, c) => { const box = await (await p.$('.go-wrap svg')).boundingBox(); await p.mouse.click(box.x + box.width * (20 + c * 30) / 460, box.y + box.height * (20 + r * 30) / 460); };
     await click(g, 0, 0); await sleep(150); eq(await stoneCount(g), 0, 'guest cannot move first');
@@ -90,11 +90,11 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
   });
   await test('adaptive difficulty: Auto goes down after a loss, up after two wins, label shows the level', async () => {
     const p = await page(); await load(p, 'connect4');
-    const opts = await p.$$eval('select', ss => ss.map(s => [...s.options].map(o => o.value)));
+    const opts = await p.$$eval('#opts select', ss => ss.map(s => [...s.options].map(o => o.value)));
     ok(opts.some(o => o.includes('auto') && o.includes('online')), 'auto + online present: ' + JSON.stringify(opts));
     const idx = opts.findIndex(o => o.includes('auto'));
-    await p.selectOption(`select >> nth=${idx}`, 'auto'); await p.waitForTimeout(100);
-    const label = () => p.$eval(`select >> nth=${idx} >> option[value=auto]`, o => o.textContent);
+    await p.selectOption(`#opts select >> nth=${idx}`, 'auto'); await p.waitForTimeout(100);
+    const label = () => p.$eval(`#opts select >> nth=${idx} >> option[value=auto]`, o => o.textContent);
     const lvl = () => p.evaluate(() => JSON.parse(localStorage.getItem('sel.lvl.connect4.mode')));
     ok(/Auto/.test(await label()) && /now/.test(await label()), 'label: ' + await label());
     const rec = w => p.evaluate(w => window.__ui.record(w, { metric: 0 }), w);
@@ -105,18 +105,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
     const up = await lvl(); await rec(false); eq(await lvl(), Math.max(0, up - 1), 'loss -> down');
     await rec(false); await rec(false); eq(await lvl(), 0, 'floor at lowest');
     // a fixed (non-auto) setting is never touched
-    await p.selectOption(`select >> nth=${idx}`, '3'); const before = await lvl(); await rec(false); await rec(true); await rec(true); eq(await lvl(), before, 'fixed level unchanged');
+    await p.selectOption(`#opts select >> nth=${idx}`, '3'); const before = await lvl(); await rec(false); await rec(true); await rec(true); eq(await lvl(), before, 'fixed level unchanged');
     eq(p.errors ?? [], []); await p.context().close();
-  });
-  await test('Chinese: 4-way language cycle ends on 中文, names/blurbs translate, lang attribute set', async () => {
-    const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('#langBtn');
-    const seen = []; for (let i = 0; i < 4; i++) { seen.push(await p.textContent('#langBtn')); await p.click('#langBtn'); await p.waitForTimeout(80); }
-    eq(new Set(seen).size, 4, 'four languages: ' + seen); eq(await p.textContent('#langBtn'), seen[0], 'cycle wraps');
-    while (!(await p.textContent('#langBtn')).includes('中文') && seen.length < 12) { await p.click('#langBtn'); seen.push(1); await p.waitForTimeout(50); }
-    await p.click('#langBtn'); await p.waitForTimeout(50); // now on the language shown after 中文 -> cycle back to zh
-    while ((await p.evaluate(() => document.documentElement.lang)) !== 'zh') await p.click('#langBtn');
-    const names = await p.$$eval('.tile h3, .card h3, .tile .name', e => e.map(x => x.textContent));
-    ok(names.some(n => /[\u4e00-\u9fff]/.test(n)), 'Chinese game names visible: ' + names.slice(0, 5));
-    await p.reload(); eq(await p.evaluate(() => document.documentElement.lang), 'zh', 'persisted'); await p.context().close();
   });
 }

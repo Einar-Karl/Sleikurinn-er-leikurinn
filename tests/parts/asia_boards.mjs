@@ -28,17 +28,17 @@ export default async function ({ test, page, load, ok, eq, modalOpen }) {
     await p.mouse.click(...pt(7, 7)); await p.waitForTimeout(900); eq(await p.evaluate(() => window.__T.b.flat().filter(Boolean).length), 2);
     await p.click('#undoBtn'); eq(await p.evaluate(() => window.__T.b.flat().filter(Boolean).length), 0);
     // passive play: place stones far apart in a row; the computer should eventually win; game must terminate cleanly
-    await p.selectOption('select >> nth=2', '3'); await p.waitForTimeout(200);
+    await p.selectOption('#opts select >> nth=2', '3'); await p.waitForTimeout(200);
     let k = 0; for (let i = 0; i < 60 && !(await modalOpen(p)); i++) { const free = await p.evaluate(() => { const T = window.__T; const out = []; for (let r = 0; r < T.n; r++) for (let c = 0; c < T.n; c++) if (!T.b[r][c]) out.push([r, c]); return out[Math.floor(Math.random() * out.length)]; }); await p.mouse.click(...pt(free[0], free[1])); await p.waitForTimeout(500); k++; }
     ok(await modalOpen(p), 'game ended against the strong AI'); ok((await p.textContent('.modal h2')).includes('computer')); await closeModal(p);
     // two players: black wins with five
-    await p.selectOption('select >> nth=2', '2p'); await p.waitForTimeout(200);
+    await p.selectOption('#opts select >> nth=2', '2p'); await p.waitForTimeout(200);
     for (let i = 0; i < 5; i++) { await p.mouse.click(...pt(7, 3 + i)); if (i < 4) await p.mouse.click(...pt(9, 3 + i)); }
     await p.waitForSelector('.modal-back'); ok((await p.textContent('.modal h2')).includes('Black wins'));
     eq(p.errors, []); await p.context().close();
   });
   await test('omok: AI plays first when you choose White; mobile tap works', async () => {
-    const p = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await load(p, 'omok'); await p.selectOption('select >> nth=1', '2'); await p.waitForTimeout(900);
+    const p = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await load(p, 'omok'); await p.selectOption('#opts select >> nth=1', '2'); await p.waitForTimeout(900);
     eq(await p.evaluate(() => window.__T.b.flat().filter(Boolean).length), 1);
     const box = await (await p.$('.go-wrap svg')).boundingBox(); await p.touchscreen.tap(box.x + box.width * .3, box.y + box.height * .3); await p.waitForTimeout(900);
     ok(await p.evaluate(() => window.__T.b.flat().filter(Boolean).length) >= 3); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); eq(p.errors, []); await p.context().close();
@@ -91,29 +91,29 @@ export default async function ({ test, page, load, ok, eq, modalOpen }) {
   await test('baduk: full games vs AI (random-ish human) always terminate with a score; pass flow; resign', async () => {
     const p = await page(); await load(p, 'baduk');
     for (const side of ['1', '2']) {
-      await p.selectOption('select >> nth=1', side); await p.waitForTimeout(150);
+      await p.selectOption('#opts select >> nth=1', side); await p.waitForTimeout(150);
       for (let i = 0; i < 160 && !(await modalOpen(p)); i++) {
         await p.waitForFunction(() => !window.__T.busy, null, { timeout: 5000 });
-        const st = await p.evaluate(() => { const T = window.__T; if (T.over) return 'over'; const mine = +document.querySelectorAll('select')[1].value; if (T.turn !== mine) return 'wait'; const legal = []; for (let j = 0; j < T.b.length; j++) if (T.b[j] === 0 && T.tryMove(T.b, j, mine, null)) legal.push(j); if (!legal.length || Math.random() < (T.b.filter(Boolean).length > 30 ? 0.35 : 0)) { T.humanPass(); return 'pass'; } T.human(legal[Math.floor(Math.random() * legal.length)]); return 'move'; });
+        const st = await p.evaluate(() => { const T = window.__T; if (T.over) return 'over'; const mine = +document.querySelectorAll('#opts select')[1].value; if (T.turn !== mine) return 'wait'; const legal = []; for (let j = 0; j < T.b.length; j++) if (T.b[j] === 0 && T.tryMove(T.b, j, mine, null)) legal.push(j); if (!legal.length || Math.random() < (T.b.filter(Boolean).length > 30 ? 0.35 : 0)) { T.humanPass(); return 'pass'; } T.human(legal[Math.floor(Math.random() * legal.length)]); return 'move'; });
         if (st === 'over') break; await p.waitForTimeout(60);
       }
       ok(await modalOpen(p), 'game ended (side ' + side + ')'); const t = await p.textContent('.modal'); ok(/Black:/.test(t) && /White:/.test(t), 'score shown'); await closeModal(p);
     }
-    await p.selectOption('select >> nth=1', '1'); await p.waitForTimeout(100); await p.click('button:has-text("Resign")'); await p.waitForSelector('.modal-back'); ok((await p.textContent('.modal h2')).includes('resigned'));
+    await p.selectOption('#opts select >> nth=1', '1'); await p.waitForTimeout(100); await p.click('button:has-text("Resign")'); await p.waitForSelector('.modal-back'); ok((await p.textContent('.modal h2')).includes('resigned'));
     await closeModal(p); eq(p.errors, []); await p.context().close();
   });
 
   await test('nonogram: clues match the solution, puzzles are logic-solvable, drag/mark/undo/hint, win flow, 15x15 fits mobile', async () => {
     const p = await page(); await load(p, 'nonogram');
     for (const size of ['5', '10', '15']) {
-      await p.selectOption('select', size); await p.waitForTimeout(150);
+      await p.selectOption('#opts select', size); await p.waitForTimeout(150);
       const r = await p.evaluate(() => { const T = window.__T; const sol = T.sol, n = T.N; const rc = sol.map(T.runs), cc = sol[0].map((_, c) => T.runs(sol.map(r => r[c]))); return { match: JSON.stringify(rc) === JSON.stringify(T.rows) && JSON.stringify(cc) === JSON.stringify(T.cols), solv: T.solvable(T.rows, T.cols, n), n }; });
       eq(r.match, true, 'clues = runs of solution (' + size + ')'); if (size !== '15') eq(r.solv, true, 'logic-solvable ' + size);
     }
     // solveLine unit tests
     const u = await p.evaluate(() => { const T = window.__T; return [T.solveLine([3], [-1, -1, -1, -1, -1]).join(), T.solveLine([5], [-1, -1, -1, -1, -1]).join(), T.solveLine([1, 1], [-1, -1, -1]).join(), T.solveLine([2], [1, -1, -1, -1]).join(), T.solveLine([0], [-1, -1]).join(), T.solveLine([2], [1, 0, -1]) === null]; });
     eq(u, ['-1,-1,1,-1,-1', '1,1,1,1,1', '1,0,1', '1,1,0,0', '0,0', true]);
-    await p.selectOption('select', '5'); await p.waitForTimeout(150);
+    await p.selectOption('#opts select', '5'); await p.waitForTimeout(150);
     // mark mode + drag fill + undo
     const cell = i => p.locator('.ng .c').nth(i);
     await p.click('button:has-text("Mark")'); await cell(0).click(); eq(await p.evaluate(() => window.__T.st[0][0]), 2);
@@ -130,7 +130,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen }) {
     await p.waitForSelector('.modal-back', { timeout: 3000 }); ok((await p.textContent('.modal h2')).includes('complete'));
     await closeModal(p);
     // 15x15 on a phone fits
-    const m = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await load(m, 'nonogram'); await m.selectOption('select', '15'); await m.waitForTimeout(300);
+    const m = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await load(m, 'nonogram'); await m.selectOption('#opts select', '15'); await m.waitForTimeout(300);
     ok(await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '15x15 fits width'); const bb = await (await m.$('.ng')).boundingBox(); ok(bb.width <= 390, 'grid width ' + bb.width);
     eq(m.errors, []); await m.context().close(); eq(p.errors, []); await p.context().close();
   });

@@ -78,16 +78,16 @@ export default async function ({ test, page, load, ok, eq, clickBtn, modalOpen }
     await p.click('#newBtn'); const b = await (await p.$('.ms b >> nth=5')).boundingBox(); await p.mouse.move(b.x + 5, b.y + 5); await p.mouse.down(); await p.waitForTimeout(600); await p.mouse.up();
     eq(await p.evaluate(() => window.__T.cells[5].flag), true, 'long press flags'); ok((await p.textContent('#rt')).includes('9'), 'mine counter decreased');
     // levels
-    await p.selectOption('select', 'e'); await p.waitForTimeout(200); eq(await p.$$eval('.ms b', e => e.length), 480); await p.click('.ms b >> nth=200');
+    await p.selectOption('#opts select', 'e'); await p.waitForTimeout(200); eq(await p.$$eval('.ms b', e => e.length), 480); await p.click('.ms b >> nth=200');
     eq(await p.evaluate(() => window.__T.cells.filter(c => c.mine).length), 99); eq(p.errors, []); await p.context().close();
   });
 
   await test('snake: wall hit ends the game, wrap mode survives, reverse input ignored, pause', async () => {
-    const p = await page({}, false); await load(p, 'snake'); await p.selectOption('select >> nth=0', '75'); await p.waitForTimeout(200);
+    const p = await page({}, false); await load(p, 'snake'); await p.selectOption('#opts select >> nth=0', '75'); await p.waitForTimeout(200);
     await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(100); // reverse of initial heading (right) is ignored but starts the game
     await p.keyboard.press(' '); await p.waitForTimeout(150); await p.keyboard.press(' ');
     await waitModal(p, 6000); ok((await p.textContent('.modal h2')).includes('Game over')); await closeModal(p);
-    await p.selectOption('select >> nth=1', 'wrap'); await p.waitForTimeout(300);
+    await p.selectOption('#opts select >> nth=1', 'wrap'); await p.waitForTimeout(300);
     await p.keyboard.press('ArrowRight'); await p.waitForTimeout(2600); ok(!(await modalOpen(p)), 'wrap mode: still alive after crossing the edge');
     await p.keyboard.press('ArrowUp'); await p.waitForTimeout(300); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(300); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(1200);
     const sn = await p.evaluate(() => JSON.parse(localStorage.getItem('sel.stats.snake'))); ok(sn.played >= 1); eq(p.errors, []); await p.context().close();
@@ -110,16 +110,16 @@ export default async function ({ test, page, load, ok, eq, clickBtn, modalOpen }
   });
 
   await test('connect4: 2-player win; AI blocks a bottom-row threat; games vs AI finish', async () => {
-    const p = await page({}, false); await load(p, 'connect4'); await p.selectOption('select', '2p'); await p.waitForTimeout(200);
+    const p = await page({}, false); await load(p, 'connect4'); await p.selectOption('#opts select', '2p'); await p.waitForTimeout(200);
     for (const c of [0, 0, 1, 1, 2, 2, 3]) { await p.keyboard.press(String(c + 1)); await p.waitForTimeout(380); }
     await waitModal(p, 3000); ok((await p.textContent('.modal h2')).includes('Red wins')); await closeModal(p);
-    await p.selectOption('select', '5'); await p.waitForTimeout(300);
+    await p.selectOption('#opts select', '5'); await p.waitForTimeout(300);
     for (const c of [0, 1, 2, 3]) { await p.keyboard.press(String(c + 1)); await p.waitForTimeout(1300); ok(!(await modalOpen(p)) || !(await p.textContent('.modal h2')).includes('win!'), 'AI must block'); if (await modalOpen(p)) break; }
     // unit checks on the board evaluator
     const u = await p.evaluate(() => { const b = Array.from({ length: 6 }, () => Array(7).fill(0)); [[5, 0], [4, 1], [3, 2], [2, 3]].forEach(([r, c]) => { b[r][c] = 1; }); const diag = !!window.__c4.winLine(b, 1); const b2 = Array.from({ length: 6 }, () => Array(7).fill(0)); [[5, 2], [5, 3], [5, 4], [5, 5]].forEach(([r, c]) => { b2[r][c] = 2; }); return [diag, !!window.__c4.winLine(b2, 2), !!window.__c4.winLine(b2, 1)]; });
     eq(u, [true, true, false]); eq(p.errors, []); await p.context().close();
     for (const lvl of ['1', '3']) {
-      const q = await page({}, false); await load(q, 'connect4'); await q.selectOption('select', lvl); await q.waitForTimeout(200);
+      const q = await page({}, false); await load(q, 'connect4'); await q.selectOption('#opts select', lvl); await q.waitForTimeout(200);
       for (let i = 0; i < 60 && !(await modalOpen(q)); i++) { await q.keyboard.press(String(1 + Math.floor(Math.random() * 7))); await q.waitForTimeout(i < 8 ? 700 : 450); }
       ok(await modalOpen(q), 'game vs AI level ' + lvl + ' ended'); eq(q.errors, []); await q.context().close();
     }
@@ -133,7 +133,7 @@ export default async function ({ test, page, load, ok, eq, clickBtn, modalOpen }
       if (g === 0) await p.waitForTimeout(0);
     }
     const s = await p.evaluate(() => JSON.parse(localStorage.getItem('sel.ttt.sess'))); eq(s.w, 0, 'the unbeatable AI never lost: ' + JSON.stringify(s)); ok(s.w + s.l + s.d >= 10);
-    await p.selectOption('select', '2p'); await p.waitForTimeout(250);
+    await p.selectOption('#opts select', '2p'); await p.waitForTimeout(250);
     const first = await p.textContent('#st'); const order = first.startsWith('X') ? [0, 3, 1, 4, 2] : [3, 0, 4, 1, 5];
     for (const i of order) { await p.click(`.ttt button >> nth=${i}`); await p.waitForTimeout(40); }
     await waitModal(p, 2000); ok(/wins/.test(await p.textContent('.modal h2'))); eq(p.errors, []); await p.context().close();
@@ -148,7 +148,7 @@ export default async function ({ test, page, load, ok, eq, clickBtn, modalOpen }
     for (const [, [i, j]] of seen) { await p.click(`.mm button >> nth=${i}`); await p.click(`.mm button >> nth=${j}`); await p.waitForTimeout(420); }
     await waitModal(p, 3000); ok((await p.textContent('.modal h2')).includes('found'));
     eq(await p.evaluate(() => localStorage.getItem('sel.mm.best.4x4')), '9', 'best = 1 wasted + 8 perfect moves');
-    await closeModal(p); for (const [v, n] of [['4x5', 20], ['6x6', 36]]) { await p.selectOption('select', v); await p.waitForTimeout(250); eq(await p.$$eval('.mm button', e => e.length), n); }
+    await closeModal(p); for (const [v, n] of [['4x5', 20], ['6x6', 36]]) { await p.selectOption('#opts select', v); await p.waitForTimeout(250); eq(await p.$$eval('.mm button', e => e.length), n); }
     eq(p.errors, []); await p.context().close();
   });
 
@@ -168,7 +168,7 @@ export default async function ({ test, page, load, ok, eq, clickBtn, modalOpen }
     const r = await p.evaluate(() => { const b = Array.from({ length: 8 }, () => Array(8).fill(0)); b[3][3] = 2; b[3][4] = 1; b[4][3] = 1; b[4][4] = 2; const ms = window.__rv.moves(b, 1).map(m => m.r + ',' + m.c).sort(); return { ms, flips: window.__rv.flips(b, 1, 2, 3).length, none: window.__rv.flips(b, 1, 0, 0).length }; });
     eq(r.ms, ['2,3', '3,2', '4,5', '5,4']); eq(r.flips, 1); eq(r.none, 0);
     for (const lvl of ['1', '3', '5']) {
-      const q = await page({}, false); await load(q, 'reversi'); await q.selectOption('select', lvl); await q.waitForTimeout(200);
+      const q = await page({}, false); await load(q, 'reversi'); await q.selectOption('#opts select', lvl); await q.waitForTimeout(200);
       for (let i = 0; i < 70 && !(await modalOpen(q)); i++) { const hints = await q.$$('.rv button .h'); if (hints.length) await hints[Math.floor(Math.random() * hints.length)].evaluate(h => h.parentElement.click()); await q.waitForTimeout(lvl === '5' ? 1200 : 1000); }
       ok(await modalOpen(q), 'game level ' + lvl + ' ended'); const sc = await q.$$eval('#rt b', e => e.map(x => +x.textContent)); ok(sc[0] + sc[1] <= 64 && sc[0] + sc[1] >= 5, 'discs ' + sc); eq(q.errors, []); await q.context().close();
     }

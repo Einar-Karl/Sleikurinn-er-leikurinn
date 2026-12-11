@@ -82,8 +82,8 @@ export default async function ({ test, page, load, ok, eq, modalOpen }) {
     await p.click('#newBtn'); const pair = await p.evaluate(() => { const T = window.__T; const [a, b] = T.allPairs(true)[0]; return [T.cells.indexOf(a), T.cells.indexOf(b)]; });
     await p.click(`.mjt >> nth=${pair[0]}`); await p.click(`.mjt >> nth=${pair[1]}`); eq(await p.$$eval('.mjt.gone', e => e.length), 2);
     await p.click('#undoBtn'); eq(await p.$$eval('.mjt.gone', e => e.length), 0);
-    await p.selectOption('select', 'l'); await p.waitForTimeout(100); eq(await p.$$eval('.mjt', e => e.length), 112);
-    await p.selectOption('select', 's'); eq(await p.$$eval('.mjt', e => e.length), 60);
+    await p.selectOption('#opts select', 'l'); await p.waitForTimeout(100); eq(await p.$$eval('.mjt', e => e.length), 112);
+    await p.selectOption('#opts select', 's'); eq(await p.$$eval('.mjt', e => e.length), 60);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); eq(p.errors, []); await p.context().close();
   });
 }

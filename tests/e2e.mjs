@@ -6,7 +6,7 @@ const IDS = ['klondike','spider','freecell','hearts','spades','blackjack','crazy
 const browser = await chromium.launch();
 let pass = 0, fail = 0; const failures = [];
 async function page(opts = {}, fast = true) {
-  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1000, height: 900 }, hasTouch: !!opts.touch, isMobile: !!opts.mobile });
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1000, height: 900 }, hasTouch: !!opts.touch, isMobile: !!opts.mobile, locale: opts.locale || 'en-US' });
   const p = await ctx.newPage(); p.errors = [];
   p.on('pageerror', e => p.errors.push('pageerror: ' + e.message));
   p.on('console', m => { if (m.type() === 'error') p.errors.push('console: ' + m.text()); });
