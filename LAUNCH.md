@@ -9,7 +9,7 @@ Status key: ✅ done in the repo · 🔧 needs a decision/credential from the ow
 | 2 | **Online server for multiplayer** | 🔧 | Create a dedicated free Supabase project, put its URL + publishable key in `js/net-config.js`, test with two real devices on different networks. Until then rooms only work between tabs on one device. |
 | 3 | **Legal pages** | 🛠 | Germany/Austria: *Impressum* (name, address, contact) is mandatory for any commercial site. Privacy notice (only localStorage today; analytics/ads change that). With ads: a consent banner (EU/UK) — ad networks require a certified CMP. |
 | 4 | **Measurement** | 🛠 | Privacy-friendly analytics + a **7-day-return** event (store first-visit date in localStorage, fire an event on a return visit 7 days later). Without this the demand test cannot be read. |
-| 5 | **Native-speaker review** | 🔧 | fr, de, ja, ko, zh: UI, game names, blurbs and the plain-language rules in `js/rules/*.js` (machine-written first drafts). Still English: in-game status messages ("Your turn…"). |
+| 5 | **Native-speaker review** | 🔧 | fr, de, ja, ko, zh, es, hi, ar (Arabic also needs an RTL check on real devices): UI, game names, blurbs and the plain-language rules in `js/rules/*.js` (machine-written first drafts). Still English: in-game status messages ("Your turn…"). |
 | 6 | **Real-user test with seniors** | 🔧 | 5 people per target language: can they start a game in 30 s, read the rules, tap the buttons? Fix what they stumble on. |
 | 7 | **Per-language landing pages for ads/SEO** | 🛠 | Language is switched by JavaScript, so search engines see only English. Ads can already use `?lang=de|fr|ja|ko|zh`; for SEO generate static `/de/`, `/fr/` … pages with `hreflang`, a unique title/description per language and one page per game. |
 
@@ -29,4 +29,4 @@ Status key: ✅ done in the repo · 🔧 needs a decision/credential from the ow
 4. Pass → translate remaining text, add the next languages, add more games. Fail → change the audience or hook before spending more.
 
 ## D. What is already built
-30 + 3 games · 6 languages (UI, names, blurbs, rules) · 4 looks (retro, modern, classic, high contrast) · large-text mode · adaptive "Auto" difficulty · online 2-player rooms for Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Checkers, Mancala · automated browser tests.
+41 games · 9 languages (en, zh, hi, es, ar, fr, de, ja, ko: UI, names, blurbs, rules) · 4 looks (retro, modern, classic, high contrast) · large-text mode · adaptive "Auto" difficulty · online 2-player rooms for Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Checkers, Mancala · automated browser tests.

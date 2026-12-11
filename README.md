@@ -1,13 +1,14 @@
 # Sleikurinn er leikurinn
 
-A free, no-build, no-dependency browser game site: **30 games** in three groups.
+A free, no-build, no-dependency browser game site: **41 games** in four groups.
 Works on desktop and phones; stats, options, language and theme are saved in localStorage.
 
 **Top 10 for Korea & Japan** (aimed at older players): Mahjong Solitaire, Shisen-Sho, Go-Stop (Matgo), Gomoku/Omok, Go (Baduk/Igo, 9×9 and 13×13), Nonogram (Picross), Sevens (七並べ), Old Maid (ババ抜き), Daifugō (大富豪), Yut Nori (윷놀이)
 **Top 10 card games:** Klondike Solitaire, Spider, FreeCell, Hearts, Spades, Blackjack, Crazy Eights, Go Fish, Texas Hold'em, Gin Rummy
 **Top 10 simple games:** 2048, Minesweeper, Snake, Sudoku, Tetris, Connect Four, Tic-Tac-Toe, Memory, Breakout, Reversi
+**More classics (11):** Checkers, Mancala, Peg Solitaire, Pyramid, TriPeaks, Sliding Puzzle, Tower of Hanoi, Lights Out, Simon, Dots and Boxes, Battleship
 
-Senior-friendly extras: **A+** button (large-text mode), a labelled **language drop-down** — English, 日本語, 한국어, 中文 (Simplified), Français, Deutsch (first visit follows the browser language). Home page, game names, blurbs, player-count labels, buttons, score/statistics labels and the online lobby are translated; rules text and in-game status messages are still English; ja/ko/zh/fr/de need native review. **Looks** (header drop-down, footer on phones): Retro (default), Modern, Classic, High contrast — `css/skin-*.css`, chosen before first paint. **Rules**: every game has a plain-language goal + 3 steps in all 6 languages in `js/rules/<lang>.js` (shown in the Rules pop-up; the detailed English text stays under "More details"). Campaign links can force a language: `index.html?lang=de`, no sign-up, no timers unless you start a game clock.
+Senior-friendly extras: **A+** button (large-text mode), a labelled **language drop-down** — the 9 languages English, 中文 (Simplified), हिन्दी, Español, العربية (right-to-left), Français, Deutsch, 日本語, 한국어 — the five most-spoken languages worldwide plus fr/de/ja/ko (first visit follows the browser language). Home page, game names, blurbs, player-count labels, buttons, score/statistics labels and the online lobby are translated; in-game status messages are still English; every language except English needs native review. The new languages live in `js/lang/{es,hi,ar}.js` (loaded before `core.js`; Arabic sets `dir=rtl`, boards stay left-to-right). **Looks** (header drop-down, footer on phones): Retro (default), Modern, Classic, High contrast — `css/skin-*.css`, chosen before first paint. **Rules**: every game has a plain-language goal + 3 steps in all 9 languages in `js/rules/<lang>.js` (shown in the Rules pop-up; the detailed English text stays under "More details"). Campaign links can force a language: `index.html?lang=de`, no sign-up, no timers unless you start a game clock.
 
 ## Adaptive difficulty ("Auto")
 Games with a difficulty setting (Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Sudoku, Minesweeper, Spider, Nonogram) have an **Auto** choice: two wins in a row → next level up, any loss → one level down (a toast says so). The level is remembered per game in localStorage. Fixed levels are never changed.

@@ -184,3 +184,11 @@ html[data-big="1"] .rl-goal,html[data-big="1"] .rl-steps li{font-size:1.25rem}
   .site-head .wrap{gap:6px;padding:0 8px}
   select.langsel{min-width:5.5em;max-width:8em}
 }
+
+/* right-to-left (Arabic): page chrome mirrors, game boards stay as drawn */
+html[dir="rtl"] #game,html[dir="rtl"] .opts select{direction:ltr}
+html[dir="rtl"] .rl-steps li{padding:8px 48px 8px 8px}
+html[dir="rtl"] .rl-steps li::before{left:auto;right:8px}
+html[dir="rtl"] .tile .rank{left:auto;right:10px}
+html[dir="rtl"] .modal,html[dir="rtl"] .rl,html[dir="rtl"] .infobar{text-align:right}
+html[dir="rtl"] .toast{direction:rtl}

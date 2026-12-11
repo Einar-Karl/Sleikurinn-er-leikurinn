@@ -1,7 +1,7 @@
 // plain-language rules in 6 languages, skins, launch plumbing (?lang=)
 export default async function ({ test, page, load, ok, eq, modalOpen, BASE, browser }) {
-  const IDS = ['mahjong','shisen','gostop','omok','baduk','nonogram','sevens','oldmaid','daifugo','yut','klondike','spider','freecell','hearts','spades','blackjack','crazy8','gofish','holdem','gin','2048','minesweeper','snake','sudoku','tetris','connect4','tictactoe','memory','breakout','reversi','checkers','mancala','pegsolitaire'];
-  const LANGS = ['en', 'fr', 'de', 'ja', 'ko', 'zh'];
+  const IDS = ['mahjong','shisen','gostop','omok','baduk','nonogram','sevens','oldmaid','daifugo','yut','klondike','spider','freecell','hearts','spades','blackjack','crazy8','gofish','holdem','gin','2048','minesweeper','snake','sudoku','tetris','connect4','tictactoe','memory','breakout','reversi','checkers','mancala','pegsolitaire','pyramid','tripeaks','sliding','hanoi','lightsout','simon','dots','battleship'];
+  const LANGS = ['en', 'zh', 'hi', 'es', 'ar', 'fr', 'de', 'ja', 'ko'];
   await test('rules data: every game × 6 languages has a goal and 3 steps; non-English text differs from English', async () => {
     const p = await page(); await p.goto(BASE + 'index.html');
     for (const l of LANGS) await p.addScriptTag({ url: BASE + 'js/rules/' + l + '.js' });
@@ -11,7 +11,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
     await p.context().close();
   });
   await test('rules pop-up: goal box + numbered steps in each language, translated headings, readable size, fits a phone', async () => {
-    for (const l of LANGS) for (const id of ['checkers', 'klondike', 'yut']) {
+    for (const l of LANGS) for (const id of ['checkers', 'klondike', 'yut', 'pyramid']) {
       const p = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await p.addInitScript(x => localStorage.setItem('sel.lang', JSON.stringify(x)), l);
       await load(p, id); await p.click('#rulesBtn'); await p.waitForSelector('.rl-goal');
       eq(await p.$$eval('.rl-steps li', e => e.length), 3, l + ' ' + id); const fs = await p.$eval('.rl-steps li', e => parseFloat(getComputedStyle(e).fontSize)); ok(fs >= 17, 'step font ' + fs);
@@ -25,7 +25,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
       await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile'); eq(await p.evaluate(() => document.documentElement.dataset.skin), sk);
       const sheets = await p.$$eval('link[rel=stylesheet]', l => l.map(x => x.getAttribute('href'))); ok(sk === 'modern' ? sheets.length === 1 : sheets.some(h => h.includes('skin-' + sk)), sk + ' sheets ' + sheets);
       let ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(ov <= 1, sk + ' home overflow ' + ov);
-      for (const id of ['checkers', 'mancala', 'klondike']) { await load(p, id); ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(ov <= 1, sk + ' ' + id + ' overflow ' + ov); }
+      for (const id of ['checkers', 'mancala', 'klondike', 'tripeaks', 'battleship']) { await load(p, id); ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(ov <= 1, sk + ' ' + id + ' overflow ' + ov); }
       eq(p.errors, []); await p.context().close();
     }
     const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('#skinSel'); eq(await p.inputValue('#skinSel'), 'retro');

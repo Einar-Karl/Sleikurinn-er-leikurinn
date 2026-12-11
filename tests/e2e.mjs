@@ -2,7 +2,7 @@
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 const BASE = process.env.BASE || 'http://localhost:8123/';
 const filter = process.argv[2];
-const IDS = ['klondike','spider','freecell','hearts','spades','blackjack','crazy8','gofish','holdem','gin','2048','minesweeper','snake','sudoku','tetris','connect4','tictactoe','memory','breakout','reversi','mahjong','shisen','gostop','omok','baduk','nonogram','sevens','oldmaid','daifugo','yut','checkers','mancala','pegsolitaire'];
+const IDS = ['klondike','spider','freecell','hearts','spades','blackjack','crazy8','gofish','holdem','gin','2048','minesweeper','snake','sudoku','tetris','connect4','tictactoe','memory','breakout','reversi','mahjong','shisen','gostop','omok','baduk','nonogram','sevens','oldmaid','daifugo','yut','checkers','mancala','pegsolitaire','pyramid','tripeaks','sliding','hanoi','lightsout','simon','dots','battleship'];
 const browser = await chromium.launch();
 let pass = 0, fail = 0; const failures = [];
 async function page(opts = {}, fast = true) {
@@ -28,9 +28,9 @@ const modalOpen = p => p.$('.modal-back').then(x => !!x);
 // ---------------- site ----------------
 await test('home: lists 10 Asia + 10 card + 10 simple + 3 more games, all linkable', async () => {
   const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile');
-  eq(await p.$$eval('#gridCards .tile', t => t.length), 10); eq(await p.$$eval('#gridSimple .tile', t => t.length), 10); eq(await p.$$eval('#gridAsia .tile', t => t.length), 10); eq(await p.$$eval('#gridMore .tile', t => t.length), 3);
-  const hrefs = await p.$$eval('.tile', t => t.map(a => a.getAttribute('href'))); eq(hrefs.length, 33);
-  eq(new Set(hrefs).size, 33, 'unique hrefs'); eq(p.errors, []); await p.context().close();
+  eq(await p.$$eval('#gridCards .tile', t => t.length), 10); eq(await p.$$eval('#gridSimple .tile', t => t.length), 10); eq(await p.$$eval('#gridAsia .tile', t => t.length), 10); eq(await p.$$eval('#gridMore .tile', t => t.length), 11);
+  const hrefs = await p.$$eval('.tile', t => t.map(a => a.getAttribute('href'))); eq(hrefs.length, 41);
+  eq(new Set(hrefs).size, 41, 'unique hrefs'); eq(p.errors, []); await p.context().close();
 });
 await test('home: theme toggle persists', async () => {
   const p = await page(); await p.goto(BASE + 'index.html'); const before = await p.evaluate(() => document.documentElement.dataset.theme);
