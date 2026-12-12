@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy — Sleikurinn er leikurinn</title>
+<meta name="description" content="What this site stores about you: very little. Your progress stays in your own browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍭%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script>(function(){var s='retro';try{var v=JSON.parse(localStorage.getItem('sel.skin'));if(['modern','retro','classic','contrast','arcade','sakura','casino'].indexOf(v)>-1)s=v}catch(e){}document.documentElement.dataset.skin=s;if(s!=='modern')document.write('<link rel="stylesheet" href="css/skin-'+s+'.css">')})()</script>
+</head>
+<body data-page="info">
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="index.html"><span class="pop">🍭</span><span>Sleikurinn er leikurinn</span></a>
+  <span class="sp"></span>
+  <button class="icon-btn" id="bigBtn" aria-label="Large text" title="Large text">A+</button>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
+</div></header>
+<main class="wrap prose">
+<h1>Privacy</h1>
+<p><b>Short version:</b> you do not need an account, and your progress stays in your own browser.</p>
+<h2>What is stored on your device</h2>
+<p>Your game statistics, daily-challenge streak, medals, chosen language, look and settings are saved in your browser’s local storage. They never leave your device and you can clear them any time from your browser settings (or with the Reset button in a game’s Stats window).</p>
+<h2>Online play with a friend</h2>
+<p>When you create or join a room, moves are relayed through our real-time provider (Ably) using a random, temporary player ID and a short room code. No name, e-mail or account is involved. Room messages are not kept.</p>
+<h2>Daily leaderboard (optional)</h2>
+<p>If you choose to submit a score, the nickname you type and your score are stored for that day. Please do not use your real name.</p>
+<h2>Statistics about visits</h2>
+<p>We may measure visits with a privacy-friendly, cookie-free analytics tool (counts of page views and which games are played — no personal profile). Where analytics is switched off, nothing is measured.</p>
+<h2>Advertising</h2>
+<p>The site may show advertising in the future. If it does, advertising partners may use cookies or similar technology to show and measure ads; in regions that require it we will ask for your consent first, and this page will describe the partners.</p>
+<h2>Children</h2>
+<p>This site is made for adults and general audiences and does not knowingly collect personal information from anyone.</p>
+<p id="contact"></p>
+</main>
+<footer class="site-foot">🍭 Sleikurinn er leikurinn — <a href="index.html">All games</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></footer>
+<script src="js/lang/es.js"></script><script src="js/lang/hi.js"></script><script src="js/lang/ar.js"></script>
+<script src="js/core.js"></script>
+<script src="js/site-config.js"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){var c=(window.SEL_SITE||{}).contact,e=document.getElementById('contact');if(e&&c){e.innerHTML='';var a=document.createElement('a');a.href='mailto:'+c;a.textContent=c;e.append('Contact: ',a)}else if(e){e.remove()}});</script>
+</body>
+</html>

@@ -195,9 +195,9 @@ html[dir="rtl"] .toast{direction:rtl}
 
 /* daily challenge */
 .daily-status{font-weight:800;font-size:1.05rem;margin:4px 0 10px}
-.daily-grid{grid-template-columns:minmax(0,420px)}
+.tile.done .art{filter:saturate(.6)}
 .daily-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
-.daily-chips .chip{display:inline-block;padding:8px 12px;border:2px solid var(--line);border-radius:999px;background:var(--card,#fff);color:inherit;text-decoration:none;font-weight:700;font-size:.95rem}
+.daily-chips .chip{width:auto;height:auto;max-width:100%;box-shadow:none;border-style:solid;display:inline-block;padding:8px 12px;border:2px solid var(--line);border-radius:999px;background:var(--card,#fff);color:inherit;text-decoration:none;font-weight:700;font-size:.95rem}
 .daily-chips .chip:hover{border-color:var(--accent)}
 .daily-more{font-weight:700;opacity:.8}
 .daily-banner{margin:6px 0;padding:10px 14px;border:2px dashed var(--accent);border-radius:10px;font-weight:800}
@@ -239,3 +239,19 @@ body[data-page=home] .tile{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards
 @keyframes celRing{from{transform:scale(.3);opacity:.9}to{transform:scale(3.4);opacity:0}}
 html[data-fast]:not([data-motion]) *,html[data-fast]:not([data-motion]) *::before{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important;scroll-behavior:auto!important}#celebrate .cel-emoji{animation:none;opacity:1}}
+
+/* ---- trophy room ---- */
+.tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0 20px}
+.tstat{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius,10px);padding:12px;text-align:center;box-shadow:var(--shadow)}
+.tstat b{display:block;font-size:2rem;line-height:1.1;color:var(--accent)}.tstat span{font-size:.85rem;color:var(--muted)}
+.tcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:420px}
+.tday{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--bg2);border:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+.tday.l1{background:#bfe3b4;color:#14341a}.tday.l2{background:#7fcb73;color:#0c2a10}.tday.l3{background:#37a84a;color:#fff}.tday.lf{opacity:.35}.tday.now{outline:3px solid var(--accent)}
+.tmedals{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tmedal{display:flex;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius,10px);padding:12px;filter:grayscale(1);opacity:.7}
+.tmedal.on{filter:none;opacity:1;border-color:var(--accent);box-shadow:var(--shadow)}
+.tmedal .ticon{font-size:2.4rem}.tmedal p{margin:2px 0 6px;font-size:.85rem;color:var(--muted)}
+.tbar{display:block;height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:3px}.tbar i{display:block;height:100%;background:var(--accent)}
+.tfavs{display:flex;gap:8px;flex-wrap:wrap}.tfav{display:flex;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius,10px);padding:8px 12px;text-decoration:none;color:var(--ink)}.tfav span{font-size:1.4rem}.tfav small{color:var(--muted)}
+#lookBtn{white-space:nowrap}
+.prose{max-width:760px;line-height:1.65}.prose h2{margin-top:1.4em}.prose ul{padding-left:1.2em}

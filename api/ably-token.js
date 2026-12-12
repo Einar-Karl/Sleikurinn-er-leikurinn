@@ -1,0 +1,22 @@
+// Vercel serverless function: hands the browser a short-lived Ably token so the secret API key never reaches the page.
+// Set ABLY_API_KEY (format "appId.keyId:secret") in Vercel -> Project -> Settings -> Environment Variables.
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const key = process.env.ABLY_API_KEY;
+  if (!key || !key.includes(':')) { res.status(503).json({ error: 'ABLY_API_KEY is not set' }); return; }
+  const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+  const clientId = String(q.clientId || '').toLowerCase();
+  if (!/^[a-z0-9]{4,24}$/.test(clientId)) { res.status(400).json({ error: 'bad clientId' }); return; }
+  const keyName = key.split(':')[0];
+  try {
+    const r = await fetch('https://rest.ably.io/keys/' + encodeURIComponent(keyName) + '/requestToken', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + Buffer.from(key).toString('base64') },
+      // clients may only use channels that start with "sel-" and cannot touch anything else on the account
+      body: JSON.stringify({ clientId, ttl: 3600000, capability: JSON.stringify({ 'sel-*': ['publish', 'subscribe', 'presence'] }) }),
+    });
+    const body = await r.text();
+    res.status(r.ok ? 200 : 502).setHeader('Content-Type', 'application/json');
+    res.send(r.ok ? body : JSON.stringify({ error: 'ably ' + r.status }));
+  } catch (e) { res.status(502).json({ error: 'ably unreachable' }); }
+};

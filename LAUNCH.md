@@ -6,7 +6,7 @@ Status key: ✅ done in the repo · 🔧 needs a decision/credential from the ow
 | # | Item | Status | Notes |
 |---|------|--------|-------|
 | 1 | **Hosting + domain** | 🔧 | Static site → any static host (Vercel, Netlify, Cloudflare Pages: free tier is enough). Pick the domain first and check the name/trademark. |
-| 2 | **Online server for multiplayer** | 🔧 | Create a dedicated free Supabase project, put its URL + publishable key in `js/net-config.js`, test with two real devices on different networks. Until then rooms only work between tabs on one device. |
+| 2 | **Online server for multiplayer** | 🔧 | Create a free Ably app, set `ABLY_API_KEY` in Vercel, set `authUrl: '/api/ably-token'` in `js/net-config.js`, test with two real devices on different networks. Until then rooms only work between tabs on one device. |
 | 3 | **Legal pages** | 🛠 | Germany/Austria: *Impressum* (name, address, contact) is mandatory for any commercial site. Privacy notice (only localStorage today; analytics/ads change that). With ads: a consent banner (EU/UK) — ad networks require a certified CMP. |
 | 4 | **Measurement** | 🛠 | Privacy-friendly analytics + a **7-day-return** event (store first-visit date in localStorage, fire an event on a return visit 7 days later). Without this the demand test cannot be read. |
 | 5 | **Native-speaker review** | 🔧 | fr, de, ja, ko, zh, es, hi, ar (Arabic also needs an RTL check on real devices): UI, game names, blurbs and the plain-language rules in `js/rules/*.js` (machine-written first drafts). Still English: in-game status messages ("Your turn…"). |
@@ -32,6 +32,12 @@ Status key: ✅ done in the repo · 🔧 needs a decision/credential from the ow
 41 games · 9 languages (en, zh, hi, es, ar, fr, de, ja, ko: UI, names, blurbs, rules) · 4 looks (retro, modern, classic, high contrast) · large-text mode · adaptive "Auto" difficulty · online 2-player rooms for Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Checkers, Mancala · automated browser tests.
 
 ## E. Growth switches you still have to flip
-1. Pick the domain, then `SITE_URL=https://<domain> node tools/build-seo.mjs`, commit, deploy, and submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools (also Naver/Yandex if you target Korea/Russia).
-2. Create the dedicated Supabase project, run `supabase/daily_scores.sql`, fill `js/net-config.js` → online rooms **and** the daily leaderboard switch on.
+1. Pick the domain (the build currently uses `https://sleikurinn-er-leikurinn.vercel.app`), then `SITE_URL=https://<domain> node tools/build-seo.mjs`, commit, deploy, and submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools (also Naver/Yandex if you target Korea/Russia).
+2. Ably key + `authUrl` in `js/net-config.js` → online rooms and Quick match switch on; Upstash Redis from the Vercel Marketplace + `scores: true` → daily leaderboard.
 3. Still missing versus the big sites: matchmaking with strangers + chat, accounts/ratings, a visual polish pass (animation, sound), strong Hold'em/Gin/Go-Stop computer players.
+
+
+## Before you spend on ads
+- Fill `contact` in `js/site-config.js` (ad platforms look for a reachable contact on About/Privacy). Privacy page says ads/cookies will be described when you add them — update it when you do; EU/UK visitors need a consent banner before ad cookies.
+- Add analytics in `js/site-config.js` (Plausible is cookie-free) and treat `play` as the cheap conversion and `daily` as the retention signal. Tag ad links with `?utm_source=…&utm_campaign=…` and `&lang=ja` (etc.) to land on the right language.
+- Point ads at `g/<lang>/<game>.html` (static, fast, rules + Play button), not the home page.

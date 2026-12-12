@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About — Sleikurinn er leikurinn</title>
+<meta name="description" content="Sleikurinn er leikurinn is a free collection of 41 classic card games, board games and puzzles that run in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍭%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script>(function(){var s='retro';try{var v=JSON.parse(localStorage.getItem('sel.skin'));if(['modern','retro','classic','contrast','arcade','sakura','casino'].indexOf(v)>-1)s=v}catch(e){}document.documentElement.dataset.skin=s;if(s!=='modern')document.write('<link rel="stylesheet" href="css/skin-'+s+'.css">')})()</script>
+</head>
+<body data-page="info">
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="index.html"><span class="pop">🍭</span><span>Sleikurinn er leikurinn</span></a>
+  <span class="sp"></span>
+  <button class="icon-btn" id="bigBtn" aria-label="Large text" title="Large text">A+</button>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
+</div></header>
+<main class="wrap prose">
+<h1>About</h1>
+<p><b>Sleikurinn er leikurinn</b> (Icelandic for “the lollipop is the game”) is a free collection of 41 classic games — Solitaire, Mahjong, Sudoku, Go, Hearts, Tetris and more — that run right in your browser on a phone, tablet or computer.</p>
+<ul><li>No sign-up, no downloads, no accounts.</li><li>Big, calm, easy-to-read screens, with a Large text mode and a High contrast look.</li><li>Nine languages: English, 中文, हिन्दी, Español, العربية, Français, Deutsch, 日本語, 한국어.</li><li>A daily challenge, easy / medium / hard levels, and online play with a friend.</li></ul>
+<p id="contact"></p>
+<p><a class="btn primary" href="index.html">▶ Play now</a></p>
+</main>
+<footer class="site-foot">🍭 Sleikurinn er leikurinn — <a href="index.html">All games</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></footer>
+<script src="js/lang/es.js"></script><script src="js/lang/hi.js"></script><script src="js/lang/ar.js"></script>
+<script src="js/core.js"></script>
+<script src="js/site-config.js"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){var c=(window.SEL_SITE||{}).contact,e=document.getElementById('contact');if(e&&c){e.innerHTML='';var a=document.createElement('a');a.href='mailto:'+c;a.textContent=c;e.append('Contact: ',a)}else if(e){e.remove()}});</script>
+</body>
+</html>

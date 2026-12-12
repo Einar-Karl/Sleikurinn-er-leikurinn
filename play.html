@@ -6,12 +6,13 @@
 <title>Play — Sleikurinn er leikurinn</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍭%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
-<script>(function(){var s='retro';try{var v=JSON.parse(localStorage.getItem('sel.skin'));if(v==='modern'||v==='retro'||v==='classic'||v==='contrast')s=v}catch(e){}document.documentElement.dataset.skin=s;if(s!=='modern')document.write('<link rel="stylesheet" href="css/skin-'+s+'.css">')})()</script>
+<script>(function(){var s='retro';try{var v=JSON.parse(localStorage.getItem('sel.skin'));if(['modern','retro','classic','contrast','arcade','sakura','casino'].indexOf(v)>-1)s=v}catch(e){}document.documentElement.dataset.skin=s;if(s!=='modern')document.write('<link rel="stylesheet" href="css/skin-'+s+'.css">')})()</script>
 </head>
 <body data-page="play">
 <header class="site-head"><div class="wrap">
   <a class="logo" href="index.html"><span class="pop">🍭</span><span>All games</span></a>
   <span class="sp"></span>
+  <a class="icon-btn" id="trophyLink" href="trophies.html" title="🏆" aria-label="Trophies">🏆</a>
   <button class="icon-btn" id="langBtn" aria-label="Language">EN</button>
   <button class="icon-btn" id="bigBtn" aria-label="Large text" title="Large text">A+</button>
   <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button>

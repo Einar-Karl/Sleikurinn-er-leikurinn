@@ -252,7 +252,7 @@
   Object.keys(DAILYT).forEach(l => { Object.assign(T[l] || (T[l] = {}), DAILYT[l]); const w = WORDS[l] || (WORDS[l] = {}); Object.assign(w, DIFFW[l]); Object.keys(DIFFW[l]).forEach(k => { w[k.charAt(0).toLowerCase() + k.slice(1)] = DIFFW[l][k].charAt(0).toLowerCase() + DIFFW[l][k].slice(1); }); });
 
   // ---- daily challenge: same shuffle for everybody on a given UTC day ----
-  const DAILY = ['klondike', 'spider', 'freecell', 'pyramid', 'tripeaks', '2048', 'minesweeper', 'sudoku', 'nonogram', 'sliding', 'lightsout', 'memory', 'mahjong', 'shisen', 'snake', 'tetris'];
+  const DAILY = ['klondike', 'spider', 'freecell', 'pyramid', 'tripeaks', '2048', 'minesweeper', 'sudoku', 'nonogram', 'sliding', 'lightsout', 'memory', 'mahjong', 'shisen', 'snake', 'tetris', 'battleship', 'simon'];
   const DAILY_OPT = { sudoku: { lv: 'medium' }, tetris: { lv: 'medium' }, lightsout: { lv: '6' } };
   const todayStr = () => window.__today || new Date().toISOString().slice(0, 10);
   const hashStr = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
@@ -264,32 +264,73 @@
     const d = dailyDays(); let t = new Date(todayStr() + 'T00:00:00Z'); if (!(d[dayFmt(t)] || []).length) t = new Date(t - 864e5);
     let n = 0; while ((d[dayFmt(t)] || []).length) { n++; t = new Date(t - 864e5); } return n;
   }
-  function markDaily(gid) { const d = dailyDays(), k = todayStr(); d[k] = d[k] || []; if (!d[k].includes(gid)) d[k].push(gid); store.set('daily', { days: d }); }
+  function markDaily(gid) { const d = dailyDays(), k = todayStr(); d[k] = d[k] || []; if (!d[k].includes(gid)) { d[k].push(gid); track('daily', { game: gid }); } store.set('daily', { days: d }); }
   const dailyPick = () => DAILY[hashStr('pick' + todayStr()) % DAILY.length];
+  // three featured challenges per day (distinct, stable for the UTC day); the rest stay one tap away
+  const dailyPicks = (n) => { const out = [dailyPick()]; let k = 0; while (out.length < Math.min(n || 3, DAILY.length)) { const g = DAILY[hashStr('pick' + k++ + todayStr()) % DAILY.length]; if (!out.includes(g)) out.push(g); } return out; };
 
-  // ---- daily leaderboard (optional: needs a Supabase project, see supabase/daily_scores.sql) ----
+  // ---- daily leaderboard (optional: needs Upstash Redis behind api/scores.js) ----
   const LB_LOWER = ['freecell', 'pyramid', 'nonogram', 'sliding', 'lightsout', 'mahjong', 'shisen', 'sudoku', 'memory', 'minesweeper'];
   const LB_TIME = ['freecell', 'nonogram', 'mahjong', 'shisen', 'sudoku', 'memory', 'minesweeper'];
   const BEST_CEL = ['snake', 'tetris', 'breakout', 'simon', 'blackjack'];
-  const SCORE_DAILY = ['snake', 'tetris', '2048'];
-  const lbCfg = () => { const n = window.SEL_NET; if (!n || !n.url || !n.key) return null; return { rest: n.url.replace(/^ws(s?):/, 'http$1:').replace(/\/realtime\/v1\/websocket.*$/, ''), key: n.key }; };
-  const lbReq = (path, opt) => { const c = lbCfg(); return fetch(c.rest + '/rest/v1/' + path, Object.assign({ headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json' } }, opt)); };
+  const SCORE_DAILY = ['snake', 'tetris', '2048', 'simon'];
+  // leaderboard: served by the /api/scores function on this site (see api/scores.js); switched on with SEL_NET.scores
+  const lbCfg = () => { const n = window.SEL_NET; if (!n || !n.scores) return null; return { url: typeof n.scores === 'string' ? n.scores : '/api/scores' }; };
+  // ---- trophy room: totals, streaks, medals (all from this browser's saved stats) ----
+  function trophyData() {
+    const per = GAMES.map(g => { const st = store.get('stats.' + g.id, null); return { id: g.id, played: st ? st.played : 0, won: st ? st.won : 0 }; });
+    const days = dailyDays(), keys = Object.keys(days).filter(k => (days[k] || []).length).sort();
+    let best = 0, run = 0, prev = null; keys.forEach(k => { const t = Date.parse(k + 'T00:00:00Z'); run = (prev !== null && t - prev === 864e5) ? run + 1 : 1; prev = t; best = Math.max(best, run); });
+    const played = per.reduce((a, x) => a + x.played, 0), won = per.reduce((a, x) => a + x.won, 0), kinds = per.filter(x => x.played > 0).length, tripleDay = keys.some(k => days[k].length >= 3);
+    const medals = [
+      { id: 'first', icon: '🥇', have: Math.min(won, 1), need: 1 }, { id: 'wins25', icon: '🏆', have: Math.min(won, 25), need: 25 }, { id: 'explorer', icon: '🧭', have: Math.min(kinds, 10), need: 10 },
+      { id: 'streak3', icon: '🔥', have: Math.min(best, 3), need: 3 }, { id: 'streak7', icon: '🌟', have: Math.min(best, 7), need: 7 }, { id: 'triple', icon: '🎩', have: tripleDay ? 3 : Math.min(keys.reduce((m, k) => Math.max(m, days[k].length), 0), 3), need: 3 },
+    ].map(m => Object.assign(m, { earned: m.have >= m.need, name: tr('m_' + m.id), desc: tr('m_' + m.id + 'D') }));
+    return { played, won, kinds, streak: dailyStreak(), best, days, per, medals };
+  }
+  function checkMedals() {
+    const have = store.get('medals', []), now = trophyData().medals.filter(m => m.earned), fresh = now.filter(m => !have.includes(m.id));
+    if (fresh.length) { store.set('medals', now.map(m => m.id)); fresh.forEach((m, i) => track('medal', { medal: m.id })), fresh.forEach((m, i) => setTimeout(() => toast('🏅 ' + tr('newMedal') + ': ' + m.icon + ' ' + m.name, 4200), 900 + i * 400)); }
+    return fresh;
+  }
+  // ---- optional privacy-friendly analytics (Plausible-style script; configured in js/site-config.js) ----
+  const evq = [];
+  function track(name, props) { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); else if ((window.SEL_SITE || {}).analytics) evq.push([name, props]); } catch (e) { /* analytics must never break a game */ } }
+  async function initAnalytics() {
+    if (!window.SEL_SITE) await new Promise(r => { const q = document.createElement('script'); q.src = 'js/site-config.js'; q.onload = q.onerror = r; document.head.append(q); });
+    const a = (window.SEL_SITE || {}).analytics; if (!a || !a.src || document.querySelector('script[data-sel-analytics]')) return;
+    window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
+    const sc = document.createElement('script'); sc.defer = true; sc.src = a.src; if (a.domain) sc.dataset.domain = a.domain; sc.dataset.selAnalytics = '1'; document.head.append(sc);
+    evq.splice(0).forEach(e => track(e[0], e[1]));
+  }
   function initBig() {
     const apply = on => { if (on) document.documentElement.dataset.big = '1'; else delete document.documentElement.dataset.big; };
     apply(!!store.get('big', false));
     const b = $('#bigBtn');
     if (b) { b.addEventListener('click', () => { const on = !document.documentElement.dataset.big; apply(on); store.set('big', on); b.setAttribute('aria-pressed', on); }); b.setAttribute('aria-pressed', !!document.documentElement.dataset.big); }
   }
+  const SKINS = [['retro', 'skinRetro'], ['modern', 'skinModern'], ['classic', 'skinClassic'], ['contrast', 'skinContrast'], ['arcade', 'skinArcade'], ['sakura', 'skinSakura'], ['casino', 'skinCasino']];
+  const SKIN_ICON = { retro: '🕹️', modern: '✨', classic: '📜', contrast: '◐', arcade: '👾', sakura: '🌸', casino: '🎰' };
+  const lookLabel = v => { const lb = $('#lookBtn'); if (lb) { lb.textContent = '🎨 ' + SKIN_ICON[v]; lb.title = tr('skinLbl') + ': ' + tr(SKINS.find(x => x[0] === v)[1]); lb.setAttribute('aria-label', lb.title); } };
+  // switches the look instantly (no reload): swaps the skin stylesheet and lets every picker follow
+  function applySkin(v) {
+    if (!SKINS.some(x => x[0] === v)) return;
+    document.documentElement.dataset.skin = v; store.set('skin', v);
+    document.querySelectorAll('link[href*="css/skin-"]').forEach(l => l.remove());
+    if (v !== 'modern') { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = (document.querySelector('link[href$="css/style.css"]') || { getAttribute: () => 'css/style.css' }).getAttribute('href').replace('style.css', 'skin-' + v + '.css'); document.head.append(l); }
+    document.querySelectorAll('.skinsel').forEach(s => { s.value = v; });
+    lookLabel(v); window.dispatchEvent(new CustomEvent('sel-skin', { detail: v }));
+  }
   function initSkin() {
     const th = $('#themeBtn'); if (!th) return;
     const cur = document.documentElement.dataset.skin || 'retro';
-    const sel = el('select', { id: 'skinSel', class: 'icon-btn langsel', 'aria-label': tr('skinLbl'), title: tr('skinLbl') });
-    [['retro', 'skinRetro'], ['modern', 'skinModern'], ['classic', 'skinClassic'], ['contrast', 'skinContrast']].forEach(([v, k]) => sel.append(el('option', { value: v, text: tr(k) })));
-    sel.value = cur; sel.addEventListener('change', () => { store.set('skin', sel.value); location.reload(); });
-    th.before(sel);
-    // phones hide the header picker, so the home page footer carries a labelled copy
+    const mk = id => { const s = el('select', { id, class: 'icon-btn langsel skinsel', 'aria-label': tr('skinLbl'), title: tr('skinLbl') }); SKINS.forEach(([v, k]) => s.append(el('option', { value: v, text: tr(k) }))); s.value = cur; s.addEventListener('change', () => applySkin(s.value)); return s; };
+    th.before(mk('skinSel'));
+    // one tap cycles through every look (also on phones, where the drop-down is hidden)
+    const lb = el('button', { class: 'icon-btn', id: 'lookBtn', onclick: () => { const c = document.documentElement.dataset.skin || 'retro'; applySkin(SKINS[(SKINS.findIndex(x => x[0] === c) + 1) % SKINS.length][0]); } }); th.before(lb); lookLabel(cur);
+    // the home page footer carries a labelled copy
     const foot = $('.site-foot');
-    if (foot) { const s2 = sel.cloneNode(true); s2.id = 'skinSel2'; s2.value = cur; s2.addEventListener('change', () => { store.set('skin', s2.value); location.reload(); }); foot.after(el('p', { class: 'skinrow' }, el('label', null, tr('skinLbl') + ': ', s2))); }
+    if (foot) foot.after(el('p', { class: 'skinrow' }, el('label', null, tr('skinLbl') + ': ', mk('skinSel2'))));
   }
   function initLang(after) {
     const b = $('#langBtn'); const names = LANGNAME;
@@ -429,6 +470,28 @@
     en: 'Sound', fr: 'Son', de: 'Ton', ja: '音', ko: '소리', zh: '声音', es: 'Sonido', hi: 'ध्वनि', ar: 'الصوت',
   };
   Object.keys(SOUNDT).forEach(l => { (T[l] || (T[l] = {})).soundLbl = SOUNDT[l]; });
+  // ---- strings added with Ably quick match, extra looks, trophy room, multi-daily ----
+  const EXTRA2 = {
+    en: { quickMatch: 'Quick match', openRooms: 'Open rooms', noOpenRooms: 'No open rooms right now', refresh: 'Refresh', skinArcade: 'Arcade', skinSakura: 'Sakura', skinCasino: 'Casino', todayDaily: 'Today’s challenges', dailyAllDone: 'All of today’s challenges done — well played!', trophyRoom: 'Trophy room', navTrophy: '🏆 Trophies', tPlayed: 'Games played', tWon: 'Games won', tStreak: 'Day streak', tBest: 'Best streak', tCal: 'Last 5 weeks — days you played a daily challenge', tMedals: 'Medals', tEarned: 'Earned', tLocked: 'Locked', tFavs: 'Most played', tNone: 'Nothing yet — go and play a game!', newMedal: 'New medal', tNoteLocal: 'Saved only in this browser.',
+      m_first: 'First win', m_firstD: 'Win any game.', m_wins25: 'Winner', m_wins25D: 'Win 25 games.', m_explorer: 'Explorer', m_explorerD: 'Play 10 different games.', m_streak3: 'Three in a row', m_streak3D: 'Play the daily challenge 3 days in a row.', m_streak7: 'Week warrior', m_streak7D: 'Play the daily challenge 7 days in a row.', m_triple: 'Hat trick', m_tripleD: 'Finish 3 daily challenges in one day.' },
+    fr: { quickMatch: 'Partie rapide', openRooms: 'Salles ouvertes', noOpenRooms: 'Aucune salle ouverte pour le moment', refresh: 'Actualiser', skinArcade: 'Arcade', skinSakura: 'Sakura', skinCasino: 'Casino', todayDaily: 'Défis du jour', dailyAllDone: 'Tous les défis du jour sont faits — bravo !', trophyRoom: 'Salle des trophées', navTrophy: '🏆 Trophées', tPlayed: 'Parties jouées', tWon: 'Parties gagnées', tStreak: 'Jours d’affilée', tBest: 'Meilleure série', tCal: '5 dernières semaines — jours où vous avez joué un défi', tMedals: 'Médailles', tEarned: 'Obtenue', tLocked: 'À gagner', tFavs: 'Les plus joués', tNone: 'Rien pour l’instant — lancez une partie !', newMedal: 'Nouvelle médaille', tNoteLocal: 'Enregistré uniquement dans ce navigateur.',
+      m_first: 'Première victoire', m_firstD: 'Gagnez une partie.', m_wins25: 'Gagnant', m_wins25D: 'Gagnez 25 parties.', m_explorer: 'Explorateur', m_explorerD: 'Jouez à 10 jeux différents.', m_streak3: 'Trois d’affilée', m_streak3D: 'Jouez le défi du jour 3 jours de suite.', m_streak7: 'Semaine parfaite', m_streak7D: 'Jouez le défi du jour 7 jours de suite.', m_triple: 'Triplé', m_tripleD: 'Terminez 3 défis du jour en une journée.' },
+    de: { quickMatch: 'Schnellspiel', openRooms: 'Offene Räume', noOpenRooms: 'Gerade keine offenen Räume', refresh: 'Aktualisieren', skinArcade: 'Spielhalle', skinSakura: 'Sakura', skinCasino: 'Casino', todayDaily: 'Heutige Herausforderungen', dailyAllDone: 'Alle heutigen Herausforderungen geschafft — gut gespielt!', trophyRoom: 'Trophäenraum', navTrophy: '🏆 Trophäen', tPlayed: 'Gespielte Spiele', tWon: 'Gewonnene Spiele', tStreak: 'Tage in Folge', tBest: 'Beste Serie', tCal: 'Letzte 5 Wochen — Tage mit Tagesaufgabe', tMedals: 'Medaillen', tEarned: 'Erhalten', tLocked: 'Gesperrt', tFavs: 'Am meisten gespielt', tNone: 'Noch nichts — spielen Sie ein Spiel!', newMedal: 'Neue Medaille', tNoteLocal: 'Nur in diesem Browser gespeichert.',
+      m_first: 'Erster Sieg', m_firstD: 'Gewinnen Sie ein Spiel.', m_wins25: 'Gewinner', m_wins25D: 'Gewinnen Sie 25 Spiele.', m_explorer: 'Entdecker', m_explorerD: 'Spielen Sie 10 verschiedene Spiele.', m_streak3: 'Drei in Folge', m_streak3D: 'Spielen Sie die Tagesaufgabe 3 Tage hintereinander.', m_streak7: 'Wochenheld', m_streak7D: 'Spielen Sie die Tagesaufgabe 7 Tage hintereinander.', m_triple: 'Hattrick', m_tripleD: 'Schließen Sie 3 Tagesaufgaben an einem Tag ab.' },
+    ja: { quickMatch: 'クイックマッチ', openRooms: '参加できる部屋', noOpenRooms: '今は参加できる部屋がありません', refresh: '更新', skinArcade: 'アーケード', skinSakura: 'さくら', skinCasino: 'カジノ', todayDaily: '今日のチャレンジ', dailyAllDone: '今日のチャレンジをすべてクリアしました。お見事!', trophyRoom: 'トロフィールーム', navTrophy: '🏆 トロフィー', tPlayed: '遊んだ回数', tWon: '勝った回数', tStreak: '連続日数', tBest: '最長連続', tCal: '直近5週間 — デイリーに挑戦した日', tMedals: 'メダル', tEarned: '獲得', tLocked: '未獲得', tFavs: 'よく遊ぶゲーム', tNone: 'まだ記録がありません。ゲームを遊んでみましょう!', newMedal: '新しいメダル', tNoteLocal: 'このブラウザにのみ保存されます。',
+      m_first: '初勝利', m_firstD: 'どれかのゲームで勝つ。', m_wins25: '勝利の達人', m_wins25D: '25回勝つ。', m_explorer: '探検家', m_explorerD: '10種類のゲームを遊ぶ。', m_streak3: '3日連続', m_streak3D: 'デイリーチャレンジを3日連続で遊ぶ。', m_streak7: '1週間皆勤', m_streak7D: 'デイリーチャレンジを7日連続で遊ぶ。', m_triple: 'ハットトリック', m_tripleD: '1日で3つのデイリーチャレンジをクリアする。' },
+    ko: { quickMatch: '빠른 대전', openRooms: '참가 가능한 방', noOpenRooms: '지금은 열린 방이 없습니다', refresh: '새로고침', skinArcade: '아케이드', skinSakura: '벚꽃', skinCasino: '카지노', todayDaily: '오늘의 도전', dailyAllDone: '오늘의 도전을 모두 완료했습니다. 잘하셨어요!', trophyRoom: '트로피 방', navTrophy: '🏆 트로피', tPlayed: '플레이한 게임', tWon: '이긴 게임', tStreak: '연속 일수', tBest: '최고 연속', tCal: '최근 5주 — 일일 도전을 한 날', tMedals: '메달', tEarned: '획득', tLocked: '미획득', tFavs: '가장 많이 한 게임', tNone: '아직 기록이 없습니다. 게임을 해 보세요!', newMedal: '새 메달', tNoteLocal: '이 브라우저에만 저장됩니다.',
+      m_first: '첫 승리', m_firstD: '아무 게임이나 이기기.', m_wins25: '승리의 달인', m_wins25D: '25번 이기기.', m_explorer: '탐험가', m_explorerD: '서로 다른 게임 10개 하기.', m_streak3: '3일 연속', m_streak3D: '일일 도전을 3일 연속 하기.', m_streak7: '일주일 개근', m_streak7D: '일일 도전을 7일 연속 하기.', m_triple: '해트트릭', m_tripleD: '하루에 일일 도전 3개 완료하기.' },
+    zh: { quickMatch: '快速匹配', openRooms: '可加入的房间', noOpenRooms: '目前没有开放的房间', refresh: '刷新', skinArcade: '街机', skinSakura: '樱花', skinCasino: '赌场', todayDaily: '今日挑战', dailyAllDone: '今天的挑战全部完成——干得漂亮!', trophyRoom: '奖杯室', navTrophy: '🏆 奖杯', tPlayed: '已玩局数', tWon: '获胜局数', tStreak: '连续天数', tBest: '最长连续', tCal: '最近5周——完成每日挑战的日子', tMedals: '奖章', tEarned: '已获得', tLocked: '未解锁', tFavs: '玩得最多', tNone: '还没有记录——去玩一局吧!', newMedal: '新奖章', tNoteLocal: '仅保存在此浏览器中。',
+      m_first: '首次获胜', m_firstD: '赢得任意一局游戏。', m_wins25: '常胜将军', m_wins25D: '赢得25局。', m_explorer: '探索者', m_explorerD: '玩10种不同的游戏。', m_streak3: '连续三天', m_streak3D: '连续3天参加每日挑战。', m_streak7: '一周全勤', m_streak7D: '连续7天参加每日挑战。', m_triple: '帽子戏法', m_tripleD: '一天内完成3个每日挑战。' },
+    es: { quickMatch: 'Partida rápida', openRooms: 'Salas abiertas', noOpenRooms: 'Ahora no hay salas abiertas', refresh: 'Actualizar', skinArcade: 'Arcade', skinSakura: 'Sakura', skinCasino: 'Casino', todayDaily: 'Retos de hoy', dailyAllDone: '¡Todos los retos de hoy completados! Bien jugado.', trophyRoom: 'Sala de trofeos', navTrophy: '🏆 Trofeos', tPlayed: 'Partidas jugadas', tWon: 'Partidas ganadas', tStreak: 'Días seguidos', tBest: 'Mejor racha', tCal: 'Últimas 5 semanas: días con reto diario', tMedals: 'Medallas', tEarned: 'Conseguida', tLocked: 'Bloqueada', tFavs: 'Más jugados', tNone: 'Todavía nada: ¡juega una partida!', newMedal: 'Nueva medalla', tNoteLocal: 'Se guarda solo en este navegador.',
+      m_first: 'Primera victoria', m_firstD: 'Gana cualquier juego.', m_wins25: 'Ganador', m_wins25D: 'Gana 25 partidas.', m_explorer: 'Explorador', m_explorerD: 'Juega a 10 juegos distintos.', m_streak3: 'Tres seguidos', m_streak3D: 'Juega el reto diario 3 días seguidos.', m_streak7: 'Semana perfecta', m_streak7D: 'Juega el reto diario 7 días seguidos.', m_triple: 'Triplete', m_tripleD: 'Completa 3 retos diarios en un día.' },
+    hi: { quickMatch: 'त्वरित मैच', openRooms: 'खुले कमरे', noOpenRooms: 'अभी कोई खुला कमरा नहीं है', refresh: 'ताज़ा करें', skinArcade: 'आर्केड', skinSakura: 'साकुरा', skinCasino: 'कैसीनो', todayDaily: 'आज की चुनौतियाँ', dailyAllDone: 'आज की सभी चुनौतियाँ पूरी — बहुत बढ़िया!', trophyRoom: 'ट्रॉफी कक्ष', navTrophy: '🏆 ट्रॉफ़ियाँ', tPlayed: 'खेले गए खेल', tWon: 'जीते गए खेल', tStreak: 'लगातार दिन', tBest: 'सबसे लंबी लड़ी', tCal: 'पिछले 5 हफ़्ते — जिन दिनों दैनिक चुनौती खेली', tMedals: 'पदक', tEarned: 'मिला', tLocked: 'बंद', tFavs: 'सबसे ज़्यादा खेले', tNone: 'अभी कुछ नहीं — कोई खेल खेलें!', newMedal: 'नया पदक', tNoteLocal: 'केवल इसी ब्राउज़र में सहेजा जाता है।',
+      m_first: 'पहली जीत', m_firstD: 'कोई भी खेल जीतें।', m_wins25: 'विजेता', m_wins25D: '25 खेल जीतें।', m_explorer: 'खोजी', m_explorerD: '10 अलग-अलग खेल खेलें।', m_streak3: 'लगातार तीन', m_streak3D: 'दैनिक चुनौती लगातार 3 दिन खेलें।', m_streak7: 'पूरा सप्ताह', m_streak7D: 'दैनिक चुनौती लगातार 7 दिन खेलें।', m_triple: 'हैट-ट्रिक', m_tripleD: 'एक ही दिन में 3 दैनिक चुनौतियाँ पूरी करें।' },
+    ar: { quickMatch: 'مباراة سريعة', openRooms: 'الغرف المفتوحة', noOpenRooms: 'لا توجد غرف مفتوحة الآن', refresh: 'تحديث', skinArcade: 'أركيد', skinSakura: 'ساكورا', skinCasino: 'كازينو', todayDaily: 'تحديات اليوم', dailyAllDone: 'أنهيت كل تحديات اليوم — أحسنت!', trophyRoom: 'غرفة الكؤوس', navTrophy: '🏆 الكؤوس', tPlayed: 'الألعاب الملعوبة', tWon: 'الألعاب الفائزة', tStreak: 'أيام متتالية', tBest: 'أفضل سلسلة', tCal: 'آخر 5 أسابيع — أيام لعبت فيها التحدي اليومي', tMedals: 'الميداليات', tEarned: 'تم الحصول عليها', tLocked: 'مقفلة', tFavs: 'الأكثر لعبًا', tNone: 'لا شيء بعد — العب لعبة!', newMedal: 'ميدالية جديدة', tNoteLocal: 'تُحفظ في هذا المتصفح فقط.',
+      m_first: 'أول فوز', m_firstD: 'اربح أي لعبة.', m_wins25: 'الفائز', m_wins25D: 'اربح 25 لعبة.', m_explorer: 'المستكشف', m_explorerD: 'العب 10 ألعاب مختلفة.', m_streak3: 'ثلاثة أيام متتالية', m_streak3D: 'العب التحدي اليومي 3 أيام متتالية.', m_streak7: 'أسبوع كامل', m_streak7D: 'العب التحدي اليومي 7 أيام متتالية.', m_triple: 'ثلاثية', m_tripleD: 'أنهِ 3 تحديات يومية في يوم واحد.' },
+  };
+  Object.keys(EXTRA2).forEach(l => Object.assign(T[l] || (T[l] = {}), EXTRA2[l]));
   function initSound() {
     const big = $('#bigBtn'); if (!big || $('#soundBtn')) return;
     const b = el('button', { class: 'icon-btn', id: 'soundBtn', type: 'button' }); const paint = () => { b.textContent = soundOn() ? '🔊' : '🔇'; b.title = b.ariaLabel = tr('soundLbl'); b.setAttribute('aria-pressed', String(soundOn())); };
@@ -446,6 +509,9 @@
     if (!game) { root.innerHTML = '<p class="notice">Game not found. <a href="index.html">Back to all games</a></p>'; return; }
     document.title = gname(game) + ' — Sleikurinn er leikurinn';
     $('#gameTitle').textContent = game.icon + ' ' + gname(game);
+    track('play', { game: id });
+    // search engines should index the static game page, not the app shell
+    { const c = document.createElement('link'); c.rel = 'canonical'; c.href = new URL('g/' + getLang() + '/' + id + '.html', location.href).href; document.head.append(c); }
     $('#newBtn').textContent = tr('newGame'); $('#rulesBtn').textContent = tr('rules'); $('#statsBtn').textContent = tr('stats'); $('#undoBtn').textContent = tr('undo'); $('.logo span:last-child').textContent = tr('back');
 
     let newFn = null, undoFn = null, rulesHtml = '<p>No rules written yet.</p>';
@@ -539,6 +605,7 @@
           if (better) { s.best = o.metric; s.bestLabel = o.label || 'Best'; s.lower = !!o.lower; s.fmt = o.fmt || ''; }
         }
         store.set('stats.' + id, s);
+        if (won) track('win', { game: id }); try { checkMedals(); } catch (e) { /* never block a result */ }
         ui.live = false;
         return s;
       },
@@ -568,7 +635,7 @@
     async function showBoard() {
       let body;
       try {
-        const r = await lbReq('daily_scores?select=nick,score&day=eq.' + todayStr() + '&game=eq.' + encodeURIComponent(id) + '&order=score.' + (LB_LOWER.includes(id) ? 'asc' : 'desc') + '&limit=10');
+        const r = await fetch(lbCfg().url + '?game=' + encodeURIComponent(id) + '&day=' + todayStr() + '&dir=' + (LB_LOWER.includes(id) ? 'asc' : 'desc'));
         if (!r.ok) throw new Error('http ' + r.status);
         const rows = await r.json(), fmt = v => LB_TIME.includes(id) ? fmtTime(v) : v;
         body = rows.length ? el('ol', { class: 'lb-list' }, ...rows.map(x => el('li', null, el('b', { text: x.nick }), ' ', el('span', { text: String(fmt(x.score)) })))) : el('p', { text: tr('lbEmpty') });
@@ -577,7 +644,7 @@
     }
     async function submitScore(nick) {
       nick = String(nick || '').trim().slice(0, 16); if (!nick || !lastRes) return; store.set('nick', nick);
-      try { const r = await lbReq('daily_scores', { method: 'POST', headers: { apikey: lbCfg().key, Authorization: 'Bearer ' + lbCfg().key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ day: todayStr(), game: id, nick, score: lastRes.metric }) }); if (!r.ok) throw new Error('http ' + r.status); toast(tr('lbSent')); showBoard(); } catch (e) { toast(tr('lbFail')); }
+      try { const r = await fetch(lbCfg().url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ day: todayStr(), game: id, nick, score: lastRes.metric, lower: LB_LOWER.includes(id) }) }); if (!r.ok) throw new Error('http ' + r.status); toast(tr('lbSent')); showBoard(); } catch (e) { toast(tr('lbFail')); }
     }
     function endModal(title, html, isWin) {
       const wrap = el('div'); wrap.innerHTML = html || '';
@@ -629,9 +696,9 @@
     })();
   }
 
-  window.SEL = { flipRender, celebrate, motionOn, daily: { list: DAILY, today: todayStr, pick: dailyPick, streak: dailyStreak, done: dailyDone }, GAMES, tr, getLang, gname, gblurb, gtag, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
+  window.SEL = { track, trophies: { data: trophyData, check: checkMedals }, applySkin, flipRender, celebrate, motionOn, daily: { list: DAILY, today: todayStr, pick: dailyPick, picks: dailyPicks, streak: dailyStreak, done: dailyDone }, GAMES, tr, getLang, gname, gblurb, gtag, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
   document.addEventListener('DOMContentLoaded', () => {
-    initTheme(); initBig(); initLang(); initSkin(); initSound();
+    initTheme(); initBig(); initLang(); initSkin(); initSound(); initAnalytics();
     if (document.body.dataset.page === 'play') bootPlay();
   });
 })();

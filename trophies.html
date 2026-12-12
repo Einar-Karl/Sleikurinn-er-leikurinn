@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trophy room — Sleikurinn er leikurinn</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍭%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script>(function(){var s='retro';try{var v=JSON.parse(localStorage.getItem('sel.skin'));if(['modern','retro','classic','contrast','arcade','sakura','casino'].indexOf(v)>-1)s=v}catch(e){}document.documentElement.dataset.skin=s;if(s!=='modern')document.write('<link rel="stylesheet" href="css/skin-'+s+'.css">')})()</script>
+</head>
+<body data-page="trophies">
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="index.html"><span class="pop">🍭</span><span>Sleikurinn er leikurinn</span></a>
+  <span class="sp"></span>
+  <button class="icon-btn" id="langBtn" aria-label="Language">EN</button>
+  <button class="icon-btn" id="bigBtn" aria-label="Large text" title="Large text">A+</button>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
+</div></header>
+<main class="wrap">
+  <h1 id="tTitle">🏆</h1>
+  <div class="tstats" id="tStats"></div>
+  <section class="cat"><h2 id="tCalH"></h2><div class="tcal" id="tCal"></div></section>
+  <section class="cat"><h2 id="tMedH"></h2><div class="tmedals" id="tMedals"></div></section>
+  <section class="cat"><h2 id="tFavH"></h2><div class="tfavs" id="tFavs"></div></section>
+  <p class="sub" id="tNote"></p>
+  <footer class="site-foot">🍭 Sleikurinn er leikurinn</footer>
+</main>
+<script src="js/lang/es.js"></script><script src="js/lang/hi.js"></script><script src="js/lang/ar.js"></script>
+<script src="js/core.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var S = window.SEL, D = S.trophies.data(), el = S.el, tr = S.tr;
+  document.title = tr('trophyRoom') + ' — Sleikurinn er leikurinn';
+  S.$('#tTitle').textContent = '🏆 ' + tr('trophyRoom');
+  var box = function (n, l) { return el('div', { class: 'tstat' }, el('b', { text: String(n) }), el('span', { text: l })); };
+  S.$('#tStats').append(box(D.played, tr('tPlayed')), box(D.won, tr('tWon')), box(D.streak, '🔥 ' + tr('tStreak')), box(D.best, tr('tBest')));
+  S.$('#tCalH').textContent = tr('tCal');
+  var today = new Date(S.daily.today() + 'T00:00:00Z'), dow = (today.getUTCDay() + 6) % 7, start = new Date(today - (dow + 28) * 864e5), cal = S.$('#tCal');
+  for (var i = 0; i < 35; i++) {
+    var d = new Date(+start + i * 864e5), k = d.toISOString().slice(0, 10), n = (D.days[k] || []).length, fut = d > today;
+    cal.append(el('span', { class: 'tday l' + (fut ? 'f' : Math.min(n, 3)) + (k === S.daily.today() ? ' now' : ''), title: k + (n ? ' · ' + n : ''), text: String(d.getUTCDate()) }));
+  }
+  S.$('#tMedH').textContent = tr('tMedals');
+  D.medals.forEach(function (m) {
+    S.$('#tMedals').append(el('div', { class: 'tmedal' + (m.earned ? ' on' : '') }, el('div', { class: 'ticon', text: m.icon }), el('div', null, el('b', { text: m.name }), el('p', { text: m.desc }), el('span', { class: 'tbar' }, el('i', { style: 'width:' + Math.round(100 * m.have / m.need) + '%' })), el('small', { text: m.earned ? '✓ ' + tr('tEarned') : m.have + ' / ' + m.need }))));
+  });
+  S.$('#tFavH').textContent = tr('tFavs');
+  var fav = D.per.filter(function (x) { return x.played > 0; }).sort(function (a, b) { return b.played - a.played; }).slice(0, 6);
+  if (!fav.length) S.$('#tFavs').append(el('p', { text: tr('tNone') }));
+  fav.forEach(function (x) { var g = S.GAMES.find(function (q) { return q.id === x.id; }); S.$('#tFavs').append(el('a', { class: 'tfav', href: 'play.html?g=' + x.id }, el('span', { text: g.icon }), el('b', { text: S.gname(g) }), el('small', { text: x.won + ' / ' + x.played }))); });
+  S.$('#tNote').textContent = tr('tNoteLocal');
+  var bb = S.$('#bigBtn'); if (bb) { bb.title = tr('bigLbl'); bb.setAttribute('aria-label', tr('bigLbl')); }
+});
+</script>
+</body>
+</html>

@@ -25,7 +25,7 @@ export default async function ({ test, page, load, ok, eq, BASE }) {
       }
     }
     eq(n, 378); eq(bad.slice(0, 5), []);
-    const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'); eq((sm.match(/<loc>/g) || []).length, 379);
+    const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'); eq((sm.match(/<loc>/g) || []).length, 381); /* home + 9 x 42 + About + Privacy */
     ok(fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8').includes('Sitemap:'), 'robots');
     ok(/[぀-ヿ㐀-鿿]/.test(fs.readFileSync(path.join(ROOT, 'g/ja/mahjong.html'), 'utf8')), 'ja page is Japanese');
   });
@@ -63,14 +63,14 @@ export default async function ({ test, page, load, ok, eq, BASE }) {
     eq(await p.evaluate(() => SEL.daily.done('snake')), true); ok((await p.$$eval('.modal .btn', b => b.map(x => x.textContent))).some(t => t.includes('Share')), 'share on daily loss'); await p.context().close();
   });
 
-  const LB = 'ws://lb.test/realtime/v1/websocket';
+  const LB = 'http://lb.test/api/scores';
   const mockLb = async (p, rows, opts = {}) => {
     const log = []; await p.route('http://lb.test/**', async r => {
       const rq = r.request(), cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
       if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
       log.push({ m: rq.method(), u: rq.url(), b: rq.postData() });
       if (opts.fail) return r.fulfill({ status: 500, headers: cors, body: 'x' });
-      if (rq.method() === 'POST') { rows.push(JSON.parse(rq.postData())); return r.fulfill({ status: 201, headers: cors, body: '' }); }
+      if (rq.method() === 'POST') { rows.push(JSON.parse(rq.postData())); return r.fulfill({ status: 200, headers: cors, body: '' }); }
       return r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'application/json' }, cors), body: JSON.stringify(rows.slice(0, 10).map(x => ({ nick: x.nick, score: x.score }))) });
     }); return log;
   };
@@ -80,24 +80,24 @@ export default async function ({ test, page, load, ok, eq, BASE }) {
     eq(await p.$('#lbBtn'), null, 'no leaderboard button when SEL_NET is empty'); await winLights(p); await p.waitForSelector('.modal-back'); eq(await p.$('.lb-nick'), null); await p.context().close();
 
     p = await page(); const rows = [{ nick: 'Anna', score: 5 }]; const log = await mockLb(p, rows);
-    await p.addInitScript(u => { window.SEL_NET = { url: u, key: 'test-key' }; window.__today = '2026-03-05'; }, LB);
+    await p.addInitScript(u => { window.SEL_NET = { scores: u }; window.__today = '2026-03-05'; }, LB);
     await p.goto(BASE + 'play.html?g=lightsout&daily=1'); await p.waitForFunction(() => window.__lo); await p.waitForSelector('#lbBtn');
     await p.click('#lbBtn'); await p.waitForSelector('.lb-list'); eq(await p.$$eval('.lb-list li b', b => b.map(x => x.textContent)), ['Anna']);
-    const get = log.find(x => x.m === 'GET'); ok(get.u.includes('day=eq.2026-03-05') && get.u.includes('game=eq.lightsout') && get.u.includes('order=score.asc'), get.u); await p.keyboard.press('Escape');
+    const get = log.find(x => x.m === 'GET'); ok(get.u.includes('day=2026-03-05') && get.u.includes('game=lightsout') && get.u.includes('dir=asc'), get.u); await p.keyboard.press('Escape');
     await winLights(p); await p.waitForSelector('.lb-nick'); await p.fill('.lb-nick', '  Einar  '); await p.click('text=🏆 Submit score');
-    await p.waitForSelector('.lb-list'); const post = log.find(x => x.m === 'POST'); eq(JSON.parse(post.b), { day: '2026-03-05', game: 'lightsout', nick: 'Einar', score: 1 });
+    await p.waitForSelector('.lb-list'); const post = log.find(x => x.m === 'POST'); eq(JSON.parse(post.b), { day: '2026-03-05', game: 'lightsout', nick: 'Einar', score: 1, lower: true });
     eq(await p.$$eval('.lb-list li b', b => b.map(x => x.textContent)), ['Anna', 'Einar']); eq(await p.evaluate(() => JSON.parse(localStorage.getItem('sel.nick'))), 'Einar');
     eq(p.errors, []); await p.context().close();
   });
 
   await test('leaderboard: server errors are handled politely (message, no crash); score games rank high-to-low', async () => {
     let p = await page(); await mockLb(p, [], { fail: true });
-    await p.addInitScript(u => { window.SEL_NET = { url: u, key: 'k' }; window.__today = '2026-03-05'; }, LB);
+    await p.addInitScript(u => { window.SEL_NET = { scores: u }; window.__today = '2026-03-05'; }, LB);
     await p.goto(BASE + 'play.html?g=lightsout&daily=1'); await p.waitForSelector('#lbBtn'); await p.click('#lbBtn'); await p.waitForSelector('.modal');
     ok((await p.textContent('.modal')).includes('Could not reach the leaderboard'), await p.textContent('.modal')); await p.context().close();
-    p = await page(); const log = await mockLb(p, []); await p.addInitScript(u => { window.SEL_NET = { url: u, key: 'k' }; window.__today = '2026-03-05'; }, LB);
+    p = await page(); const log = await mockLb(p, []); await p.addInitScript(u => { window.SEL_NET = { scores: u }; window.__today = '2026-03-05'; }, LB);
     await p.goto(BASE + 'play.html?g=snake&daily=1'); await p.waitForSelector('#lbBtn'); await p.click('#lbBtn'); await p.waitForSelector('.modal');
-    ok(log.find(x => x.m === 'GET').u.includes('order=score.desc'), 'snake is high-to-low'); ok((await p.textContent('.modal')).includes('No scores yet'));
+    ok(log.find(x => x.m === 'GET').u.includes('dir=desc'), 'snake is high-to-low'); ok((await p.textContent('.modal')).includes('No scores yet'));
     await p.context().close();
   });
 }

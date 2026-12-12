@@ -1,12 +1,13 @@
-// Online 2-player rooms: Gomoku, Connect Four, Tic-Tac-Toe, Reversi, Go — local transport (two tabs) and a Realtime-protocol relay
+// Online 2-player rooms: Gomoku, Connect Four, Tic-Tac-Toe, Reversi, Go — local transport (two tabs) and Ably (stubbed SDK over a relay)
 import { startMock } from '../mock-realtime.mjs';
+import fs from 'node:fs';
 export default async function ({ test, page, load, ok, eq, modalOpen, BASE, browser }) {
   const attach = p => { p.errors = []; p.on('pageerror', e => p.errors.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error') p.errors.push('console: ' + m.text()); }); return p; };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // host + guest in one context (shared BroadcastChannel), or in two contexts with the mock relay
   async function pair(id, optKey, { relay } = {}) {
     let h, g;
-    if (relay) { const mk = async () => { const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } }); await ctx.route('**/js/net-config.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.SEL_NET={url:"ws://127.0.0.1:${relay}/realtime/v1/websocket",key:"test-key"};` })); return attach(await ctx.newPage()); }; h = await mk(); g = await mk(); }
+    if (relay) { const sdk = fs.readFileSync(new URL('../mock-ably-sdk.js', import.meta.url), 'utf8'); const mk = async () => { const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } }); await ctx.route('**/js/net-config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'window.SEL_NET={authUrl:"/api/ably-token"};' })); await ctx.route('https://cdn.ably.com/**', r => r.fulfill({ contentType: 'text/javascript', body: sdk })); await ctx.addInitScript(u => { window.__ablyRelay = u; }, 'ws://127.0.0.1:' + relay + '/'); return attach(await ctx.newPage()); }; h = await mk(); g = await mk(); }
     else { h = await page(); attach(h); g = attach(await h.context().newPage()); }
     await h.goto(BASE + 'play.html?g=' + id); await h.waitForSelector('#opts select');
     await h.selectOption(`#opts select >> nth=${optKey}`, 'online'); await h.waitForSelector('#netCreate'); await h.click('#netCreate'); await h.waitForSelector('#netCode');
@@ -78,13 +79,28 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
     await g.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await h.waitForFunction(() => /left or lost/.test(document.querySelector('.netp').textContent), null, { timeout: 5000 });
     eq(await h.$$eval('.ttt button:not(:disabled)', e => e.length), 9 - 0 - 0 >= 0 ? await h.$$eval('.ttt button:not(:disabled)', e => e.length) : 0); eq(h.errors.concat(g.errors, third.errors, lost.errors), []); await close(h);
   });
-  await test('online via a Realtime relay (separate browsers, Phoenix wire protocol): create, join, play, rematch', async () => {
+  await test('online via a Ably (separate browsers, SDK loaded from the CDN, token via authUrl): create, join, play, rematch', async () => {
     const mock = await startMock(8799);
     try {
       const { h, g } = await pair('connect4', 0, { relay: 8799 });
       const col = async (p, c) => { await p.keyboard.press(String(c + 1)); await sleep(450); };
       for (let i = 0; i < 3; i++) { await col(h, 3); await col(g, 4); } await col(h, 3);
       await h.waitForSelector('.modal-back', { timeout: 5000 }); await g.waitForSelector('.modal-back', { timeout: 5000 }); ok((await h.textContent('.modal h2')).includes('win'));
+      eq(h.errors.concat(g.errors), []); await close(h, g);
+    } finally { mock.close(); }
+  });
+  await test('Ably quick match + open rooms: first player hosts and is listed, second sees it, quick match joins it; token auth configured, secrets never in page', async () => {
+    const mock = await startMock(8798);
+    try {
+      const { h, g } = await (async () => { const sdk = fs.readFileSync(new URL('../mock-ably-sdk.js', import.meta.url), 'utf8'); const mk = async () => { const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } }); await ctx.route('**/js/net-config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'window.SEL_NET={authUrl:"/api/ably-token"};' })); await ctx.route('https://cdn.ably.com/**', r => r.fulfill({ contentType: 'text/javascript', body: sdk })); await ctx.addInitScript(u => { window.__ablyRelay = u; }, 'ws://127.0.0.1:8798/'); return attach(await ctx.newPage()); }; return { h: await mk(), g: await mk() }; })();
+      for (const p of [h, g]) { await p.goto(BASE + 'play.html?g=connect4'); await p.waitForSelector('#opts select'); await p.selectOption('#opts select >> nth=0', 'online'); await p.waitForSelector('#netQuick'); }
+      await h.waitForFunction(() => /No open rooms/.test(document.querySelector('#netRooms').textContent), null, { timeout: 5000 }); ok(/No open rooms/.test(await h.textContent('#netRooms')), 'empty list: ' + await h.textContent('#netRooms'));
+      await h.click('#netQuick'); await h.waitForSelector('#netCode'); const code = await h.textContent('#netCode');
+      await g.click('#netRooms button:has-text("↻")'); await g.waitForSelector('#netRooms .netroom', { timeout: 5000 }); eq(await g.textContent('#netRooms .netroom'), code, 'guest sees the host room');
+      await g.click('#netQuick'); await g.waitForSelector('.netrow.ok', { timeout: 10000 }); await h.waitForSelector('.netrow.ok', { timeout: 10000 });
+      ok((await h.textContent('.netp')).includes('You play first') && (await g.textContent('.netp')).includes('You play second'));
+      const opts = await h.evaluate(() => window.__ablyOpts); eq(opts.authUrl, '/api/ably-token'); ok(!opts.key, 'no key in the browser'); ok(/^[a-z0-9]{8}$/.test(opts.clientId));
+      eq(await h.evaluate(() => window.__ablyCalls.filter(c => c[0] === 'Realtime').length), 1, 'one client per page');
       eq(h.errors.concat(g.errors), []); await close(h, g);
     } finally { mock.close(); }
   });

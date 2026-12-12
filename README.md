@@ -25,8 +25,9 @@ Senior-friendly extras: **A+** button (large-text mode), a labelled **language d
 ## Growth features
 
 - **Search pages**: `SITE_URL=https://your-domain node tools/build-seo.mjs` (site must be served at `http://localhost:8123/`, Playwright installed) writes `g/<lang>/<game>.html` for 41 games × 9 languages + a language index, `sitemap.xml` and `robots.txt`. Each page has a translated title/description, goal + 3 steps, `hreflang` alternates, JSON-LD and a Play button that opens the game in that language. Re-run after changing any text; the committed pages use the placeholder domain `https://www.example.com`.
+- **Looks**: 7 skins (Retro, Modern, Classic, High contrast, Arcade, Sakura, Casino); the 🎨 header button cycles them live. **Daily**: 3 featured challenges on the home page, 18 daily games. **Trophy room** (`trophies.html`): totals, 5-week calendar, 6 medals. **Analytics** (optional, `js/site-config.js`): Plausible-style script; events `play`, `win`, `daily`, `medal`. `node tools/build-brand.mjs` re-renders `og.png` and icons; `node tests/api.mjs` tests the serverless functions.
 - **Share button**: every win dialog (and daily-challenge result) has 📤 Share: native share sheet on phones, otherwise copies result + link.
-- **Daily leaderboard** (optional): run `supabase/daily_scores.sql` in the same Supabase project and fill `js/net-config.js`; daily games then show 🏆 Today's top 10 and a "submit score" box after a win. Scores come from the browser, so they can be faked — fine for a friendly board, not for prizes.
+- **Daily leaderboard** (optional): add the Upstash Redis integration in Vercel (fills `UPSTASH_REDIS_REST_URL/TOKEN`) and set `scores: true` in `js/net-config.js`; `api/scores.js` stores one score per nickname per game per day. Daily games then show 🏆 Today's top 10 and a "submit score" box after a win. Scores come from the browser, so they can be faked — fine for a friendly board, not for prizes.
 
 ## Adaptive difficulty ("Auto")
 Games with a difficulty setting (Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Sudoku, Minesweeper, Spider, Nonogram) have an **Auto** choice: two wins in a row → next level up, any loss → one level down (a toast says so). The level is remembered per game in localStorage. Fixed levels are never changed.
@@ -34,7 +35,7 @@ Games with a difficulty setting (Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe,
 ## Online 2-player rooms
 Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Checkers and Mancala have an **Online** choice: *Create room* gives a 5-letter code + invite link (`play.html?g=omok&room=ABCDE`); the friend opens the link or types the code. Host plays first.
 - Without configuration rooms work **between tabs on the same device** (BroadcastChannel) – good for demos and tests.
-- For real internet play set `js/net-config.js`: `window.SEL_NET = { url: 'wss://<project-ref>.supabase.co/realtime/v1/websocket', key: '<publishable/anon key>' }`. Uses Supabase Realtime *broadcast* only (no tables, no accounts, nothing stored). Use a dedicated free Supabase project. `tests/mock-realtime.mjs` is a local stand-in used by the tests; it has **not** been checked against a real Supabase server yet.
+- For real internet play (Ably): create a free Ably app, add `ABLY_API_KEY` (`appId.keyId:secret`) in Vercel → Settings → Environment Variables, redeploy, and set `authUrl: '/api/ably-token'` in `js/net-config.js`. The browser gets a short-lived token from `api/ably-token.js` limited to `sel-*` channels, so the secret never reaches the page. Enables ⚡ Quick match and the open-rooms list. Nothing is stored. Tested against a stubbed SDK only — verify with two real devices.
 - Games with hidden information or dice (Go-Stop, Yut, card games) need a host-authoritative design and are not online yet.
 
 ## Run

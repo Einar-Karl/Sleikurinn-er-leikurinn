@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.env.BASE || 'http://localhost:8123/';
-const SITE = (process.env.SITE_URL || 'https://www.example.com').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://sleikurinn-er-leikurinn.vercel.app').replace(/\/$/, '');
+const TODAY = process.env.LASTMOD || new Date().toISOString().slice(0, 10);
 const LANGS = ['en', 'zh', 'hi', 'es', 'ar', 'fr', 'de', 'ja', 'ko'];
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright').catch(() => import('/opt/node22/lib/node_modules/playwright/index.mjs'));
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -49,7 +50,10 @@ const head = (lang, d, title, desc, canonical, extra) => `<!DOCTYPE html>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canonical}">
 ${extra || ''}
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#1a3a8a"><link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}"><meta property="og:site_name" content="Sleikurinn er leikurinn"><meta property="og:locale" content="${lang}"><meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍭%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/skin-retro.css">
 </head>
@@ -57,7 +61,7 @@ ${extra || ''}
 <header class="site-head"><div class="wrap"><a class="logo" href="../../index.html?lang=${lang}"><span class="pop">🍭</span><span>${esc(d.ui.site)}</span></a></div></header>
 <main class="wrap">
 `;
-const foot = d => `</main>\n<footer class="site-foot">🍭 ${esc(d.ui.site)} — ${esc(d.ui.foot)}</footer>\n</body>\n</html>\n`;
+const foot = d => `</main>\n<footer class="site-foot">🍭 ${esc(d.ui.site)} — ${esc(d.ui.foot)} · <a href="../../about.html">About</a> · <a href="../../privacy.html">Privacy</a></footer>\n</body>\n</html>\n`;
 
 let count = 0; const urls = [];
 for (const lang of LANGS) {
@@ -65,7 +69,9 @@ for (const lang of LANGS) {
   for (const g of d.games) {
     const title = `${g.name} — ${g.tag ? g.tag + ' · ' : ''}${d.ui.site}`;
     const others = d.games.filter(o => o.id !== g.id && o.cat === g.cat).slice(0, 6).concat(d.games.filter(o => o.id !== g.id && o.cat !== g.cat).slice(0, 4));
-    const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Game', name: g.name, description: g.blurb, inLanguage: lang, url: `${SITE}/g/${rel(lang, g.id)}`, isAccessibleForFree: true, gamePlatform: 'Web browser' });
+    const url = `${SITE}/g/${rel(lang, g.id)}`;
+    const ld = JSON.stringify([{ '@context': 'https://schema.org', '@type': ['VideoGame', 'WebApplication'], name: g.name, description: g.blurb, inLanguage: lang, url, image: `${SITE}/og.png`, isAccessibleForFree: true, gamePlatform: 'Web browser', applicationCategory: 'GameApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: 'Sleikurinn er leikurinn', url: SITE } },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: d.ui.site, item: `${SITE}/g/${lang}/index.html` }, { '@type': 'ListItem', position: 2, name: g.name, item: url }] }]);
     let h = head(lang, d, title, g.blurb, `${SITE}/g/${rel(lang, g.id)}`, alt(g.id) + `\n<script type="application/ld+json">${ld}</script>`);
     h += `<h1>${g.icon} ${esc(g.name)}</h1>\n<p class="sub">${esc(g.blurb)}</p>\n<p><a class="btn primary big" href="../../play.html?g=${g.id}&amp;lang=${lang}">${esc(d.ui.play)}</a></p>\n`;
     if (g.rules) h += `<div class="rl"><div class="rl-goal"><b>🎯 ${esc(d.ui.goal)}</b><span>${esc(g.rules.g)}</span></div><h2 class="rl-h">${esc(d.ui.steps)}</h2><ol class="rl-steps">${g.rules.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>\n`;
@@ -77,7 +83,36 @@ for (const lang of LANGS) {
   h += `<h1>🍭 ${esc(d.ui.all)}</h1>\n<div class="grid">${d.games.map(g => `<a class="tile" href="${g.id}.html"><div class="art"><span>${g.icon}</span></div><div class="info"><h3>${esc(g.name)}</h3><p>${esc(g.blurb)}</p><span class="playbtn">${esc(d.ui.play)}</span></div></a>`).join('')}</div>\n`;
   fs.writeFileSync(path.join(dir, 'index.html'), h + foot(d)); urls.push(`${SITE}/g/${lang}/index.html`); count++;
 }
-const sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', `<url><loc>${SITE}/</loc></url>`, ...urls.map(u => `<url><loc>${u}</loc></url>`), '</urlset>', ''].join('\n');
+const alts = (f) => LANGS.map(l => `<xhtml:link rel="alternate" hreflang="${l}" href="${f(l)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${f('en')}"/>`;
+const entries = [`<url><loc>${SITE}/</loc><lastmod>${TODAY}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`];
+for (const lang of LANGS) {
+  entries.push(`<url><loc>${SITE}/g/${lang}/index.html</loc><lastmod>${TODAY}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>${alts(l => `${SITE}/g/${l}/index.html`)}</url>`);
+  for (const g of data[lang].games) entries.push(`<url><loc>${SITE}/g/${lang}/${g.id}.html</loc><lastmod>${TODAY}</lastmod><changefreq>monthly</changefreq><priority>${lang === 'en' ? '0.8' : '0.6'}</priority>${alts(l => `${SITE}/g/${l}/${g.id}.html`)}</url>`);
+}
+for (const f of ['privacy.html', 'about.html']) entries.push(`<url><loc>${SITE}/${f}</loc><lastmod>${TODAY}</lastmod><priority>0.3</priority></url>`);
+const sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">', ...entries, '</urlset>', ''].join('\n');
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sm);
-fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /trophies.html\n\nSitemap: ${SITE}/sitemap.xml\n`);
+
+// ---- home page: canonical, hreflang, social tags, structured data and a crawlable link list (JS-free) ----
+const en = data.en, top = en.games.slice(0, 12);
+const homeLd = JSON.stringify([{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Sleikurinn er leikurinn', url: SITE + '/', inLanguage: LANGS, description: 'Free classic card games, board games and puzzles in 9 languages. No sign-up.' },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free games', itemListElement: en.games.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: `${SITE}/g/en/${g.id}.html` })) }]);
+const homeHead = `<!--seo:start-->
+<link rel="canonical" href="${SITE}/">
+${LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE}/g/${l}/index.html">`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="${SITE}/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#1a3a8a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:title" content="Sleikurinn er leikurinn — free card games &amp; simple games"><meta property="og:description" content="41 free classic games — Solitaire, Mahjong, Sudoku, Go, Hearts and more — in 9 languages. No sign-up."><meta property="og:type" content="website"><meta property="og:url" content="${SITE}/"><meta property="og:site_name" content="Sleikurinn er leikurinn"><meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}/og.png">
+<script type="application/ld+json">${homeLd}</script>
+<!--seo:end-->`;
+const homeNs = `<!--seo-ns:start-->
+<noscript><nav class="wrap" aria-label="All games"><h2>${esc(en.ui.all)}</h2><p>${en.games.map(g => `<a href="g/en/${g.id}.html">${g.icon} ${esc(g.name)}</a>`).join(' · ')}</p><p>${LANGS.map(l => `<a hreflang="${l}" href="g/${l}/index.html">${l.toUpperCase()}</a>`).join(' · ')}</p></nav></noscript>
+<!--seo-ns:end-->`;
+let idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+idx = idx.replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, '').replace(/<!--seo-ns:start-->[\s\S]*?<!--seo-ns:end-->/, '');
+idx = idx.replace('</head>', homeHead + '\n</head>').replace('<script src="js/lang/es.js">', homeNs + '\n<script src="js/lang/es.js">');
+fs.writeFileSync(path.join(ROOT, 'index.html'), idx);
 console.log(`wrote ${count} pages, sitemap.xml (${urls.length + 1} urls), robots.txt; SITE_URL=${SITE}`);

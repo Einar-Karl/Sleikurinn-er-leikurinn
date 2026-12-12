@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /trophies.html
 
-Sitemap: https://www.example.com/sitemap.xml
+Sitemap: https://sleikurinn-er-leikurinn.vercel.app/sitemap.xml
