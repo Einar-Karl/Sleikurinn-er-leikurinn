@@ -23,6 +23,11 @@
   <section class="cat"><h2 id="tCalH"></h2><div class="tcal" id="tCal"></div></section>
   <section class="cat"><h2 id="tMedH"></h2><div class="tmedals" id="tMedals"></div></section>
   <section class="cat"><h2 id="tFavH"></h2><div class="tfavs" id="tFavs"></div></section>
+  <section class="cat" id="saveBox"><h2 id="saveH"></h2><p id="saveHint"></p>
+    <div class="netrow"><button class="btn primary" id="saveCopy"></button><button class="btn" id="saveDl"></button></div>
+    <div class="netrow" style="margin-top:10px"><input class="netin" id="saveIn" style="width:min(100%,22em);letter-spacing:0;text-transform:none;font-size:1rem" autocomplete="off"><button class="btn" id="saveGo"></button></div>
+    <div class="netrow" style="margin-top:8px"><input type="file" id="saveFile" accept=".txt,text/plain" aria-label="file"></div>
+  </section>
   <p class="sub" id="tNote"></p>
   <footer class="site-foot">🍭 Sleikurinn er leikurinn</footer>
 </main>
@@ -50,6 +55,11 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!fav.length) S.$('#tFavs').append(el('p', { text: tr('tNone') }));
   fav.forEach(function (x) { var g = S.GAMES.find(function (q) { return q.id === x.id; }); S.$('#tFavs').append(el('a', { class: 'tfav', href: 'play.html?g=' + x.id }, el('span', { text: g.icon }), el('b', { text: S.gname(g) }), el('small', { text: x.won + ' / ' + x.played }))); });
   S.$('#tNote').textContent = tr('tNoteLocal');
+  S.$('#saveH').textContent = tr('saveTitle'); S.$('#saveHint').textContent = tr('saveHint'); S.$('#saveCopy').textContent = '📋 ' + tr('saveCopy'); S.$('#saveDl').textContent = '⬇ ' + tr('saveDl'); S.$('#saveGo').textContent = tr('saveRestore'); S.$('#saveIn').placeholder = tr('savePh'); S.$('#saveIn').setAttribute('aria-label', tr('savePh'));
+  S.$('#saveCopy').addEventListener('click', function () { var c = S.save.export(); (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(function () { S.toast(tr('saveCopied'), 2200); }, function () { S.$('#saveIn').value = c; S.$('#saveIn').select(); }); });
+  S.$('#saveDl').addEventListener('click', function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.save.export()], { type: 'text/plain' })); a.download = 'sleikurinn-save-' + S.daily.today() + '.txt'; document.body.append(a); a.click(); a.remove(); });
+  S.$('#saveFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { S.$('#saveIn').value = String(r.result).trim(); }; r.readAsText(f); });
+  S.$('#saveGo').addEventListener('click', function () { var v = S.$('#saveIn').value; if (!/^\s*SEL1\./.test(v)) { S.toast(tr('saveBad'), 2600); return; } if (!confirm(tr('saveAsk'))) return; var r = S.save.import(v); if (r.ok) { S.toast(tr('saveDone'), 2000); setTimeout(function () { location.reload(); }, 900); } else S.toast(tr('saveBad'), 2600); });
   var bb = S.$('#bigBtn'); if (bb) { bb.title = tr('bigLbl'); bb.setAttribute('aria-label', tr('bigLbl')); }
 });
 </script>

@@ -41,3 +41,9 @@ Status key: ✅ done in the repo · 🔧 needs a decision/credential from the ow
 - Fill `contact` in `js/site-config.js` (ad platforms look for a reachable contact on About/Privacy). Privacy page says ads/cookies will be described when you add them — update it when you do; EU/UK visitors need a consent banner before ad cookies.
 - Add analytics in `js/site-config.js` (Plausible is cookie-free) and treat `play` as the cheap conversion and `daily` as the retention signal. Tag ad links with `?utm_source=…&utm_campaign=…` and `&lang=ja` (etc.) to land on the right language.
 - Point ads at `g/<lang>/<game>.html` (static, fast, rules + Play button), not the home page.
+
+## Ads, consent, save code, accessibility (launch-readiness pass)
+- **Ads are off by default.** Edit `js/site-config.js` → `ads: { enabled:true, client:'ca-pub-…', consent:'banner', slots:{home:'…',play:'…'} }`. Nothing loads or renders before the visitor accepts the consent bar (`#consentBar`); "Ad choices" in the footer reopens it. Put your publisher line in `ads.txt` (currently comment-only).
+- **In-game messages** (status lines, toasts, result dialogs) are translated via `js/lang/msgs.js` (~140 sentences/templates × 8 languages). Machine-drafted — get a native speaker to review ja/ko/ar/hi before paid traffic. Fragments built from several pieces still show English.
+- **Save code:** Trophy room → "Save progress" gives a `SEL1.…` code/file that restores stats, medals and settings on another device (`SEL.save.export/import`).
+- **Accessibility:** axe-core colour-contrast and ARIA scan is clean across all 7 looks in light and dark at 390px; tap targets ≥44px; Lighthouse (mobile, local) a11y/best-practices/SEO ≈100.

@@ -222,6 +222,17 @@
     const b = String(w).match(/^(.*?) \((easy|medium|hard)\)$/); if (b) return lab(b[1]) + ' (' + lab(b[2]) + ')';
     return w;
   };
+  // in-game messages (status line, toasts, result dialogs): exact or template match against js/lang/msgs.js, otherwise unchanged
+  let msgIdx = null;
+  const msgT = s => {
+    const lang = getLang(); if (lang === 'en' || typeof s !== 'string' || !s || !window.SEL_MSG) return s;
+    const M = window.SEL_MSG, k = M.order.indexOf(lang); if (k < 0) return s;
+    if (!msgIdx) { msgIdx = { exact: new Map(), tpl: [] }; M.rows.forEach(r => { if (r[0].includes('{}')) msgIdx.tpl.push([new RegExp('^' + r[0].replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\}/g, '([\\s\\S]+?)') + '$'), r]); else msgIdx.exact.set(r[0], r); }); }
+    const col = txt => { const plain = txt.replace(/<[^>]*>/g, '').trim().toLowerCase(); const whole = M.col.find(c => c[0] === plain); if (whole) return txt.replace(/>([^<]+)</, '>' + whole[k + 1] + '<').replace(/^[^<]+$/, whole[k + 1]); return txt.replace(/\b(red|white|black|yellow|blue)\b/gi, w => (M.col.find(c => c[0] === w.toLowerCase()) || [0, w, w, w, w, w, w, w, w])[k + 1]); };
+    const one = t => { const e = msgIdx.exact.get(t); if (e) return e[k + 1]; for (const [re, r] of msgIdx.tpl) { const m = t.match(re); if (m) { let i = 0; return r[k + 1].replace(/\{\}/g, () => col(m[++i])); } } return null; };
+    const wrap = s.match(/^<p>([\s\S]*)<\/p>$/); const t = one(s) ?? (wrap ? (() => { const r = one(wrap[1]); return r == null ? null : '<p>' + r + '</p>'; })() : null);
+    return t == null ? s : t;
+  };
   // extra languages (Spanish, Hindi, Arabic) live in js/lang/*.js (loaded before this file)
   const XN = {}, XB = {}, LANGNAME = { en: 'English', zh: '中文', fr: 'Français', de: 'Deutsch', ja: '日本語', ko: '한국어' };
   Object.keys(window.SEL_X || {}).forEach(l => { const x = window.SEL_X[l]; T[l] = x.T; WORDS[l] = x.WORDS; TAGS[l] = x.TAGS; XN[l] = x.N; XB[l] = x.B; LANGNAME[l] = x.name; });
@@ -293,6 +304,52 @@
     if (fresh.length) { store.set('medals', now.map(m => m.id)); fresh.forEach((m, i) => track('medal', { medal: m.id })), fresh.forEach((m, i) => setTimeout(() => toast('🏅 ' + tr('newMedal') + ': ' + m.icon + ' ' + m.name, 4200), 900 + i * 400)); }
     return fresh;
   }
+  const ADST = {
+    en: { consentText: 'We would like to show ads to keep the games free. Ads may use cookies. You can say no and still play everything.', consentYes: 'Accept ads', consentNo: 'No thanks', consentPriv: 'Privacy', consentSet: 'Ad choices', adLbl: 'Advertisement' },
+    zh: { consentText: '我们希望展示广告以保持游戏免费。广告可能使用 Cookie。你可以拒绝,仍可畅玩所有游戏。', consentYes: '接受广告', consentNo: '不用了', consentPriv: '隐私', consentSet: '广告选择', adLbl: '广告' },
+    hi: { consentText: 'खेलों को मुफ़्त रखने के लिए हम विज्ञापन दिखाना चाहते हैं। विज्ञापन कुकीज़ का उपयोग कर सकते हैं। आप मना कर सकते हैं और फिर भी सब कुछ खेल सकते हैं।', consentYes: 'विज्ञापन स्वीकारें', consentNo: 'नहीं, धन्यवाद', consentPriv: 'गोपनीयता', consentSet: 'विज्ञापन विकल्प', adLbl: 'विज्ञापन' },
+    es: { consentText: 'Nos gustaría mostrar anuncios para mantener los juegos gratis. Los anuncios pueden usar cookies. Puedes decir que no y seguir jugando a todo.', consentYes: 'Aceptar anuncios', consentNo: 'No, gracias', consentPriv: 'Privacidad', consentSet: 'Opciones de anuncios', adLbl: 'Publicidad' },
+    ar: { consentText: 'نود عرض إعلانات لإبقاء الألعاب مجانية. قد تستخدم الإعلانات ملفات تعريف الارتباط. يمكنك الرفض ومواصلة اللعب بكل شيء.', consentYes: 'قبول الإعلانات', consentNo: 'لا، شكرًا', consentPriv: 'الخصوصية', consentSet: 'خيارات الإعلانات', adLbl: 'إعلان' },
+    fr: { consentText: 'Nous aimerions afficher des publicités pour garder les jeux gratuits. Elles peuvent utiliser des cookies. Vous pouvez refuser et jouer à tout quand même.', consentYes: 'Accepter les pubs', consentNo: 'Non merci', consentPriv: 'Confidentialité', consentSet: 'Choix publicitaires', adLbl: 'Publicité' },
+    de: { consentText: 'Wir möchten Werbung zeigen, damit die Spiele kostenlos bleiben. Werbung kann Cookies nutzen. Sie können ablehnen und trotzdem alles spielen.', consentYes: 'Werbung erlauben', consentNo: 'Nein danke', consentPriv: 'Datenschutz', consentSet: 'Werbe-Einstellungen', adLbl: 'Werbung' },
+    ja: { consentText: 'ゲームを無料で提供するため、広告を表示したいと考えています。広告はCookieを使うことがあります。断っても、すべて遊べます。', consentYes: '広告を許可', consentNo: '許可しない', consentPriv: 'プライバシー', consentSet: '広告の設定', adLbl: '広告' },
+    ko: { consentText: '게임을 무료로 유지하기 위해 광고를 표시하려고 합니다. 광고는 쿠키를 사용할 수 있습니다. 거절하셔도 모든 게임을 즐기실 수 있습니다.', consentYes: '광고 허용', consentNo: '괜찮습니다', consentPriv: '개인정보', consentSet: '광고 설정', adLbl: '광고' },
+  };
+  Object.keys(ADST).forEach(l => Object.assign(T[l] || (T[l] = {}), ADST[l]));
+  // ---- ads (off until js/site-config.js says ads.enabled) + consent banner. No ad script, cookie or layout space before consent. ----
+  const consent = () => store.get('consent', null);
+  function adSlot(where, host, mode) {
+    const a = (window.SEL_SITE || {}).ads; if (!a || !a.enabled || !a.client || !(a.slots || {})[where] || consent() !== 'all' || !host) return;
+    if (document.querySelector('.adslot[data-where="' + where + '"]')) return;
+    const box = el('div', { class: 'adslot', 'data-where': where, role: 'complementary', 'aria-label': tr('adLbl') }, el('small', { text: tr('adLbl') }));
+    const ins = el('ins', { class: 'adsbygoogle', style: 'display:block', 'data-ad-client': a.client, 'data-ad-slot': a.slots[where], 'data-ad-format': 'auto', 'data-full-width-responsive': 'true' }); box.append(ins);
+    host[mode || 'append'](box);
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* ad blockers etc. must never break a game */ }
+  }
+  function placeAds() {
+    const page = document.body.dataset.page;
+    if (page === 'home') adSlot('home', $('#cards'), 'before');
+    if (page === 'play') adSlot('play', $('main.wrap'), 'append');
+  }
+  function showConsent() {
+    const old = $('#consentBar'); if (old) old.remove();
+    const set = v => { store.set('consent', v); const b = $('#consentBar'); if (b) b.remove(); if (v === 'all') loadAds(); else document.querySelectorAll('.adslot').forEach(x => x.remove()); };
+    const bar = el('div', { id: 'consentBar', class: 'consent', role: 'dialog', 'aria-label': tr('consentSet') },
+      el('p', { text: tr('consentText') + ' ' }, el('a', { href: (document.body.dataset.page === 'play' || document.body.dataset.page === 'home' ? '' : '') + 'privacy.html', text: tr('consentPriv') })),
+      el('div', { class: 'consent-btns' }, el('button', { class: 'btn primary', id: 'consentYes', text: tr('consentYes'), onclick: () => set('all') }), el('button', { class: 'btn', id: 'consentNo', text: tr('consentNo'), onclick: () => set('necessary') })));
+    document.body.append(bar);
+  }
+  function loadAds() {
+    const a = (window.SEL_SITE || {}).ads; if (!a || !a.enabled || consent() !== 'all') return;
+    if (!document.querySelector('script[data-sel-ads]')) { const s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous'; s.dataset.selAds = '1'; s.src = a.src || ('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(a.client)); document.head.append(s); }
+    placeAds();
+  }
+  async function initAds() {
+    if (!window.SEL_SITE) await new Promise(r => { const q = document.createElement('script'); q.src = 'js/site-config.js'; q.onload = q.onerror = r; document.head.append(q); });
+    const a = (window.SEL_SITE || {}).ads; if (!a || !a.enabled || !a.client) return;
+    const foot = $('.site-foot'); if (foot) foot.append(' · ', el('a', { href: '#', id: 'consentLink', text: tr('consentSet'), onclick: e => { e.preventDefault(); showConsent(); } }));
+    if (consent() === null && a.consent !== 'off') showConsent(); else if (a.consent === 'off' && consent() === null) { store.set('consent', 'all'); loadAds(); } else loadAds();
+  }
   // ---- optional privacy-friendly analytics (Plausible-style script; configured in js/site-config.js) ----
   const evq = [];
   function track(name, props) { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); else if ((window.SEL_SITE || {}).analytics) evq.push([name, props]); } catch (e) { /* analytics must never break a game */ } }
@@ -302,6 +359,35 @@
     window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
     const sc = document.createElement('script'); sc.defer = true; sc.src = a.src; if (a.domain) sc.dataset.domain = a.domain; sc.dataset.selAnalytics = '1'; document.head.append(sc);
     evq.splice(0).forEach(e => track(e[0], e[1]));
+  }
+  // ---- save code: progress (stats, daily streak, medals, settings) as a text code to copy to another device — no account, nothing uploaded ----
+  const SAVET = {
+    en: { saveTitle: 'Save your progress', saveHint: 'Playing on a new phone or cleared your browser? Copy this code (or download the file) and paste it on the other device.', saveCopy: 'Copy save code', saveDl: 'Download file', saveRestore: 'Restore', savePh: 'Paste a save code here', saveCopied: 'Save code copied', saveDone: 'Progress restored', saveBad: 'That save code is not valid', saveAsk: 'Replace the progress on this device with the saved one?' },
+    zh: { saveTitle: '保存你的进度', saveHint: '换了新手机或清除了浏览器?复制此代码(或下载文件),在另一台设备上粘贴即可。', saveCopy: '复制存档码', saveDl: '下载文件', saveRestore: '恢复', savePh: '在此粘贴存档码', saveCopied: '存档码已复制', saveDone: '进度已恢复', saveBad: '存档码无效', saveAsk: '用存档替换这台设备上的进度吗?' },
+    hi: { saveTitle: 'अपनी प्रगति सहेजें', saveHint: 'नया फ़ोन है या ब्राउज़र साफ़ किया? यह कोड कॉपी करें (या फ़ाइल डाउनलोड करें) और दूसरे डिवाइस पर पेस्ट करें।', saveCopy: 'सेव कोड कॉपी करें', saveDl: 'फ़ाइल डाउनलोड करें', saveRestore: 'बहाल करें', savePh: 'यहाँ सेव कोड पेस्ट करें', saveCopied: 'सेव कोड कॉपी हो गया', saveDone: 'प्रगति बहाल हो गई', saveBad: 'यह सेव कोड मान्य नहीं है', saveAsk: 'इस डिवाइस की प्रगति को सहेजी हुई प्रगति से बदलें?' },
+    es: { saveTitle: 'Guarda tu progreso', saveHint: '¿Móvil nuevo o navegador borrado? Copia este código (o descarga el archivo) y pégalo en el otro dispositivo.', saveCopy: 'Copiar código', saveDl: 'Descargar archivo', saveRestore: 'Restaurar', savePh: 'Pega aquí un código de guardado', saveCopied: 'Código copiado', saveDone: 'Progreso restaurado', saveBad: 'Ese código no es válido', saveAsk: '¿Reemplazar el progreso de este dispositivo por el guardado?' },
+    ar: { saveTitle: 'احفظ تقدمك', saveHint: 'هاتف جديد أو مسحت المتصفح؟ انسخ هذا الرمز (أو نزّل الملف) والصقه على الجهاز الآخر.', saveCopy: 'نسخ رمز الحفظ', saveDl: 'تنزيل الملف', saveRestore: 'استعادة', savePh: 'الصق رمز الحفظ هنا', saveCopied: 'تم نسخ الرمز', saveDone: 'تمت استعادة التقدم', saveBad: 'رمز الحفظ غير صالح', saveAsk: 'استبدال التقدم على هذا الجهاز بالمحفوظ؟' },
+    fr: { saveTitle: 'Sauvegardez votre progression', saveHint: 'Nouveau téléphone ou navigateur vidé ? Copiez ce code (ou téléchargez le fichier) et collez-le sur l’autre appareil.', saveCopy: 'Copier le code', saveDl: 'Télécharger le fichier', saveRestore: 'Restaurer', savePh: 'Collez ici un code de sauvegarde', saveCopied: 'Code copié', saveDone: 'Progression restaurée', saveBad: 'Ce code n’est pas valide', saveAsk: 'Remplacer la progression de cet appareil par celle sauvegardée ?' },
+    de: { saveTitle: 'Fortschritt sichern', saveHint: 'Neues Handy oder Browser geleert? Kopieren Sie diesen Code (oder laden Sie die Datei herunter) und fügen Sie ihn auf dem anderen Gerät ein.', saveCopy: 'Code kopieren', saveDl: 'Datei herunterladen', saveRestore: 'Wiederherstellen', savePh: 'Sicherungscode hier einfügen', saveCopied: 'Code kopiert', saveDone: 'Fortschritt wiederhergestellt', saveBad: 'Dieser Code ist ungültig', saveAsk: 'Fortschritt auf diesem Gerät durch den gesicherten ersetzen?' },
+    ja: { saveTitle: '記録を保存', saveHint: '機種変更やブラウザの消去に備えて、このコードをコピー(またはファイルを保存)し、別の端末に貼り付けてください。', saveCopy: 'コードをコピー', saveDl: 'ファイルを保存', saveRestore: '復元', savePh: 'ここに保存コードを貼り付け', saveCopied: 'コードをコピーしました', saveDone: '記録を復元しました', saveBad: '保存コードが正しくありません', saveAsk: 'この端末の記録を保存した記録で置き換えますか?' },
+    ko: { saveTitle: '기록 저장', saveHint: '새 폰으로 바꾸거나 브라우저를 비웠나요? 이 코드를 복사하거나 파일을 내려받아 다른 기기에 붙여 넣으세요.', saveCopy: '저장 코드 복사', saveDl: '파일 내려받기', saveRestore: '복원', savePh: '여기에 저장 코드를 붙여 넣으세요', saveCopied: '저장 코드를 복사했습니다', saveDone: '기록을 복원했습니다', saveBad: '저장 코드가 올바르지 않습니다', saveAsk: '이 기기의 기록을 저장된 기록으로 바꿀까요?' },
+  };
+  Object.keys(SAVET).forEach(l => Object.assign(T[l] || (T[l] = {}), SAVET[l]));
+  const SAVE_SKIP = /^sel\.(consent|medals_seen)$/;
+  const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0)));
+  const sum = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  function saveExport() {
+    const data = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('sel.') && !SAVE_SKIP.test(k)) data[k] = localStorage.getItem(k); } } catch (e) { /* storage blocked */ }
+    const body = b64e(JSON.stringify({ v: 1, at: Date.now(), data })); return 'SEL1.' + body + '.' + sum(body);
+  }
+  function saveImport(code) {
+    try {
+      const m = String(code || '').trim().match(/^SEL1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/); if (!m || sum(m[1]) !== m[2]) return { ok: false };
+      const o = JSON.parse(b64d(m[1])); if (!o || o.v !== 1 || typeof o.data !== 'object') return { ok: false };
+      const keys = Object.keys(o.data).filter(k => /^sel\.[\w.-]+$/.test(k) && !SAVE_SKIP.test(k) && typeof o.data[k] === 'string'); keys.forEach(k => localStorage.setItem(k, o.data[k]));
+      return { ok: true, keys: keys.length };
+    } catch (e) { return { ok: false }; }
   }
   function initBig() {
     const apply = on => { if (on) document.documentElement.dataset.big = '1'; else delete document.documentElement.dataset.big; };
@@ -348,6 +434,7 @@
   // ---- toast / modal / confetti ----
   let toastT;
   function toast(msg, ms) {
+    msg = msgT(msg);
     $$('.toast').forEach(t => t.remove());
     const t = el('div', { class: 'toast', role: 'status', text: msg });
     document.body.append(t);
@@ -547,7 +634,7 @@
       restart() { endTok++; newFn && newFn(); },
       setUndo(fn) { undoFn = fn; undoBtn.hidden = !fn; },
       undoEnabled(on) { undoBtn.disabled = !on; },
-      status(html) { st.innerHTML = html; },
+      status(html) { st.innerHTML = msgT(html); },
             rules(html) { rulesHtml = html; },
       css(text) { document.head.append(el('style', { text })); },
       markLive() { ui.live = true; },
@@ -647,7 +734,7 @@
       try { const r = await fetch(lbCfg().url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ day: todayStr(), game: id, nick, score: lastRes.metric, lower: LB_LOWER.includes(id) }) }); if (!r.ok) throw new Error('http ' + r.status); toast(tr('lbSent')); showBoard(); } catch (e) { toast(tr('lbFail')); }
     }
     function endModal(title, html, isWin) {
-      const wrap = el('div'); wrap.innerHTML = html || '';
+      title = msgT(title); const wrap = el('div'); wrap.innerHTML = msgT(html || '');
       const done = isDaily && dailyDone(id), buttons = [{ text: tr('close') }];
       if (done) wrap.append(el('p', { class: 'daily-won', text: '📅 ' + tr('dailyDone') + ' 🔥 ' + dailyStreak() + ' ' + tr('streakLbl') }));
       if (isWin || done) buttons.push({ text: '📤 ' + tr('share'), onClick: doShare });
@@ -696,9 +783,9 @@
     })();
   }
 
-  window.SEL = { track, trophies: { data: trophyData, check: checkMedals }, applySkin, flipRender, celebrate, motionOn, daily: { list: DAILY, today: todayStr, pick: dailyPick, picks: dailyPicks, streak: dailyStreak, done: dailyDone }, GAMES, tr, getLang, gname, gblurb, gtag, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
+  window.SEL = { save: { export: saveExport, import: saveImport }, track, trophies: { data: trophyData, check: checkMedals }, applySkin, flipRender, celebrate, motionOn, daily: { list: DAILY, today: todayStr, pick: dailyPick, picks: dailyPicks, streak: dailyStreak, done: dailyDone }, GAMES, tr, getLang, gname, gblurb, gtag, $, $$, el, store, rand, pick, shuffle, sleep, fmtTime, clamp, toast, modal, confetti };
   document.addEventListener('DOMContentLoaded', () => {
-    initTheme(); initBig(); initLang(); initSkin(); initSound(); initAnalytics();
+    initTheme(); initBig(); initLang(); initSkin(); initSound(); initAnalytics(); initAds();
     if (document.body.dataset.page === 'play') bootPlay();
   });
 })();

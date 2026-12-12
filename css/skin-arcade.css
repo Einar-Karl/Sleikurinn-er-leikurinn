@@ -23,3 +23,9 @@ section.cat h2{color:var(--accent2);text-shadow:0 0 8px rgba(25,227,255,.6);bord
 .felt{border:4px solid var(--accent2);border-radius:6px;box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 0 18px rgba(25,227,255,.4)}
 .site-head .icon-btn{white-space:nowrap}
 @media(max-width:560px){#skinSel{display:none}}
+
+/* AA contrast */
+.pill.alt{background:#b81f72}
+:root[data-theme="dark"] .pill.alt{background:#b81f72;color:#fff}
+.btn.primary,.pill{background:#b81f72}
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .pill{background:#b81f72;color:#fff}

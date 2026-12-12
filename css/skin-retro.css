@@ -68,3 +68,7 @@ select.langsel{min-width:7.5em;max-width:9em}
 }
 select.langsel{max-width:9em}
 @media(max-width:560px){#skinSel{display:none}}
+
+/* AA contrast in dark */
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .pill.alt,:root[data-theme="dark"] .tile .playbtn,:root[data-theme="dark"] .icon-btn[aria-pressed="true"]{color:#14143c;text-shadow:none}
+:root[data-theme="dark"] .tile .meta{color:#14143c}

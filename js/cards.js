@@ -19,7 +19,7 @@
     const e = el('div', { class: 'card' + (flow ? ' flow' : '') + (isRed(c.s) ? ' red' : '') });
     e.dataset.id = c.id;
     e.innerHTML = '<span class="tl"><span>' + RL[c.r] + '</span><i>' + SUITS[c.s] + '</i></span><span class="mid">' + SUITS[c.s] + '</span>';
-    e.setAttribute('aria-label', RL[c.r] + ' of ' + ['spades', 'hearts', 'diamonds', 'clubs'][c.s]);
+    e.setAttribute('role', 'img'); e.setAttribute('aria-label', RL[c.r] + ' of ' + ['spades', 'hearts', 'diamonds', 'clubs'][c.s]);
     if (!up) e.classList.add('down');
     return e;
   }

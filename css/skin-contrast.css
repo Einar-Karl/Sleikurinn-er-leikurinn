@@ -28,3 +28,6 @@ footer.site-foot{color:var(--ink)}
 select.langsel{min-width:0;max-width:11em}
 @media(max-width:1180px){.site-head .icon-btn[href]{display:none}}
 @media(max-width:560px){#skinSel{display:none}}
+
+/* AA contrast in dark */
+:root[data-theme="dark"] .btn.primary, :root[data-theme="dark"] .pill, :root[data-theme="dark"] .pill.alt, :root[data-theme="dark"] .tile .playbtn, :root[data-theme="dark"] .icon-btn[aria-pressed="true"]{color:#14102a;text-shadow:none}

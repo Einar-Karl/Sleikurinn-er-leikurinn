@@ -1,0 +1,2 @@
+# ads.txt — add the line your ad network gives you, e.g. for Google AdSense:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
