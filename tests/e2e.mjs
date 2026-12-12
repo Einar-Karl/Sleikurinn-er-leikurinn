@@ -26,11 +26,11 @@ const load = async (p, id) => { await p.goto(BASE + 'play.html?g=' + id); await 
 const modalOpen = p => p.$('.modal-back').then(x => !!x);
 
 // ---------------- site ----------------
-await test('home: lists 10 Asia + 10 card + 10 simple + 3 more games, all linkable', async () => {
+await test('home: five easy categories (10 Asia, 12 cards, 10 strategy, 10 puzzle, 5 arcade), all linkable', async () => {
   const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile');
-  eq(await p.$$eval('#gridCards .tile', t => t.length), 10); eq(await p.$$eval('#gridSimple .tile', t => t.length), 10); eq(await p.$$eval('#gridAsia .tile', t => t.length), 10); eq(await p.$$eval('#gridMore .tile', t => t.length), 11);
-  const hrefs = await p.$$eval('.cat:not(.daily) .tile', t => t.map(a => a.getAttribute('href'))); eq(hrefs.length, 41);
-  eq(new Set(hrefs).size, 41, 'unique hrefs'); eq(p.errors, []); await p.context().close();
+  for (const [g, n] of [['Asia', 10], ['Cards', 12], ['Strategy', 10], ['Puzzle', 10], ['Arcade', 5]]) eq(await p.$$eval('#grid' + g + ' .tile', t => t.length), n, g);
+  const hrefs = await p.$$eval('.cat:not(.daily) .tile', t => t.map(a => a.getAttribute('href'))); eq(hrefs.length, 47);
+  eq(new Set(hrefs).size, 47, 'unique hrefs'); eq(p.errors, []); await p.context().close();
 });
 await test('home: theme toggle persists', async () => {
   const p = await page(); await p.goto(BASE + 'index.html'); const before = await p.evaluate(() => document.documentElement.dataset.theme);

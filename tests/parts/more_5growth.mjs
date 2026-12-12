@@ -7,10 +7,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 export default async function ({ test, page, load, ok, eq, BASE }) {
   const LANGS = ['en', 'zh', 'hi', 'es', 'ar', 'fr', 'de', 'ja', 'ko'];
 
-  await test('seo: 9 languages × (41 games + index) static pages, sitemap, robots; titles, canonical, hreflang, working internal links', async () => {
+  await test('seo: 9 languages × (47 games + index) static pages, sitemap, robots; titles, canonical, hreflang, working internal links', async () => {
     let n = 0; const bad = [];
     for (const l of LANGS) {
-      const files = fs.readdirSync(path.join(ROOT, 'g', l)).filter(f => f.endsWith('.html')); eq(files.length, 42, l);
+      const files = fs.readdirSync(path.join(ROOT, 'g', l)).filter(f => f.endsWith('.html')); eq(files.length, 48, l);
       for (const f of files) {
         const h = fs.readFileSync(path.join(ROOT, 'g', l, f), 'utf8'); n++;
         const title = (h.match(/<title>([^<]+)<\/title>/) || [])[1] || '';
@@ -24,8 +24,8 @@ export default async function ({ test, page, load, ok, eq, BASE }) {
         if (f !== 'index.html' && !/class="rl-steps"/.test(h)) bad.push(l + '/' + f + ' rules missing');
       }
     }
-    eq(n, 378); eq(bad.slice(0, 5), []);
-    const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'); eq((sm.match(/<loc>/g) || []).length, 381); /* home + 9 x 42 + About + Privacy */
+    eq(n, 432); eq(bad.slice(0, 5), []);
+    const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'); eq((sm.match(/<loc>/g) || []).length, 435); /* home + 9 x 48 + About + Privacy */
     ok(fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8').includes('Sitemap:'), 'robots');
     ok(/[぀-ヿ㐀-鿿]/.test(fs.readFileSync(path.join(ROOT, 'g/ja/mahjong.html'), 'utf8')), 'ja page is Japanese');
   });

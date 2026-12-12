@@ -28,7 +28,7 @@ export default async function ({ test, page, load, ok, eq, BASE }) {
       eq(await p.evaluate(() => document.documentElement.lang), lang, 'auto-detected ' + loc); ok((await p.textContent('#asia h2')).includes(heading), await p.textContent('#asia h2'));
       if (lang === 'ar') eq(await p.evaluate(() => document.documentElement.dir), 'rtl');
       const tiles = await p.$$eval('.cat:not(.daily) .tile', t => t.map(x => ({ n: x.querySelector('h3').textContent, b: x.querySelector('p').textContent, m: x.querySelector('.meta').textContent, p: x.querySelector('.playbtn').textContent })));
-      eq(tiles.length, 41); ok(tiles.every(t => t.p.includes(play) && t.b.length > 6 && t.n.length > 1), 'play + text on every tile');
+      eq(tiles.length, 47); ok(tiles.every(t => t.p.includes(play) && t.b.length > 6 && t.n.length > 1), 'play + text on every tile');
       if (['fr','de','es'].includes(lang)) ok(tiles.every(t => !/^vs |players?$/.test(t.m)), 'tags translated: ' + tiles.map(t => t.m).join('|'));
       ok(tiles.every(t => !/[a-z]+ the |Match |Build |Flip /.test(t.b)), 'blurbs not left in English'); if (lang === 'hi') ok(tiles.every(t => /[\u0900-\u097f]/.test(t.b)), 'hindi blurbs'); if (lang === 'ar') ok(tiles.every(t => /[\u0600-\u06ff]/.test(t.b)), 'arabic blurbs'); eq(p.errors, []); await p.context().close();
     }

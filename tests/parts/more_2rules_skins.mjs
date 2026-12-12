@@ -1,6 +1,6 @@
 // plain-language rules in 6 languages, skins, launch plumbing (?lang=)
 export default async function ({ test, page, load, ok, eq, modalOpen, BASE, browser }) {
-  const IDS = ['mahjong','shisen','gostop','omok','baduk','nonogram','sevens','oldmaid','daifugo','yut','klondike','spider','freecell','hearts','spades','blackjack','crazy8','gofish','holdem','gin','2048','minesweeper','snake','sudoku','tetris','connect4','tictactoe','memory','breakout','reversi','checkers','mancala','pegsolitaire','pyramid','tripeaks','sliding','hanoi','lightsout','simon','dots','battleship'];
+  const IDS = ['mahjong','shisen','gostop','omok','baduk','nonogram','sevens','oldmaid','daifugo','yut','klondike','spider','freecell','hearts','spades','blackjack','crazy8','gofish','holdem','gin','2048','minesweeper','snake','sudoku','tetris','connect4','tictactoe','memory','breakout','reversi','checkers','mancala','pegsolitaire','pyramid','tripeaks','sliding','hanoi','lightsout','simon','dots','battleship','bubbles','match3','stack','chess','morris','hex'];
   const LANGS = ['en', 'zh', 'hi', 'es', 'ar', 'fr', 'de', 'ja', 'ko'];
   await test('rules data: every game × 6 languages has a goal and 3 steps; non-English text differs from English', async () => {
     const p = await page(); await p.goto(BASE + 'index.html');

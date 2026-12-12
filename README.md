@@ -1,6 +1,6 @@
 # Sleikurinn er leikurinn
 
-A free, no-build, no-dependency browser game site: **41 games** in four groups.
+A free, no-build, no-dependency browser game site: **47 games** in five groups (cards, strategy, puzzles, arcade, Korea & Japan).
 Works on desktop and phones; stats, options, language and theme are saved in localStorage.
 
 **Top 10 for Korea & Japan** (aimed at older players): Mahjong Solitaire, Shisen-Sho, Go-Stop (Matgo), Gomoku/Omok, Go (Baduk/Igo, 9×9 and 13×13), Nonogram (Picross), Sevens (七並べ), Old Maid (ババ抜き), Daifugō (大富豪), Yut Nori (윷놀이)
@@ -17,14 +17,14 @@ Senior-friendly extras: **A+** button (large-text mode), a labelled **language d
 
 ## Motion and celebration
 
-- **Win celebration (all 41 games)**: `ui.win()` → trophy pop + expanding ring + confetti from both corners and the top + gold glow on the board + a short fanfare; the result dialog follows ~1 s later (pressing New game in between cancels it). A loss shakes the board and plays a soft descending tone. A new personal best in Snake / Tetris / Breakout / Simon / Blackjack gets a smaller 🏅 celebration.
+- **Win celebration (all 47 games)**: `ui.win()` → trophy pop + expanding ring + confetti from both corners and the top + gold glow on the board + a short fanfare; the result dialog follows ~1 s later (pressing New game in between cancels it). A loss shakes the board and plays a soft descending tone. A new personal best in Snake / Tetris / Breakout / Simon / Blackjack gets a smaller 🏅 celebration.
 - **Smooth movement**: `initMotion()` in `js/core.js` watches the game area and pops in any cell, stone, tile or card whose content changed since the last render (works for every game that rebuilds its DOM); Sliding and Hanoi glide pieces with `SEL.flipRender`; cards removed from a solitaire table fade out; modals, toasts, home tiles and buttons have entrance/press/hover motion.
 - **Sound**: 🔊 button in the header (remembered; on by default, only plays on win/lose/best).
 - **Accessibility**: everything respects `prefers-reduced-motion` (no confetti, no shake, no glow; the trophy still shows briefly). Tests run with motion off (`window.__fast`) unless they set `window.__motion = 1`.
 
 ## Growth features
 
-- **Search pages**: `SITE_URL=https://your-domain node tools/build-seo.mjs` (site must be served at `http://localhost:8123/`, Playwright installed) writes `g/<lang>/<game>.html` for 41 games × 9 languages + a language index, `sitemap.xml` and `robots.txt`. Each page has a translated title/description, goal + 3 steps, `hreflang` alternates, JSON-LD and a Play button that opens the game in that language. Re-run after changing any text; the committed pages use the placeholder domain `https://www.example.com`.
+- **Search pages**: `SITE_URL=https://your-domain node tools/build-seo.mjs` (site must be served at `http://localhost:8123/`, Playwright installed) writes `g/<lang>/<game>.html` for 47 games × 9 languages + a language index, `sitemap.xml` and `robots.txt`. Each page has a translated title/description, goal + 3 steps, `hreflang` alternates, JSON-LD and a Play button that opens the game in that language. Re-run after changing any text; the committed pages use the placeholder domain `https://www.example.com`.
 - **Looks**: 7 skins (Retro, Modern, Classic, High contrast, Arcade, Sakura, Casino); the 🎨 header button cycles them live. **Daily**: 3 featured challenges on the home page, 18 daily games. **Trophy room** (`trophies.html`): totals, 5-week calendar, 6 medals. **Analytics** (optional, `js/site-config.js`): Plausible-style script; events `play`, `win`, `daily`, `medal`. `node tools/build-brand.mjs` re-renders `og.png` and icons; `node tests/api.mjs` tests the serverless functions.
 - **Share button**: every win dialog (and daily-challenge result) has 📤 Share: native share sheet on phones, otherwise copies result + link.
 - **Daily leaderboard** (optional): add the Upstash Redis integration in Vercel (fills `UPSTASH_REDIS_REST_URL/TOKEN`) and set `scores: true` in `js/net-config.js`; `api/scores.js` stores one score per nickname per game per day. Daily games then show 🏆 Today's top 10 and a "submit score" box after a win. Scores come from the browser, so they can be faked — fine for a friendly board, not for prizes.

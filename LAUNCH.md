@@ -47,3 +47,8 @@ Status key: ✅ done in the repo · 🔧 needs a decision/credential from the ow
 - **In-game messages** (status lines, toasts, result dialogs) are translated via `js/lang/msgs.js` (~140 sentences/templates × 8 languages). Machine-drafted — get a native speaker to review ja/ko/ar/hi before paid traffic. Fragments built from several pieces still show English.
 - **Save code:** Trophy room → "Save progress" gives a `SEL1.…` code/file that restores stats, medals and settings on another device (`SEL.save.export/import`).
 - **Accessibility:** axe-core colour-contrast and ARIA scan is clean across all 7 looks in light and dark at 390px; tap targets ≥44px; Lighthouse (mobile, local) a11y/best-practices/SEO ≈100.
+
+## Categories and the six newest games
+- Home is now five plain groups: **Korea & Japan** (10), **Card games** (12), **Strategy & board games** (10), **Puzzles & brain games** (10), **Arcade & quick games** (5). Group titles, nav and pills exist in all 9 languages (`CATS` in `js/core.js`); the order inside a group is set by `ORDER` in `index.html`.
+- New games: Bubble Shooter, Gem Swap (Match-3), Stack Tower, Chess (all rules; move generation verified by perft 20/400/8902), Nine Men's Morris, Hex. Names, blurbs and plain-language rules are in all 9 languages (machine-drafted — have natives review). In-game status messages for these six are English only until added to `js/lang/msgs.js`.
+- Re-run `node tools/build-seo.mjs` after adding a game (432 static pages, 435 sitemap URLs).

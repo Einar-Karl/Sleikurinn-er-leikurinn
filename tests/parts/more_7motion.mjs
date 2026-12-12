@@ -1,10 +1,10 @@
 // Motion: win celebration in every game, pop / slide animations, sound toggle, reduced-motion respect
 export default async function ({ test, page, load, ok, eq, BASE }) {
-  const IDS = ['mahjong', 'shisen', 'gostop', 'omok', 'baduk', 'nonogram', 'sevens', 'oldmaid', 'daifugo', 'yut', 'klondike', 'spider', 'freecell', 'hearts', 'spades', 'blackjack', 'crazy8', 'gofish', 'holdem', 'gin', '2048', 'minesweeper', 'snake', 'sudoku', 'tetris', 'connect4', 'tictactoe', 'memory', 'breakout', 'reversi', 'checkers', 'mancala', 'pegsolitaire', 'pyramid', 'tripeaks', 'sliding', 'hanoi', 'lightsout', 'simon', 'dots', 'battleship'];
+  const IDS = ['mahjong', 'shisen', 'gostop', 'omok', 'baduk', 'nonogram', 'sevens', 'oldmaid', 'daifugo', 'yut', 'klondike', 'spider', 'freecell', 'hearts', 'spades', 'blackjack', 'crazy8', 'gofish', 'holdem', 'gin', '2048', 'minesweeper', 'snake', 'sudoku', 'tetris', 'connect4', 'tictactoe', 'memory', 'breakout', 'reversi', 'checkers', 'mancala', 'pegsolitaire', 'pyramid', 'tripeaks', 'sliding', 'hanoi', 'lightsout', 'simon', 'dots', 'battleship', 'bubbles', 'match3', 'stack', 'chess', 'morris', 'hex'];
   const mpage = async (opts, init) => { const p = await page(opts); await p.addInitScript(() => { window.__motion = 1; }); if (init) await p.addInitScript(init); return p; };
   const winLights = p => p.evaluate(() => { const L = window.__lo, a = Array(25).fill(0); L.press(a, 6); L.g = a; L.tap(6); });
 
-  await test('motion: every one of the 41 games celebrates a win (trophy + ring + confetti + glow) and shakes on a loss', async () => {
+  await test('motion: every one of the 47 games celebrates a win (trophy + ring + confetti + glow) and shakes on a loss', async () => {
     const bad = [];
     for (const id of IDS) {
       const p = await mpage(); await load(p, id);
