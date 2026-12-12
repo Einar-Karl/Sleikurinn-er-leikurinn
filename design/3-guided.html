@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Option 3 · Guided picker</title>
+<style>
+:root{--bg:#fbf7ef;--card:#fff;--ink:#1f2328;--muted:#555c66;--line:#e6dfd0;--acc:#0b6e4f;--acc2:#e85d04}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.45}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;color:inherit}
+header{max-width:860px;margin:0 auto;padding:16px 18px 0;display:flex;align-items:center;gap:10px}
+header b{font-size:1.05rem}.sp{flex:1}.small{font-size:.85rem;color:var(--muted)}
+main{max-width:860px;margin:0 auto;padding:6px 18px 50px}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;min-height:40px}
+.crumb{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:.92rem;font-weight:600}
+.crumb.back{border-color:var(--acc);color:var(--acc)}
+h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.15;margin:8px 0 18px;letter-spacing:-.02em}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.opt{display:flex;align-items:center;gap:16px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;min-height:96px;box-shadow:0 3px 0 var(--line);transition:transform .1s,border-color .1s}
+.opt:hover,.opt:focus-visible{border-color:var(--acc);transform:translateY(-2px)}
+.opt .ic{flex:none;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:36px;background:hsl(var(--h) 80% 92%)}
+.opt b{display:block;font-size:1.2rem}.opt small{color:var(--muted);font-size:.95rem}
+.opt.surprise{border-style:dashed}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.r{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.r .ic{flex:none;width:72px;height:72px;border-radius:18px;display:grid;place-items:center;font-size:42px;background:linear-gradient(135deg,hsl(var(--h) 70% 55%),hsl(calc(var(--h) + 40) 70% 38%))}
+.r b{display:block;font-size:1.15rem}.r p{margin:2px 0 8px;color:var(--muted);font-size:.95rem}
+.r .play{display:inline-block;background:var(--acc);color:#fff;font-weight:800;border-radius:12px;padding:10px 18px;font-size:1rem}
+.r .tag{font-size:.82rem;color:var(--acc2);font-weight:700;margin-left:8px}
+.today{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff4e6;border:2px solid #ffd8a8;border-radius:18px;padding:12px 16px;margin:10px 0 4px;font-size:1rem}
+.today a{margin-left:auto;font-weight:800;color:var(--acc2);white-space:nowrap}
+.all{margin-top:36px;border-top:2px solid var(--line);padding-top:16px}
+.all summary{font-weight:800;cursor:pointer;font-size:1.05rem;padding:6px 0}
+.az{columns:2 220px;margin-top:10px}.az a{display:block;padding:8px 4px;border-bottom:1px solid var(--line);break-inside:avoid}
+</style>
+<script src="../js/lang/es.js"></script><script src="../js/lang/hi.js"></script><script src="../js/lang/ar.js"></script>
+<script src="../js/core.js"></script><script src="proto.js"></script>
+</head>
+<body data-page="proto">
+<header><b>🍭 Sleikurinn er leikurinn</b><span class="sp"></span><a class="small" href="index.html">← all options</a></header>
+<main id="main"></main>
+<script>
+const { games, KINDS, byPop, href, el, S, mine } = P;
+const st = { kind: null, who: null };
+const STEP1 = [...KINDS.map(k => ({ v: k.id, t: k.name, s: k.desc, icon: k.icon, h: k.hue })), { v: 'asia', t: 'Korea & Japan favourites', s: 'Go-Stop, Baduk, Mahjong, Daifugō…', icon: '🀄', h: 5 }];
+const STEP2 = [{ v: 'solo', t: 'On my own', s: 'Relax at your own pace', icon: '🙋', h: 200 }, { v: 'cpu', t: 'Against the computer', s: 'Easy, medium or hard', icon: '🤖', h: 260 }, { v: 'online', t: 'With a friend', s: 'Send a link, play together', icon: '👥', h: 130 }, { v: 'any', t: 'Doesn’t matter', s: 'Show me everything', icon: '✨', h: 45 }];
+const pool = () => games.filter(g => st.kind === 'asia' ? g.asia : g.kind === st.kind);
+function opt(o, onclick, cls) { return el('button', { class: 'opt ' + (cls || ''), style: '--h:' + o.h, onclick }, el('span', { class: 'ic', text: o.icon }), el('span', null, el('b', { text: o.t }), el('small', { text: o.s }))); }
+function result(g) { return el('div', { class: 'r' }, el('span', { class: 'ic', style: '--h:' + g.hue, text: g.icon }), el('div', null, el('b', { text: g.title }), el('p', { text: g.blurbT }), el('a', { class: 'play', href: href(g), text: '▶ Play' }), el('span', { class: 'tag', text: P.who(g) }))); }
+function render() {
+  const m = P.$('#main'); m.innerHTML = '';
+  const cr = el('div', { class: 'crumbs' }); m.append(cr);
+  if (st.kind) cr.append(el('button', { class: 'crumb back', text: '← Start again', onclick: () => { st.kind = st.who = null; render(); } }));
+  if (st.kind) cr.append(el('span', { class: 'crumb', text: STEP1.find(o => o.v === st.kind).t }));
+  if (st.who) cr.append(el('button', { class: 'crumb', text: STEP2.find(o => o.v === st.who).t + ' ✕', onclick: () => { st.who = null; render(); } }));
+  if (!st.kind) {
+    const d = S.daily.picks(1)[0], dg = games.find(g => g.id === d);
+    m.append(el('div', { class: 'today' }, el('span', null, '📅 Today: ', el('b', { text: dg.icon + ' ' + dg.title })), el('a', { href: '../play.html?g=' + d + '&daily=1', text: 'Play ›' })));
+    m.append(el('h1', { text: 'What would you like to play?' }));
+    const my = mine(); const os = el('div', { class: 'opts' }); m.append(os);
+    if (my.length) os.append(opt({ t: 'My games', s: my.slice(0, 3).map(g => g.title).join(', '), icon: '★', h: 50 }, () => { st.kind = 'mine'; st.who = 'any'; render(); }));
+    STEP1.forEach(o => os.append(opt(o, () => { st.kind = o.v; render(); })));
+    os.append(opt({ t: 'Surprise me', s: 'Pick a random game', icon: '🎲', h: 320 }, () => { const g = games[Math.floor(Math.random() * games.length)]; location.href = href(g); }, 'surprise'));
+  } else if (!st.who && st.kind !== 'mine') {
+    m.append(el('h1', { text: 'Who do you want to play with?' }));
+    const ok = STEP2.filter(o => o.v === 'any' || pool().some(g => o.v === 'solo' ? g.solo : o.v === 'cpu' ? !g.solo : g.online));
+    const os = el('div', { class: 'opts' }); ok.forEach(o => os.append(opt(o, () => { st.who = o.v; render(); }))); m.append(os);
+  } else {
+    let list = st.kind === 'mine' ? mine() : pool().filter(g => st.who === 'any' || (st.who === 'solo' ? g.solo : st.who === 'cpu' ? !g.solo : g.online)).sort(byPop);
+    m.append(el('h1', { text: list.length + (list.length === 1 ? ' game' : ' games') + ' for you' }));
+    m.append(el('div', { class: 'res' }, list.map(result)));
+  }
+  const az = el('div', { class: 'az' }); games.slice().sort((a, b) => a.title.localeCompare(b.title)).forEach(g => az.append(el('a', { href: href(g), text: g.icon + '  ' + g.title })));
+  m.append(el('details', { class: 'all' }, el('summary', { text: 'Or see all ' + games.length + ' games A–Z' }), az));
+}
+document.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>
