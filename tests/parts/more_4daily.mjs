@@ -45,9 +45,9 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
     await p.evaluate(() => { const L = window.__lo, a = Array(25).fill(0); L.press(a, 6); L.g = a; L.tap(6); });
     await p.waitForSelector('.modal-back'); const t = await p.textContent('.modal'); ok(t.includes('Daily challenge complete') && t.includes('3'), t);
     eq(await p.evaluate(() => [SEL.daily.done('lightsout'), SEL.daily.streak()]), [true, 3]); await p.keyboard.press('Escape');
-    await p.addInitScript(() => { window.__today = '2026-03-05'; }); await p.goto(BASE + 'index.html'); await p.waitForSelector('#dailyBox .tile');
-    ok((await p.textContent('.daily-status')).includes('3'), await p.textContent('.daily-status')); ok((await p.$$eval('.daily-chips .chip', c => c.map(x => x.textContent))).some(x => x.includes('✓')) || (await p.$$eval('#dailyBox .tile.done', t => t.length)) === 1, 'finished game is ticked (chip or featured tile)');
-    eq(await p.$$eval('.daily-chips .chip', c => c.length), 15); ok((await p.getAttribute('#dailyBox .tile', 'href')).endsWith('&daily=1'));
+    await p.addInitScript(() => { window.__today = '2026-03-05'; }); await p.goto(BASE + 'index.html'); await p.waitForSelector('#daily .h-dpick');
+    ok((await p.textContent('.h-dstat')).includes('3'), await p.textContent('.h-dstat')); ok((await p.$$eval('.daily-chips .chip', c => c.map(x => x.textContent))).some(x => x.includes('✓')) || (await p.$$eval('#daily .h-dpick.done', t => t.length)) === 1, 'finished game is ticked (chip or featured pick)');
+    eq(await p.$$eval('.daily-chips .chip', c => c.length), 15); ok((await p.getAttribute('#daily .h-dpick', 'href')).endsWith('&daily=1'));
     eq(p.errors, []); await p.context().close();
     // a gap resets the streak
     const q = await dpage('lightsout', '2026-03-10'); await q.evaluate(() => localStorage.setItem('sel.daily', JSON.stringify({ days: { '2026-03-05': ['sudoku'], '2026-03-08': ['x'] } }))); eq(await q.evaluate(() => SEL.daily.streak()), 0); await q.context().close();
@@ -56,7 +56,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
   await test('daily: home section fits a phone and is translated (es / ja / ar)', async () => {
     for (const [lang, word] of [['es', 'Reto diario'], ['ja', '今日のチャレンジ'], ['ar', 'تحدي اليوم']]) {
       const p = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await p.addInitScript(l => localStorage.setItem('sel.lang', JSON.stringify(l)), lang);
-      await p.goto(BASE + 'index.html'); await p.waitForSelector('#dailyBox .tile'); ok((await p.textContent('#daily h2')).includes(word), lang);
+      await p.goto(BASE + 'index.html'); await p.waitForSelector('#daily .h-dpick'); ok((await p.textContent('#daily h2')).includes(word), lang);
       const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(ov <= 1, lang + ' overflow ' + ov); eq(p.errors, []); await p.context().close();
     }
   });

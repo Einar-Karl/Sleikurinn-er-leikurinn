@@ -26,17 +26,17 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
   });
 
   await test('ads: off by default (no script, no box, no banner); with ads on, a consent banner comes first, "no thanks" keeps the site ad-free, "accept" loads the script and fixed-size slots away from the game controls', async () => {
-    let p = await fastPage('index.html'); await p.waitForSelector('.tile'); await p.waitForTimeout(300);
+    let p = await fastPage('index.html'); await p.waitForSelector('.gtile'); await p.waitForTimeout(300);
     eq(await p.$('#consentBar'), null, 'no banner by default'); eq(await p.$('.adslot'), null); eq(await p.$('script[data-sel-ads]'), null); await p.context().close();
     const cfg = 'window.SEL_SITE={ads:{enabled:true,client:"ca-pub-1234567890123456",consent:"banner",slots:{home:"111",play:"222"}}};';
     const mk = async () => { const c = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true }); await c.addInitScript(() => { window.__fast = true; }); await c.route('**/js/site-config.js', r => r.fulfill({ contentType: 'text/javascript', body: cfg })); await c.route('https://pagead2.googlesyndication.com/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.__adsLoaded=1;' })); const q = await c.newPage(); q.errors = []; q.on('pageerror', e => q.errors.push(e.message)); return q; };
     p = await mk(); await p.goto(BASE + 'index.html'); await p.waitForSelector('#consentBar'); eq(await p.$('script[data-sel-ads]'), null, 'no ad script before consent'); eq(await p.$('.adslot'), null);
     ok((await p.textContent('#consentBar')).includes('cookies')); const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(ov <= 1, 'banner overflow ' + ov);
-    await p.click('#consentNo'); eq(await p.$('#consentBar'), null); eq(await p.evaluate(() => JSON.parse(localStorage.getItem('sel.consent'))), 'necessary'); await p.reload(); await p.waitForSelector('.tile'); await p.waitForTimeout(300);
+    await p.click('#consentNo'); eq(await p.$('#consentBar'), null); eq(await p.evaluate(() => JSON.parse(localStorage.getItem('sel.consent'))), 'necessary'); await p.reload(); await p.waitForSelector('.gtile'); await p.waitForTimeout(300);
     eq(await p.$('#consentBar'), null, 'choice remembered'); eq(await p.$('.adslot'), null); eq(await p.$('script[data-sel-ads]'), null, 'still no ads after declining');
     await p.click('#consentLink'); await p.waitForSelector('#consentBar'); await p.click('#consentYes'); await p.waitForSelector('.adslot'); await p.waitForFunction(() => window.__adsLoaded === 1);
     ok((await p.getAttribute('script[data-sel-ads]', 'src')).includes('client=ca-pub-1234567890123456')); eq(await p.getAttribute('.adslot ins', 'data-ad-slot'), '111');
-    const pos = await p.evaluate(() => { const a = document.querySelector('.adslot'), n = a.nextElementSibling; return { before: n && n.id, h: a.getBoundingClientRect().height }; }); eq(pos.before, 'cards', 'between game sections'); ok(pos.h >= 100, 'reserved height ' + pos.h);
+    const pos = await p.evaluate(() => { const a = document.querySelector('.adslot'), n = a.nextElementSibling; return { before: n && n.className, h: a.getBoundingClientRect().height }; }); eq(pos.before, 'site-foot', 'after the game list, never between the filters and the games'); ok(pos.h >= 100, 'reserved height ' + pos.h);
     await p.goto(BASE + 'play.html?g=minesweeper'); await p.waitForSelector('.adslot'); eq(await p.getAttribute('.adslot ins', 'data-ad-slot'), '222');
     const gap = await p.evaluate(() => { const a = document.querySelector('.adslot').getBoundingClientRect(), g = document.querySelector('#game').getBoundingClientRect(); return a.top - g.bottom; }); ok(gap >= 20, 'ad is ≥20px below the board: ' + gap);
     await p.evaluate(() => window.__ui.win('You won! 🎉', '<p>x</p>')); await p.waitForSelector('.modal-back'); eq(await p.$('.modal .adslot'), null, 'no ads inside the result dialog'); eq(p.errors, []); await p.context().close();
@@ -63,7 +63,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
       const p = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await p.goto(BASE + url); await p.waitForTimeout(700);
       const r = await p.evaluate(() => {
         const unl = [...document.querySelectorAll('button, select, input, a')].filter(e => { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || e.hidden || e.type === 'file') return false; return !((e.getAttribute('aria-label') || e.title || e.textContent || e.value || e.placeholder || '').trim() || (e.labels && e.labels.length) || e.closest('label')); }).map(e => e.outerHTML.slice(0, 80));
-        const small = [...document.querySelectorAll('.btn, .icon-btn, .tile, select, .chip')].filter(e => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return s.display !== 'none' && b.width > 0 && (b.height < 43.5 || b.width < 43.5); }).map(e => e.className + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
+        const small = [...document.querySelectorAll('.btn, .icon-btn, .tile, select, .chip, .hchip, .h-sw, .rtab, .h-dpick')].filter(e => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return s.display !== 'none' && b.width > 0 && (b.height < 43.5 || b.width < 43.5); }).map(e => e.className + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
         return { unl, small, h1: document.querySelectorAll('h1').length, lang: document.documentElement.lang, noAlt: [...document.querySelectorAll('img:not([alt])')].length, vp: !!document.querySelector('meta[name=viewport]') };
       });
       eq(r.unl, [], url + ' unlabelled controls'); eq(r.small, [], url + ' small tap targets'); ok(r.h1 >= 1 && r.h1 <= 1, url + ' h1 count ' + r.h1); ok(r.lang, url + ' lang'); eq(r.noAlt, 0); ok(r.vp);
@@ -73,7 +73,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
 
   await test('performance basics: home and a game load with small JS/CSS, no layout shift from ads placeholders, no blocking third-party requests', async () => {
     const p = await page(); const reqs = []; p.on('request', r => reqs.push(r.url()));
-    await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile'); await p.waitForTimeout(500);
+    await p.goto(BASE + 'index.html'); await p.waitForSelector('.gtile'); await p.waitForTimeout(500);
     const ext = reqs.filter(u => !u.startsWith(BASE) && !u.startsWith('data:')); eq(ext, [], 'no external requests: ' + ext);
     const bytes = await p.evaluate(() => performance.getEntriesByType('resource').reduce((a, e) => a + (e.transferSize || e.encodedBodySize || 0), 0)); ok(bytes < 900000, 'home transfer ' + bytes);
     const cls = await p.evaluate(() => new Promise(r => { let v = 0; try { new PerformanceObserver(l => { l.getEntries().forEach(e => { if (!e.hadRecentInput) v += e.value; }); }).observe({ type: 'layout-shift', buffered: true }); } catch (e) { /* n/a */ } setTimeout(() => r(v), 600); })); ok(cls < 0.1, 'CLS ' + cls);

@@ -6,7 +6,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
   const read = f => fs.readFileSync(ROOT + f, 'utf8');
 
   await test('looks: seven skins; the 🎨 button and the drop-down switch live (no reload), persist, and nothing overflows a phone', async () => {
-    const p = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile');
+    const p = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await p.goto(BASE + 'index.html'); await p.waitForSelector('.gtile');
     await p.evaluate(() => { window.__marker = 1; });
     eq(await p.$$eval('#skinSel option', o => o.map(x => x.value)), SKINS);
     const seen = [await p.evaluate(() => document.documentElement.dataset.skin)];
@@ -19,7 +19,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
     }
     eq(new Set(seen).size, 7, 'the button cycles through all 7: ' + seen); eq(seen[0], seen[seen.length - 1], 'and comes back to where it started');
     await p.selectOption('#skinSel2', 'arcade'); await p.waitForFunction(() => getComputedStyle(document.body).fontFamily.includes('Courier')); eq(await p.evaluate(() => JSON.parse(localStorage.getItem('sel.skin'))), 'arcade');
-    await p.reload(); await p.waitForSelector('.tile'); eq(await p.inputValue('#skinSel2'), 'arcade'); eq(p.errors, []); await p.context().close();
+    await p.reload(); await p.waitForSelector('.gtile'); eq(await p.inputValue('#skinSel2'), 'arcade'); eq(p.errors, []); await p.context().close();
   });
 
   await test('looks: each new skin changes the page (background differs), works in dark mode, and a game board stays readable on a phone', async () => {
@@ -35,15 +35,15 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
   });
 
   await test('daily: the home page features three different challenges, marks finished ones, and the other daily games stay one tap away', async () => {
-    const p = await page(); await p.addInitScript(() => { window.__today = '2026-03-05'; }); await p.goto(BASE + 'index.html'); await p.waitForSelector('#dailyBox .tile');
-    const hrefs = await p.$$eval('#dailyBox .tile', t => t.map(x => x.getAttribute('href'))); eq(hrefs.length, 3); eq(new Set(hrefs).size, 3); ok(hrefs.every(h => h.endsWith('&daily=1')));
+    const p = await page(); await p.addInitScript(() => { window.__today = '2026-03-05'; }); await p.goto(BASE + 'index.html'); await p.waitForSelector('#daily .h-dpick');
+    const hrefs = await p.$$eval('#daily .h-dpick', t => t.map(x => x.getAttribute('href'))); eq(hrefs.length, 3); eq(new Set(hrefs).size, 3); ok(hrefs.every(h => h.endsWith('&daily=1')));
     const total = await p.evaluate(() => SEL.daily.list.length); ok(total >= 18, 'daily list ' + total); eq(await p.$$eval('.daily-chips .chip', c => c.length), total - 3);
-    ok(/0\/3/.test(await p.textContent('.daily-status')), await p.textContent('.daily-status'));
+    ok(/0\/3/.test(await p.textContent('.h-dstat')), await p.textContent('.h-dstat'));
     const ids = hrefs.map(h => new URLSearchParams(h.split('?')[1]).get('g'));
-    await p.evaluate(i => localStorage.setItem('sel.daily', JSON.stringify({ days: { '2026-03-05': i } })), ids.slice(0, 2)); await p.reload(); await p.waitForSelector('#dailyBox .tile');
-    eq(await p.$$eval('#dailyBox .tile.done', t => t.length), 2); ok(/2\/3/.test(await p.textContent('.daily-status')), await p.textContent('.daily-status'));
-    await p.evaluate(i => localStorage.setItem('sel.daily', JSON.stringify({ days: { '2026-03-05': i } })), ids); await p.reload(); await p.waitForSelector('#dailyBox .tile');
-    ok((await p.textContent('.daily-status')).includes('well played'), await p.textContent('.daily-status'));
+    await p.evaluate(i => localStorage.setItem('sel.daily', JSON.stringify({ days: { '2026-03-05': i } })), ids.slice(0, 2)); await p.reload(); await p.waitForSelector('#daily .h-dpick');
+    eq(await p.$$eval('#daily .h-dpick.done', t => t.length), 2); ok(/2\/3/.test(await p.textContent('.h-dstat')), await p.textContent('.h-dstat'));
+    await p.evaluate(i => localStorage.setItem('sel.daily', JSON.stringify({ days: { '2026-03-05': i } })), ids); await p.reload(); await p.waitForSelector('#daily .h-dpick');
+    ok((await p.textContent('.h-dstat')).includes('well played'), await p.textContent('.h-dstat'));
     const other = await p.evaluate(() => { SEL.daily.today = SEL.daily.today; window.__today = '2026-03-06'; return SEL.daily.picks(3).join(); }); ok(other !== ids.join(), 'a different day picks a different set (or order): ' + other + ' vs ' + ids);
     eq(p.errors, []); await p.context().close();
   });

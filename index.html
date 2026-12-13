@@ -7,6 +7,7 @@
 <meta name="description" content="Play the top 10 games of Korea &amp; Japan, the top 10 card games and the top 10 simple games free in your browser. No sign-up, no downloads — Solitaire, Hearts, Spades, Blackjack, 2048, Sudoku, Tetris and more.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍭%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home.css">
 <script>(function(){var s='retro';try{var v=JSON.parse(localStorage.getItem('sel.skin'));if(['modern','retro','classic','contrast','arcade','sakura','casino'].indexOf(v)>-1)s=v}catch(e){}document.documentElement.dataset.skin=s;if(s!=='modern')document.write('<link rel="stylesheet" href="css/skin-'+s+'.css">')})()</script>
 
 
@@ -34,11 +35,6 @@
 <header class="site-head"><div class="wrap">
   <a class="logo" href="index.html"><span class="pop">🍭</span><span>Sleikurinn er leikurinn</span></a>
   <span class="sp"></span>
-  <a class="icon-btn" href="#asia" data-i="navAsia">Asia</a>
-  <a class="icon-btn" href="#cards" data-i="navCards">Cards</a>
-  <a class="icon-btn" href="#strategy" data-i="navStrategy">Strategy</a>
-  <a class="icon-btn" href="#puzzle" data-i="navPuzzle">Puzzles</a>
-  <a class="icon-btn" href="#arcade" data-i="navArcade">Arcade</a>
   <a class="icon-btn" id="trophyLink" href="trophies.html" data-i="navTrophy">🏆</a>
   <button class="icon-btn" id="langBtn" aria-label="Language">EN</button>
   <button class="icon-btn" id="bigBtn" aria-label="Large text" title="Large text">A+</button>
@@ -46,48 +42,11 @@
 </div></header>
 
 <main class="wrap">
-  <div class="hero">
-    <h1>Free games. <span>No sign-up. No fuss.</span></h1>
-    <p>Forty-seven classic games that run right in your browser — on your phone, tablet or desktop. Pick one and start playing in one tap.</p>
-    <div class="jump"><a class="pill alt" href="#asia" data-i="asiaPill">🀄 Top 10 for Korea &amp; Japan</a><a class="pill" href="#cards" data-i="pillCards">♠ Card games</a><a class="pill alt" href="#strategy" data-i="pillStrategy">♟ Strategy games</a><a class="pill" href="#puzzle" data-i="pillPuzzle">🧩 Puzzle games</a><a class="pill alt" href="#arcade" data-i="pillArcade">🕹 Arcade games</a></div>
+  <div class="h-top">
+    <h1 id="homeH1">Free games. <span>No sign-up. No fuss.</span></h1>
+    <div class="h-switch" id="layoutSw" role="group" aria-label="Layout"></div>
   </div>
-
-  <section class="cat daily" id="daily">
-    <h2 data-i="daily">Daily challenge</h2>
-    <p class="sub" data-i="dailySub"></p>
-    <div id="dailyBox"></div>
-  </section>
-
-  <section class="cat asia" id="asia">
-    <h2 data-i="asia">Top 10 for Korea &amp; Japan</h2>
-    <p class="sub" data-i="asiaSub"></p>
-    <div class="grid" id="gridAsia"></div>
-  </section>
-
-  <section class="cat" id="cards">
-    <h2 data-i="cards">Card games</h2>
-    <p class="sub" data-i="cardsSub"></p>
-    <div class="grid" id="gridCards"></div>
-  </section>
-
-  <section class="cat" id="strategy">
-    <h2 data-i="strategy">Strategy &amp; board games</h2>
-    <p class="sub" data-i="strategySub"></p>
-    <div class="grid" id="gridStrategy"></div>
-  </section>
-
-  <section class="cat" id="puzzle">
-    <h2 data-i="puzzle">Puzzles &amp; brain games</h2>
-    <p class="sub" data-i="puzzleSub"></p>
-    <div class="grid" id="gridPuzzle"></div>
-  </section>
-
-  <section class="cat" id="arcade">
-    <h2 data-i="arcade">Arcade &amp; quick games</h2>
-    <p class="sub" data-i="arcadeSub"></p>
-    <div class="grid" id="gridArcade"></div>
-  </section>
-
+  <div id="homeView"></div>
   <footer class="site-foot">🍭 Sleikurinn er leikurinn — "the lollipop is the game". Progress and statistics are stored only in your browser.</footer>
 </main>
 
@@ -99,40 +58,17 @@
 <!--seo-ns:end-->
 <script src="js/lang/es.js"></script><script src="js/lang/hi.js"></script><script src="js/lang/ar.js"></script>
 <script src="js/core.js"></script>
+<script src="js/home.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
   var S = window.SEL;
-  var ORDER = { strategy: ['chess', 'connect4', 'checkers', 'reversi', 'hex', 'morris', 'tictactoe', 'battleship', 'mancala', 'dots'], puzzle: ['sudoku', '2048', 'match3', 'minesweeper', 'memory', 'sliding', 'pegsolitaire', 'lightsout', 'hanoi', 'simon'], arcade: ['tetris', 'bubbles', 'snake', 'breakout', 'stack'] };
-  var grids = { asia: '#gridAsia', cards: '#gridCards', strategy: '#gridStrategy', puzzle: '#gridPuzzle', arcade: '#gridArcade' };
-  Object.keys(grids).forEach(function (cat) {
-    var grid = S.$(grids[cat]);
-    var ord = ORDER[cat] || [];
-    S.GAMES.filter(function (g) { return g.cat === cat; }).sort(function (a, b) { var x = ord.indexOf(a.id), y = ord.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).forEach(function (g, i) {
-      var a = S.el('a', { class: 'tile', href: 'play.html?g=' + g.id, style: '--h:' + g.hue + ';--i:' + i },
-        S.el('div', { class: 'art' }, S.el('span', { text: g.icon }), cat === 'asia' ? S.el('span', { class: 'rank', text: '#' + (i + 1) }) : ''),
-        S.el('div', { class: 'info' }, S.el('h3', { text: S.gname(g) }), S.el('p', { text: S.gblurb(g) }), S.el('div', { class: 'meta', text: g.tag ? S.gtag(g) : '' }), S.el('span', { class: 'playbtn', text: S.tr('play') })));
-      grid.append(a);
-    });
-  });
-  (function () {
-    var D = S.daily, picks = D.picks(3), box = S.$('#dailyBox'), left = picks.filter(function (x) { return !D.done(x); }).length;
-    var tiles = picks.map(function (gid) {
-      var g = S.GAMES.find(function (x) { return x.id === gid; });
-      return S.el('a', { class: 'tile' + (D.done(gid) ? ' done' : ''), href: 'play.html?g=' + gid + '&daily=1', style: '--h:' + g.hue },
-        S.el('div', { class: 'art' }, S.el('span', { text: g.icon }), D.done(gid) ? S.el('span', { class: 'rank', text: '\u2713' }) : null),
-        S.el('div', { class: 'info' }, S.el('h3', { text: S.gname(g) }), S.el('p', { text: S.gblurb(g) }), S.el('span', { class: 'playbtn', text: S.tr('dailyPlay') })));
-    });
-    box.append(S.el('div', { class: 'daily-status', text: '\uD83D\uDD25 ' + D.streak() + ' ' + S.tr('streakLbl') + ' \u00B7 ' + (left ? S.tr('todayDaily') + ': ' + (picks.length - left) + '/' + picks.length : S.tr('dailyAllDone')) }), S.el('div', { class: 'grid daily-grid' }, tiles));
-    var chips = S.el('div', { class: 'daily-chips' }, S.el('span', { class: 'daily-more', text: S.tr('moreDaily') + ':' }));
-    D.list.forEach(function (id) { if (picks.indexOf(id) > -1) return; var x = S.GAMES.find(function (q) { return q.id === id; }); chips.append(S.el('a', { class: 'chip', href: 'play.html?g=' + id + '&daily=1', text: x.icon + ' ' + S.gname(x) + (D.done(id) ? ' \u2713' : '') })); });
-    box.append(chips);
-  })();
-  S.$$('[data-i]').forEach(function (e) { var k = e.dataset.i; if (k === 'asiaPill') e.textContent = '🀄 ' + S.tr('asia'); else e.innerHTML = S.tr(k); });
-  var hr = S.$('.hero h1'); hr.innerHTML = ''; hr.append(S.tr('h1a'), S.el('span', { text: S.tr('h1b') }));
-  S.$('.hero p').textContent = S.tr('hero');
-  var bb = S.$('#bigBtn'); if (bb) { bb.title = S.tr('bigLbl'); bb.setAttribute('aria-label', S.tr('bigLbl')); } var tb = S.$('#themeBtn'); if (tb) { tb.title = S.tr('themeLbl'); tb.setAttribute('aria-label', S.tr('themeLbl')); }
+  var h = S.$('#homeH1'); h.innerHTML = ''; h.append(S.tr('h1a'), S.el('span', { text: S.tr('h1b') }));
   S.$('.site-foot').textContent = '🍭 Sleikurinn er leikurinn — ' + S.tr('foot');
-});
+  document.addEventListener('DOMContentLoaded', function () {
+    S.$$('[data-i]').forEach(function (e) { e.innerHTML = S.tr(e.dataset.i); });
+    var bb = S.$('#bigBtn'); if (bb) { bb.title = S.tr('bigLbl'); bb.setAttribute('aria-label', S.tr('bigLbl')); } var tb = S.$('#themeBtn'); if (tb) { tb.title = S.tr('themeLbl'); tb.setAttribute('aria-label', S.tr('themeLbl')); }
+  });
+})();
 </script>
 </body>
 </html>

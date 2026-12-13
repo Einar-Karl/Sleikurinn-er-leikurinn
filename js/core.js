@@ -334,7 +334,7 @@
   }
   function placeAds() {
     const page = document.body.dataset.page;
-    if (page === 'home') adSlot('home', $('#cards'), 'before');
+    if (page === 'home') adSlot('home', $('.site-foot'), 'before');
     if (page === 'play') adSlot('play', $('main.wrap'), 'append');
   }
   function showConsent() {

@@ -26,11 +26,35 @@ const load = async (p, id) => { await p.goto(BASE + 'play.html?g=' + id); await 
 const modalOpen = p => p.$('.modal-back').then(x => !!x);
 
 // ---------------- site ----------------
-await test('home: five easy categories (10 Asia, 12 cards, 10 strategy, 10 puzzle, 5 arcade), all linkable', async () => {
-  const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile');
-  for (const [g, n] of [['Asia', 10], ['Cards', 12], ['Strategy', 10], ['Puzzle', 10], ['Arcade', 5]]) eq(await p.$$eval('#grid' + g + ' .tile', t => t.length), n, g);
-  const hrefs = await p.$$eval('.cat:not(.daily) .tile', t => t.map(a => a.getAttribute('href'))); eq(hrefs.length, 47);
-  eq(new Set(hrefs).size, 47, 'unique hrefs'); eq(p.errors, []); await p.context().close();
+await test('home grid: all 47 games linkable, filter chips (kind, Korea·Japan, who, quick), search, favourites', async () => {
+  const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('.gtile');
+  const hrefs = await p.$$eval('#gridAll .gtile', t => t.map(a => a.getAttribute('href'))); eq(hrefs.length, 47); eq(new Set(hrefs).size, 47, 'unique hrefs');
+  const n = () => p.$$eval('#gridAll .gtile', t => t.length).catch(() => 0);
+  const chip = t => p.click(`.h-chips .hchip:text-is("${t}")`);
+  await chip('♠ Cards'); eq(await n(), 16, 'cards incl. Sevens, Old Maid, Daifugō, Go-Stop');
+  await p.click('.h-chips .hchip:has-text("Korea")'); eq(await n(), 10, 'Korea & Japan');
+  await p.click('.h-chips .hchip:has-text("Alone")'); eq(await n(), 3, 'Korea & Japan alone: mahjong, shisen, nonogram');
+  await p.click('.h-clear'); eq(await n(), 47, 'clear resets');
+  await p.fill('#hq', 'othello'); eq(await p.$$eval('#gridAll .gtile', t => t.map(a => a.getAttribute('href'))), ['play.html?g=reversi'], 'alias search');
+  await p.fill('#hq', 'zzzz'); ok(await p.$('.h-empty'), 'empty message'); await p.fill('#hq', '');
+  await p.click('.gcell:has(a[href="play.html?g=hex"]) .gfav'); ok((await p.$$eval('.ggrid.mine .gtile', t => t.map(a => a.getAttribute('href')))).includes('play.html?g=hex'), 'favourite shows in Your games');
+  await p.reload(); await p.waitForSelector('.ggrid.mine'); eq(await p.evaluate(() => JSON.parse(localStorage.getItem('sel.favs'))), ['hex']);
+  eq(p.errors, []); await p.context().close();
+});
+await test('home layouts: switch Grid ⇄ Browse is remembered; shelves, category tabs (bottom bar on phones), ?layout= and old #anchors work', async () => {
+  const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('.gtile');
+  await p.click('.h-sw:has-text("Browse")'); await p.waitForSelector('.shelf'); eq(await p.$('.gtile'), null, 'grid gone');
+  ok(await p.$$eval('.shelf', s => s.length) >= 8, 'shelves'); eq(await p.$$eval('#shelf-asia .rcard', c => c.length), 10);
+  await p.reload(); await p.waitForSelector('.shelf'); eq(await p.evaluate(() => JSON.parse(localStorage.getItem('sel.homeLayout'))), 'rows');
+  await p.click('#shelf-cards .h-more'); await p.waitForSelector('.rgrid'); eq(await p.$$eval('.rgrid .rcard', c => c.length), 16);
+  await p.click('.seg .hchip:has-text("Alone")'); eq(await p.$$eval('.rgrid .rcard', c => c.length), 6, 'solo card games');
+  await p.click('.rtabs.top .rtab:has-text("Arcade")'); eq(await p.$$eval('.rgrid .rcard', c => c.length), 5);
+  await p.goto(BASE + 'index.html?layout=grid#strategy'); await p.waitForSelector('.gtile'); eq(await p.$$eval('#gridAll .gtile', t => t.length), 13, '#strategy anchor filters (10 + Gomoku, Go, Yut)');
+  await p.context().close();
+  const q = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await q.goto(BASE + 'index.html?layout=rows'); await q.waitForSelector('.shelf');
+  ok(await q.isVisible('.rtabs.bottom'), 'bottom tab bar on phone'); ok(!(await q.isVisible('.rtabs.top')), 'top tabs hidden on phone');
+  await q.click('.rtabs.bottom .rtab:has-text("Puzzles")'); eq(await q.$$eval('.rgrid .rcard', c => c.length), 13);
+  const ov = await q.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(ov <= 1, 'overflow ' + ov); eq(q.errors, []); await q.context().close();
 });
 await test('home: theme toggle persists', async () => {
   const p = await page(); await p.goto(BASE + 'index.html'); const before = await p.evaluate(() => document.documentElement.dataset.theme);

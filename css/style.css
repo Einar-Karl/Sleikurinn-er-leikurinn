@@ -270,7 +270,3 @@ a.btn{display:inline-flex;align-items:center;justify-content:center}
 :root[data-theme="dark"] .tile .meta{color:#c4b0ff}
 .tile .rank{background:rgba(0,0,0,.75)!important;color:#fff!important}
 section.cat{scroll-margin-top:70px}
-/* reserve the daily box height so the page below does not jump when it fills in */
-#dailyBox{min-height:880px}
-@media(min-width:600px){#dailyBox{min-height:550px}}
-@media(min-width:900px){#dailyBox{min-height:490px}}

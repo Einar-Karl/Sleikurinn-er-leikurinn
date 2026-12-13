@@ -45,7 +45,11 @@ python3 -m http.server 8123   # any static server works
 Open http://localhost:8123/. Deploy by uploading the folder to any static host.
 
 ## Layout
-- `index.html` – home page (tiles from the manifest in `js/core.js`)
+- `index.html` – home page with two layouts the visitor switches between (**Layout: ▦ Grid / ▤ Browse**, remembered in `sel.homeLayout`; `?layout=grid|rows` forces one; old `#cards` `#strategy` `#puzzle` `#arcade` `#asia` links still work). Built by `js/home.js` + `css/home.css`:
+  - **Grid** (default): search box (matches translated names, descriptions and aliases such as "othello" or "poker"), filter chips (Cards / Strategy / Puzzles / Arcade / Korea·Japan, Alone / vs computer / With a friend, Under 5 min), today's 3 daily challenges, ★ Your games (favourites + most played), then every game as an icon, most popular first.
+  - **Browse**: app-store shelves that scroll sideways (Continue playing, Most popular, Quick, each category, Korea & Japan, Play a friend online) and category tabs — at the bottom of the screen on phones.
+  - Korea & Japan games also appear in the kind they are (e.g. Go-Stop under Cards). Popularity order and "under 5 min" are judgement calls in `js/home.js` (`POPULAR`, `QUICK`) — replace with real play counts when analytics has them. New labels are translated into all 9 languages (needs native review). The home ad slot (when ads are on) sits after the game list.
+- `design/` – the five home-page prototypes the two layouts were chosen from (not linked from the site, `noindex`)
 - `play.html?g=<id>` – game shell; loads `js/games/<id>.js` (+ `js/cards.js` for card games, `js/lib/*.js` for shared tile/Hwatu art)
 - `js/core.js` – manifest, shared UI API (stats, options, modals, clock, undo), language + large-text helpers
 - `tests/e2e.mjs` – Playwright suite (`node tests/e2e.mjs [name-filter]`, needs a server on :8123); parts in `tests/parts/`

@@ -4,17 +4,16 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
   const NEW = ['bubbles', 'match3', 'stack', 'chess', 'morris', 'hex'];
 
   await test('categories: every game sits in exactly one of five groups; nav, pills and titles exist in 9 languages', async () => {
-    const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile');
+    const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('.gtile');
     const cats = await p.evaluate(() => { const o = {}; SEL.GAMES.forEach(g => { (o[g.cat] = o[g.cat] || []).push(g.id); }); return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.length])); });
     eq(['asia', 'cards', 'strategy', 'puzzle', 'arcade'].map(k => cats[k]), [10, 12, 10, 10, 5]); eq(Object.keys(cats).length, 5);
-    eq(await p.$$eval('.site-head a[href^="#"]', a => a.map(x => x.getAttribute('href'))), ['#asia', '#cards', '#strategy', '#puzzle', '#arcade']);
-    eq(await p.$$eval('.jump .pill', a => a.map(x => x.getAttribute('href'))), ['#asia', '#cards', '#strategy', '#puzzle', '#arcade']);
+    eq(await p.$$eval('.h-chips .hchip', b => b.slice(0, 6).map(x => x.textContent)), ['All games', '♠ Cards', '♟ Strategy', '🧩 Puzzles', '🕹 Arcade', '🀄 Korea·Japan']);
     const keys = ['strategy', 'strategySub', 'puzzle', 'puzzleSub', 'arcade', 'arcadeSub', 'navStrategy', 'navPuzzle', 'navArcade', 'pillStrategy', 'pillPuzzle', 'pillArcade', 'cards', 'cardsSub'];
     const en = await p.evaluate(keys => keys.map(k => SEL.tr(k)), keys); ok(en.every(Boolean), 'en keys');
     for (const l of ['zh', 'hi', 'es', 'ar', 'fr', 'de', 'ja', 'ko']) {
-      const q = await page(); await q.addInitScript(x => localStorage.setItem('sel.lang', JSON.stringify(x)), l); await q.goto(BASE + 'index.html'); await q.waitForSelector('.tile');
+      const q = await page(); await q.addInitScript(x => localStorage.setItem('sel.lang', JSON.stringify(x)), l); await q.goto(BASE + 'index.html'); await q.waitForSelector('.gtile');
       const t = await q.evaluate(keys => keys.map(k => SEL.tr(k)), keys); ok(t.every((x, k) => x && (x !== en[k] || keys[k].startsWith('nav'))), l + ' untranslated: ' + keys.filter((k, i) => !t[i] || (t[i] === en[i] && !k.startsWith('nav'))).join(','));
-      eq(await q.$eval('#strategy h2', h => h.textContent), t[0]); await q.context().close();
+      ok((await q.textContent('.h-chips')).includes(t[6]), l + ' strategy chip'); await q.context().close();
     }
     eq(p.errors, []); await p.context().close();
   });
@@ -28,10 +27,10 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
       return bad;
     }, NEW);
     eq(r, []);
-    const tileText = async q => q.evaluate(NEW => NEW.map(id => { const a = document.querySelector('a.tile[href="play.html?g=' + id + '"]'); return a ? a.querySelector('h3').textContent + '|' + a.querySelector('p').textContent : null; }), NEW);
-    const q0 = await page(); await q0.goto(BASE + 'index.html'); await q0.waitForSelector('.tile'); const en = await tileText(q0); await q0.context().close();
+    const tileText = async q => q.evaluate(NEW => NEW.map(id => { const a = document.querySelector('#gridAll a.gtile[href="play.html?g=' + id + '"]'); return a ? a.querySelector('.gnm').textContent + '|' + a.title : null; }), NEW);
+    const q0 = await page(); await q0.goto(BASE + 'index.html'); await q0.waitForSelector('.gtile'); const en = await tileText(q0); await q0.context().close();
     for (const l of ['zh', 'ja', 'ko', 'fr', 'de', 'es', 'hi', 'ar']) {
-      const q = await page(); await q.addInitScript(x => localStorage.setItem('sel.lang', JSON.stringify(x)), l); await q.goto(BASE + 'index.html'); await q.waitForSelector('.tile');
+      const q = await page(); await q.addInitScript(x => localStorage.setItem('sel.lang', JSON.stringify(x)), l); await q.goto(BASE + 'index.html'); await q.waitForSelector('.gtile');
       const t = await tileText(q); ok(t.every((x, k) => x && x.split('|')[1] !== en[k].split('|')[1]), l + ' blurbs translated ' + JSON.stringify(t));
       eq(q.errors, []); await q.context().close();
     }

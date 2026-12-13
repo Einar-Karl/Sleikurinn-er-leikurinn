@@ -22,19 +22,19 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
   await test('skins: retro/modern/classic/contrast switch, persist, and every page fits a phone in each skin and in dark mode', async () => {
     for (const sk of ['retro', 'modern', 'classic', 'contrast']) for (const dark of [false, true]) {
       const p = await page({ viewport: { width: 390, height: 800 }, mobile: true, touch: true }); await p.addInitScript(([s, d]) => { localStorage.setItem('sel.skin', JSON.stringify(s)); if (d) localStorage.setItem('sel.theme', JSON.stringify('dark')); }, [sk, dark]);
-      await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile'); eq(await p.evaluate(() => document.documentElement.dataset.skin), sk);
-      const sheets = await p.$$eval('link[rel=stylesheet]', l => l.map(x => x.getAttribute('href'))); ok(sk === 'modern' ? sheets.length === 1 : sheets.some(h => h.includes('skin-' + sk)), sk + ' sheets ' + sheets);
+      await p.goto(BASE + 'index.html'); await p.waitForSelector('.gtile'); eq(await p.evaluate(() => document.documentElement.dataset.skin), sk);
+      const sheets = await p.$$eval('link[rel=stylesheet]', l => l.map(x => x.getAttribute('href'))); ok(sk === 'modern' ? !sheets.some(h => h.includes('skin-')) : sheets.some(h => h.includes('skin-' + sk)), sk + ' sheets ' + sheets);
       let ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(ov <= 1, sk + ' home overflow ' + ov);
       for (const id of ['checkers', 'mancala', 'klondike', 'tripeaks', 'battleship']) { await load(p, id); ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(ov <= 1, sk + ' ' + id + ' overflow ' + ov); }
       eq(p.errors, []); await p.context().close();
     }
     const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('#skinSel'); eq(await p.inputValue('#skinSel'), 'retro');
-    await p.selectOption('#skinSel', 'contrast'); await p.waitForSelector('.tile'); eq(await p.evaluate(() => document.documentElement.dataset.skin), 'contrast'); await p.reload(); eq(await p.inputValue('#skinSel'), 'contrast');
+    await p.selectOption('#skinSel', 'contrast'); await p.waitForSelector('.gtile'); eq(await p.evaluate(() => document.documentElement.dataset.skin), 'contrast'); await p.reload(); eq(await p.inputValue('#skinSel'), 'contrast');
     const bw = await p.evaluate(() => getComputedStyle(document.body).backgroundColor); eq(bw, 'rgb(255, 255, 255)'); eq(p.errors, []); await p.context().close();
   });
   await test('launch plumbing: ?lang=de on a campaign link switches the page language and remembers it', async () => {
-    const p = await page(); await p.goto(BASE + 'index.html?lang=de'); await p.waitForSelector('.tile'); eq(await p.evaluate(() => document.documentElement.lang), 'de'); ok((await p.textContent('#asia h2')).includes('Top 10 aus Korea'));
+    const p = await page(); await p.goto(BASE + 'index.html?lang=de'); await p.waitForSelector('.gtile'); eq(await p.evaluate(() => document.documentElement.lang), 'de'); ok((await p.getAttribute('#hq', 'placeholder')).includes('Spiel suchen')); ok((await p.textContent('.h-chips')).includes('Korea'));
     await p.goto(BASE + 'play.html?g=checkers'); await p.waitForFunction(() => document.querySelector('#newBtn').textContent === 'Neues Spiel'); eq(await p.textContent('#gameTitle').then(t => t.includes('Dame')), true);
-    await p.goto(BASE + 'index.html?lang=xx'); await p.waitForSelector('.tile'); eq(await p.evaluate(() => document.documentElement.lang), 'de', 'unknown code ignored'); eq(p.errors, []); await p.context().close();
+    await p.goto(BASE + 'index.html?lang=xx'); await p.waitForSelector('.gtile'); eq(await p.evaluate(() => document.documentElement.lang), 'de', 'unknown code ignored'); eq(p.errors, []); await p.context().close();
   });
 }
