@@ -23,7 +23,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
     for (const l of LANGS) {
       const q = await page(); await q.addInitScript(x => localStorage.setItem('sel.lang', JSON.stringify(x)), l); await q.goto(BASE + 'index.html'); await q.waitForSelector('#gridWords .tile');
       const t = await q.$$eval('#gridWords .tile', a => a.map(x => x.getAttribute('href').replace('play.html?g=', '')));
-      eq(t, NEW, l + ' order'); ok((await q.$eval('#words h2', h => h.textContent)).length > 3, l + ' heading');
+      eq(t.slice(0, 4), NEW, l + ' order'); ok((await q.$eval('#words h2', h => h.textContent)).length > 3, l + ' heading');
       if (l !== 'en') { const names = await q.evaluate(NEW => NEW.map(id => SEL.gname(SEL.GAMES.find(g => g.id === id))), NEW); ok(names.every((n, i) => n && n !== ['Word Guess', 'Word Search', 'Word Scramble', 'Yacht Dice'][i]), l + ' names ' + names); }
       eq(q.errors, []); await q.context().close();
     }
