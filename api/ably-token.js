@@ -1,7 +1,10 @@
 // Vercel serverless function: hands the browser a short-lived Ably token so the secret API key never reaches the page.
 // Set ABLY_API_KEY (format "appId.keyId:secret") in Vercel -> Project -> Settings -> Environment Variables.
+// Optional: ALLOWED_ORIGINS="https://yourdomain.com" stops other websites from minting tokens on your Ably quota.
+const originOk = req => { const allow = (process.env.ALLOWED_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean); if (!allow.length) return true; const o = req.headers.origin || (req.headers.referer || '').replace(/^(https?:\/\/[^/]+).*$/, '$1'); return allow.includes(o); };
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  if (!originOk(req)) { res.status(403).json({ error: 'origin not allowed' }); return; }
   const key = process.env.ABLY_API_KEY;
   if (!key || !key.includes(':')) { res.status(503).json({ error: 'ABLY_API_KEY is not set' }); return; }
   const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);

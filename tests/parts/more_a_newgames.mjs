@@ -84,6 +84,22 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
     eq(p.errors, []); await p.context().close();
   });
 
+  await test('chess: draws — bare kings (insufficient material) and threefold repetition end the game as a draw', async () => {
+    const p = await page(); await load(p, 'chess');
+    await p.evaluate(() => { const C = window.__ch, E = Array(64).fill(null); E[60] = { t: 'K', w: true }; E[4] = { t: 'K', w: false }; E[63] = { t: 'R', w: true }; E[7] = { t: 'B', w: false }; C.S = { b: E, turn: 'w', cast: { wk: 0, wq: 0, bk: 0, bq: 0 }, ep: -1 }; });
+    await p.evaluate(() => { window.__ch.click(63); window.__ch.click(7); });   // Rxh8 leaves K+R vs K: not a draw, the game goes on
+    await p.waitForTimeout(800); eq(await modalOpen(p), false, 'K+R vs K continues');
+    await p.click('#newBtn');
+    await p.evaluate(() => { const C = window.__ch, E = Array(64).fill(null); E[60] = { t: 'K', w: true }; E[4] = { t: 'K', w: false }; E[12] = { t: 'N', w: false }; E[20] = { t: 'R', w: true }; C.S = { b: E, turn: 'w', cast: { wk: 0, wq: 0, bk: 0, bq: 0 }, ep: -1 }; });
+    await p.evaluate(() => { window.__ch.click(20); window.__ch.click(12); });   // Rxe7: the black king can recapture or not; either way material runs low
+    await p.waitForTimeout(1200);
+    const st = await p.evaluate(() => { const C = window.__ch; C.S.b.forEach((x, i) => { if (x && x.t !== 'K') C.S.b[i] = null; }); return C.finish(); });
+    eq(st, true); await p.waitForSelector('.modal-back', { timeout: 3000 }); ok((await p.textContent('.modal')).includes('draw'), 'insufficient material draw');
+    await p.keyboard.press('Escape'); await p.click('#newBtn');
+    const rep = await p.evaluate(() => { const C = window.__ch; const k = Object.keys(C.reps)[0]; C.reps[k] = 3; return C.finish(); });
+    eq(rep, true); eq(p.errors, []); await p.context().close();
+  });
+
   await test('morris: 24 points, 32 lines, 16 mills; placing, mill removal (protected pieces), sliding, flying, blocked and 2-piece losses', async () => {
     const p = await page(); await load(p, 'morris');
     const r = await p.evaluate(() => {

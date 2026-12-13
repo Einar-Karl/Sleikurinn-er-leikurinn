@@ -68,8 +68,10 @@ Game.start = function (ui) {
     for (const m of ms) { const v = search(make(s, m), d - 1, -1e9, 1e9) + (d === 1 ? Math.random() * 120 : Math.random() * 6); if (v < bv - .001) { bv = v; ties = [m]; } else if (Math.abs(v - bv) <= .001) ties.push(m); }
     return ties[Math.floor(Math.random() * ties.length)] || best;
   }
+  let reps = {}, quiet = 0; const key = s => s.b.map(p => p ? (p.w ? p.t : p.t.toLowerCase()) : '.').join('') + s.turn + s.ep + Object.values(s.cast).join('');
+  function material(s) { const ps = s.b.filter(p => p && p.t !== 'K'); if (!ps.length) return true; return ps.length === 1 && (ps[0].t === 'B' || ps[0].t === 'N'); }
   let S, sel, moves, last, over, busy, my = 0, sess = store.get('chess.sess', { w: 0, l: 0, d: 0 }), hist;
-  function newGame() { my++; S = mk(); sel = -1; moves = []; last = null; over = false; busy = false; hist = []; ui.live = false; ui.setUndo(undo); render(); ui.status('Your move (white). Tap a piece, then a highlighted square.'); }
+  function newGame() { my++; S = mk(); sel = -1; moves = []; last = null; over = false; busy = false; hist = []; reps = { [key(S)]: 1 }; quiet = 0; ui.live = false; ui.setUndo(undo); render(); ui.status('Your move (white). Tap a piece, then a highlighted square.'); }
   function render() {
     const lm = legal(S), ck = inCheck(S, S.turn === 'w') ? kingSq(S.b, S.turn === 'w') : -1;
     bt.forEach((x, i) => { const p = S.b[i]; x.textContent = p ? SY[p.t] : ''; let cl = ((((i / 8) | 0) + i % 8) % 2 ? 'd' : 'l') + (p && p.w ? ' w' : ''); if (i === sel) cl += ' sel'; if (last && (i === last.f || i === last.t)) cl += ' last'; if (i === ck) cl += ' chk'; const mv = moves.find(m => m.t === i); if (mv) cl += mv.cap ? ' cap' : ' mv'; x.className = cl; x.style.color = p && !p.w ? '#111' : ''; });
@@ -81,16 +83,20 @@ Game.start = function (ui) {
     if (p && p.w) { sel = i; moves = legal(S).filter(m => m.f === i); } else { sel = -1; moves = []; } render();
   }
   async function play(m) {
-    const mine = my; ui.markLive(); hist.push(S); S = make(S, m); last = m; sel = -1; moves = []; render(); if (m.promo) ui.toast('Promoted to a queen'); if (finish()) return;
-    busy = true; ui.status('Computer is thinking…'); await sleep(250); if (mine !== my) return; const am = aiMove(S); if (!am) return; hist.push(S); S = make(S, am); last = am; busy = false; render(); if (finish()) return; ui.status(inCheck(S, true) ? 'Check! Your move.' : 'Your move.');
+    const mine = my; ui.markLive(); hist.push(S); track(S, m); S = make(S, m); last = m; reps[key(S)] = (reps[key(S)] || 0) + 1; sel = -1; moves = []; render(); if (m.promo) ui.toast('Promoted to a queen'); if (finish()) return;
+    busy = true; ui.status('Computer is thinking…'); await sleep(250); if (mine !== my) return; const am = aiMove(S); if (!am) return; hist.push(S); track(S, am); S = make(S, am); last = am; reps[key(S)] = (reps[key(S)] || 0) + 1; busy = false; render(); if (finish()) return; ui.status(inCheck(S, true) ? 'Check! Your move.' : 'Your move.');
   }
+  function track(s, m) { quiet = (m.cap || s.b[m.f].t === 'P') ? 0 : quiet + 1; }
   function finish() {
-    const ms = legal(S); if (ms.length) return false; over = true; const chk = inCheck(S, S.turn === 'w'), won = chk && S.turn === 'b';
+    const ms = legal(S);
+    const why = !ms.length ? null : material(S) ? 'Not enough pieces left to checkmate — a draw.' : reps[key(S)] >= 3 ? 'The same position appeared three times — a draw.' : quiet >= 100 ? '50 moves without a capture or pawn move — a draw.' : null;
+    if (why) { over = true; ui.status(why); sess.d++; store.set('chess.sess', sess); ui.record(false); setTimeout(() => ui.lose('A draw', '<p>' + why + '</p>'), 500); return true; }
+    if (ms.length) return false; over = true; const chk = inCheck(S, S.turn === 'w'), won = chk && S.turn === 'b';
     ui.status(chk ? (won ? 'Checkmate — you win!' : 'Checkmate — the computer wins.') : 'Stalemate — a draw.'); if (won) sess.w++; else if (chk) sess.l++; else sess.d++; store.set('chess.sess', sess);
     ui.record(won, { metric: hist.length, label: 'Fewest moves', lower: true });
     setTimeout(() => { if (won) { ui.confetti(); ui.win('Checkmate! 🎉', `<p>You won in ${Math.ceil(hist.length / 2)} moves.</p>`); } else ui.lose(chk ? 'Checkmate' : 'Stalemate', `<p>${chk ? 'The computer wins this one.' : 'The game is a draw.'}</p>`); }, 500); return true;
   }
-  function undo() { if (busy || over || hist.length < 2) return; S = hist[hist.length - 2]; hist = hist.slice(0, -2); last = null; sel = -1; moves = []; render(); }
-  window.__ch = { mk, legal, make, perft, get S() { return S; }, set S(v) { S = v; }, inCheck, click, bt };
+  function undo() { if (busy || over || hist.length < 2) return; [S, hist[hist.length - 1]].forEach(x => { reps[key(x)] = Math.max(0, (reps[key(x)] || 1) - 1); }); quiet = Math.max(0, quiet - 2); S = hist[hist.length - 2]; hist = hist.slice(0, -2); last = null; sel = -1; moves = []; render(); }
+  window.__ch = { finish, get reps() { return reps; }, mk, legal, make, perft, get S() { return S; }, set S(v) { S = v; }, inCheck, click, bt };
   ui.onNew(newGame); newGame();
 };
