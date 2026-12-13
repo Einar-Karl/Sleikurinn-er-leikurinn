@@ -1,6 +1,6 @@
 // 7 looks (live switching), several daily challenges on the home page, trophy room + medals, SEO/ads plumbing, analytics events
 import fs from 'node:fs';
-export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
+export default async function ({ N, test, page, load, ok, eq, modalOpen, BASE }) {
   const ROOT = new URL('../../', import.meta.url).pathname;
   const SKINS = ['retro', 'modern', 'classic', 'contrast', 'arcade', 'sakura', 'casino'];
   const read = f => fs.readFileSync(ROOT + f, 'utf8');
@@ -81,7 +81,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
   await test('SEO: home head has canonical, hreflang for 9 languages, Open Graph/Twitter image, valid JSON-LD, manifest; the home page also works without JavaScript for crawlers', async () => {
     const html = read('index.html'); ok(/<link rel="canonical" href="https:\/\/[^"]+\/">/.test(html)); eq((html.match(/rel="alternate" hreflang=/g) || []).length, 10);
     ok(html.includes('property="og:image"') && html.includes('twitter:card') && html.includes('rel="manifest"') && html.includes('max-image-preview:large'));
-    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]); eq(ld.map(x => x['@type']), ['WebSite', 'ItemList']); eq(ld[1].itemListElement.length, 47);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]); eq(ld.map(x => x['@type']), ['WebSite', 'ItemList']); eq(ld[1].itemListElement.length, N);
     ok(!html.includes('example.com'), 'no placeholder domain'); ok(/<noscript>[\s\S]*g\/en\/klondike\.html/.test(html), 'crawlable link list in <noscript>');
     for (const f of ['og.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png']) ok(fs.statSync(ROOT + f).size > 2000, f + ' exists');
     const png = fs.readFileSync(ROOT + 'og.png'); eq([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], 'og.png is 1200x630');
@@ -94,14 +94,14 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
     const g = read('g/en/klondike.html'); const ld = JSON.parse(g.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     ok(ld[0]['@type'].includes('VideoGame') && ld[0].offers.price === '0' && ld[1]['@type'] === 'BreadcrumbList');
     ok(g.includes('og:image') && g.includes('twitter:card') && /rel="canonical" href="https:\/\/sleikurinn-er-leikurinn\.vercel\.app\/g\/en\/klondike\.html"/.test(g), 'canonical');
-    const sm = read('sitemap.xml'); ok(sm.includes('xmlns:xhtml') && sm.includes('<lastmod>') && !sm.includes('example.com')); eq((sm.match(/<url>/g) || []).length, 1 + 9 * 48 + 2);
+    const sm = read('sitemap.xml'); ok(sm.includes('xmlns:xhtml') && sm.includes('<lastmod>') && !sm.includes('example.com')); eq((sm.match(/<url>/g) || []).length, 1 + 9 * (N + 1) + 2);
     ok(/hreflang="ja" href="[^"]*\/g\/ja\/klondike\.html"/.test(sm)); const rb = read('robots.txt'); ok(rb.includes('Disallow: /api/') && rb.includes('Sitemap: https://'));
     for (const f of ['g/ja/mahjong.html', 'g/ar/sudoku.html', 'g/de/index.html']) ok(read(f).includes('hreflang="en"'), f);
     const p = await page(); await p.goto(BASE + 'play.html?g=sudoku&lang=de'); await p.waitForFunction(() => window.Game); eq(await p.evaluate(() => document.querySelector('link[rel=canonical]').getAttribute('href').endsWith('/g/de/sudoku.html')), true, 'play page canonicalises to the static page'); await p.context().close();
   });
 
   await test('ads plumbing: About + Privacy pages (contact shown only when set), 404 page, analytics sends play/win/daily/medal events only when configured', async () => {
-    let p = await page(); await p.goto(BASE + 'about.html'); await p.waitForSelector('h1'); ok((await p.textContent('main')).includes('47 classic games')); eq(await p.$('#contact'), null, 'no empty contact line'); await p.context().close();
+    let p = await page(); await p.goto(BASE + 'about.html'); await p.waitForSelector('h1'); ok((await p.textContent('main')).includes(N + ' classic games')); eq(await p.$('#contact'), null, 'no empty contact line'); await p.context().close();
     p = await page(); await p.goto(BASE + 'privacy.html'); ok(/Ably/.test(await p.textContent('main')) && /Advertising/.test(await p.textContent('main'))); await p.context().close();
     p = await page(); await p.route('**/js/site-config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'window.SEL_SITE={contact:"hello@example.org",analytics:{src:"https://stats.test/js/script.js",domain:"example.org"}};' }));
     await p.route('https://stats.test/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.__loaded=1;' }));

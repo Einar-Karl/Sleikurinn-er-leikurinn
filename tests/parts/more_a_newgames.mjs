@@ -3,12 +3,12 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
   const phone = { viewport: { width: 390, height: 800 }, mobile: true, touch: true };
   const NEW = ['bubbles', 'match3', 'stack', 'chess', 'morris', 'hex'];
 
-  await test('categories: every game sits in exactly one of five groups; nav, pills and titles exist in 9 languages', async () => {
+  await test('categories: every game sits in exactly one of six groups; nav, pills and titles exist in 9 languages', async () => {
     const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile');
     const cats = await p.evaluate(() => { const o = {}; SEL.GAMES.forEach(g => { (o[g.cat] = o[g.cat] || []).push(g.id); }); return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.length])); });
-    eq(['asia', 'cards', 'strategy', 'puzzle', 'arcade'].map(k => cats[k]), [10, 12, 10, 10, 5]); eq(Object.keys(cats).length, 5);
-    eq(await p.$$eval('.site-head a[href^="#"]', a => a.map(x => x.getAttribute('href'))), ['#asia', '#cards', '#strategy', '#puzzle', '#arcade']);
-    eq(await p.$$eval('.jump .pill', a => a.map(x => x.getAttribute('href'))), ['#asia', '#cards', '#strategy', '#puzzle', '#arcade']);
+    eq(Object.keys(cats).sort(), ['arcade', 'asia', 'cards', 'puzzle', 'strategy', 'words']); eq(cats.asia, 10);
+    eq(await p.$$eval('.site-head a[href^="#"]', a => a.map(x => x.getAttribute('href'))), ['#asia', '#cards', '#words', '#strategy', '#puzzle', '#arcade']);
+    eq(await p.$$eval('.jump .pill', a => a.map(x => x.getAttribute('href'))), ['#asia', '#cards', '#words', '#strategy', '#puzzle', '#arcade']);
     const keys = ['strategy', 'strategySub', 'puzzle', 'puzzleSub', 'arcade', 'arcadeSub', 'navStrategy', 'navPuzzle', 'navArcade', 'pillStrategy', 'pillPuzzle', 'pillArcade', 'cards', 'cardsSub'];
     const en = await p.evaluate(keys => keys.map(k => SEL.tr(k)), keys); ok(en.every(Boolean), 'en keys');
     for (const l of ['zh', 'hi', 'es', 'ar', 'fr', 'de', 'ja', 'ko']) {

@@ -2,7 +2,9 @@
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 const BASE = process.env.BASE || 'http://localhost:8123/';
 const filter = process.argv[2];
-const IDS = ['klondike','spider','freecell','hearts','spades','blackjack','crazy8','gofish','holdem','gin','2048','minesweeper','snake','sudoku','tetris','connect4','tictactoe','memory','breakout','reversi','mahjong','shisen','gostop','omok','baduk','nonogram','sevens','oldmaid','daifugo','yut','checkers','mancala','pegsolitaire','pyramid','tripeaks','sliding','hanoi','lightsout','simon','dots','battleship'];
+import fsx from 'node:fs';
+const ALL = [...fsx.readFileSync(new URL('../js/core.js', import.meta.url), 'utf8').match(/const GAMES = \[[\s\S]*?\n  \];/)[0].matchAll(/\{ id: '([^']+)'/g)].map(m => m[1]);
+const IDS = ALL, N = ALL.length;
 const browser = await chromium.launch();
 let pass = 0, fail = 0; const failures = [];
 async function page(opts = {}, fast = true) {
@@ -26,11 +28,12 @@ const load = async (p, id) => { await p.goto(BASE + 'play.html?g=' + id); await 
 const modalOpen = p => p.$('.modal-back').then(x => !!x);
 
 // ---------------- site ----------------
-await test('home: five easy categories (10 Asia, 12 cards, 10 strategy, 10 puzzle, 5 arcade), all linkable', async () => {
+await test('home: six easy categories, every game linkable once', async () => {
   const p = await page(); await p.goto(BASE + 'index.html'); await p.waitForSelector('.tile');
-  for (const [g, n] of [['Asia', 10], ['Cards', 12], ['Strategy', 10], ['Puzzle', 10], ['Arcade', 5]]) eq(await p.$$eval('#grid' + g + ' .tile', t => t.length), n, g);
-  const hrefs = await p.$$eval('.cat:not(.daily) .tile', t => t.map(a => a.getAttribute('href'))); eq(hrefs.length, 47);
-  eq(new Set(hrefs).size, 47, 'unique hrefs'); eq(p.errors, []); await p.context().close();
+  const per = await p.evaluate(() => { const o = {}; SEL.GAMES.forEach(g => { o[g.cat] = (o[g.cat] || 0) + 1; }); return o; });
+  for (const g of ['Asia', 'Cards', 'Words', 'Strategy', 'Puzzle', 'Arcade']) eq(await p.$$eval('#grid' + g + ' .tile', t => t.length), per[g.toLowerCase()], g);
+  const hrefs = await p.$$eval('.cat:not(.daily) .tile', t => t.map(a => a.getAttribute('href'))); eq(hrefs.length, N);
+  eq(new Set(hrefs).size, N, 'unique hrefs'); eq(p.errors, []); await p.context().close();
 });
 await test('home: theme toggle persists', async () => {
   const p = await page(); await p.goto(BASE + 'index.html'); const before = await p.evaluate(() => document.documentElement.dataset.theme);
@@ -56,7 +59,7 @@ for (const id of IDS) {
     }
   });
 }
-const H = { test, page, load, ok, eq, clickBtn, modalOpen, BASE, browser };
+const H = { ALL, N, test, page, load, ok, eq, clickBtn, modalOpen, BASE, browser };
 import fs from 'node:fs';
 const parts = ['solitaire', 'seats', 'simple', ...fs.readdirSync(new URL('./parts/', import.meta.url)).filter(f => /^(asia|more)_.*\.mjs$/.test(f)).map(f => f.replace('.mjs', '')).sort()];
 for (const f of parts) { try { await (await import('./parts/' + f + '.mjs')).default(H); } catch (e) { if (e.code === 'ERR_MODULE_NOT_FOUND') console.log('(missing part ' + f + ')'); else throw e; } }

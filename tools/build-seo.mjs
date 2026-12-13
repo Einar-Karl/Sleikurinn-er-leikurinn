@@ -104,7 +104,7 @@ ${LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE}/g/${l}/ind
 <link rel="alternate" hreflang="x-default" href="${SITE}/">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="theme-color" content="#1a3a8a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta property="og:title" content="Sleikurinn er leikurinn — free card games &amp; simple games"><meta property="og:description" content="47 free classic games — Solitaire, Mahjong, Sudoku, Go, Hearts and more — in 9 languages. No sign-up."><meta property="og:type" content="website"><meta property="og:url" content="${SITE}/"><meta property="og:site_name" content="Sleikurinn er leikurinn"><meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:title" content="Sleikurinn er leikurinn — free card games &amp; simple games"><meta property="og:description" content="${data.en.games.length} free classic games — Solitaire, Mahjong, Sudoku, Go, Hearts and more — in 9 languages. No sign-up."><meta property="og:type" content="website"><meta property="og:url" content="${SITE}/"><meta property="og:site_name" content="Sleikurinn er leikurinn"><meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}/og.png">
 <script type="application/ld+json">${homeLd}</script>
 <!--seo:end-->`;

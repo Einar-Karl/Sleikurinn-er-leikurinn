@@ -47,7 +47,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE }) {
     eq(await p.evaluate(() => [SEL.daily.done('lightsout'), SEL.daily.streak()]), [true, 3]); await p.keyboard.press('Escape');
     await p.addInitScript(() => { window.__today = '2026-03-05'; }); await p.goto(BASE + 'index.html'); await p.waitForSelector('#dailyBox .tile');
     ok((await p.textContent('.daily-status')).includes('3'), await p.textContent('.daily-status')); ok((await p.$$eval('.daily-chips .chip', c => c.map(x => x.textContent))).some(x => x.includes('✓')) || (await p.$$eval('#dailyBox .tile.done', t => t.length)) === 1, 'finished game is ticked (chip or featured tile)');
-    eq(await p.$$eval('.daily-chips .chip', c => c.length), 15); ok((await p.getAttribute('#dailyBox .tile', 'href')).endsWith('&daily=1'));
+    eq(await p.$$eval('.daily-chips .chip', c => c.length), 17); ok((await p.getAttribute('#dailyBox .tile', 'href')).endsWith('&daily=1'));
     eq(p.errors, []); await p.context().close();
     // a gap resets the streak
     const q = await dpage('lightsout', '2026-03-10'); await q.evaluate(() => localStorage.setItem('sel.daily', JSON.stringify({ days: { '2026-03-05': ['sudoku'], '2026-03-08': ['x'] } }))); eq(await q.evaluate(() => SEL.daily.streak()), 0); await q.context().close();
