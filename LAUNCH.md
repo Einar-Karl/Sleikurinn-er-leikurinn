@@ -6,7 +6,7 @@ Status key: ✅ done in the repo · 🔧 needs a decision/credential from the ow
 | # | Item | Status | Notes |
 |---|------|--------|-------|
 | 1 | **Hosting + domain** | 🔧 | Static site → any static host (Vercel, Netlify, Cloudflare Pages: free tier is enough). Pick the domain first and check the name/trademark. |
-| 2 | **Online server for multiplayer** | 🔧 | Create a free Ably app, set `ABLY_API_KEY` in Vercel, set `authUrl: '/api/ably-token'` in `js/net-config.js`, test with two real devices on different networks. Until then rooms only work between tabs on one device. |
+| 2 | **Online server for multiplayer** | 🔧 | Create a free Ably app, set `ABLY_API_KEY` in Vercel and redeploy (internet play switches on by itself), then test with two real devices on different networks. Until then rooms only work between tabs on one device. |
 | 3 | **Legal pages** | 🛠 | Germany/Austria: *Impressum* (name, address, contact) is mandatory for any commercial site. Privacy notice (only localStorage today; analytics/ads change that). With ads: a consent banner (EU/UK) — ad networks require a certified CMP. |
 | 4 | **Measurement** | 🛠 | Privacy-friendly analytics + a **7-day-return** event (store first-visit date in localStorage, fire an event on a return visit 7 days later). Without this the demand test cannot be read. |
 | 5 | **Native-speaker review** | 🔧 | fr, de, ja, ko, zh, es, hi, ar (Arabic also needs an RTL check on real devices): UI, game names, blurbs and the plain-language rules in `js/rules/*.js` (machine-written first drafts). Still English: in-game status messages ("Your turn…"). |
@@ -20,7 +20,7 @@ Status key: ✅ done in the repo · 🔧 needs a decision/credential from the ow
 | 9 | Accessibility pass | 🛠 | High-contrast skin, large text and labelled controls exist ✅; still to do: screen-reader labels on game boards, keyboard play for every game. |
 | 10 | Monetisation decision | 🔧 | Display ads (needs approval + `ads.txt` + consent), sponsorship by care homes/senior clubs, or premium (no ads). Decide *before* designing ad slots. |
 | 11 | Support contact + feedback link | 🛠 | One e-mail address and a "tell us what's wrong" link on every page. |
-| 12 | Abuse limits for online rooms | 🛠 | Today: no chat, 5-letter room codes, 2 players per room. Add rate-limiting if usage grows. |
+| 12 | Abuse limits for online rooms | 🛠 | Today: chat is fixed phrases + emoji only (1 per 1.2 s), 5-letter room codes, max 4 per room. Add rate-limiting if usage grows. |
 
 ## C. The demand test (decide with numbers, not hope)
 1. Pick 3 games with no text dependence (Mahjong Solitaire, Solitaire, Sudoku) and one language (suggest Japan or Germany).
@@ -33,7 +33,7 @@ Status key: ✅ done in the repo · 🔧 needs a decision/credential from the ow
 
 ## E. Growth switches you still have to flip
 1. Pick the domain (the build currently uses `https://sleikurinn-er-leikurinn.vercel.app`), then `SITE_URL=https://<domain> node tools/build-seo.mjs`, commit, deploy, and submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools (also Naver/Yandex if you target Korea/Russia).
-2. Ably key + `authUrl` in `js/net-config.js` → online rooms and Quick match switch on; Upstash Redis from the Vercel Marketplace + `scores: true` → daily leaderboard.
+2. Ably key in Vercel → online rooms and Quick match switch on; Upstash Redis from the Vercel Marketplace + `scores: true` → daily leaderboard.
 3. Still missing versus the big sites: matchmaking with strangers + chat, accounts/ratings, a visual polish pass (animation, sound), strong Hold'em/Gin/Go-Stop computer players.
 
 

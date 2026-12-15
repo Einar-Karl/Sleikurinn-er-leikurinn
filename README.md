@@ -32,10 +32,13 @@ Senior-friendly extras: **A+** button (large-text mode), a labelled **language d
 ## Adaptive difficulty ("Auto")
 Games with a difficulty setting (Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Sudoku, Minesweeper, Spider, Nonogram) have an **Auto** choice: two wins in a row → next level up, any loss → one level down (a toast says so). The level is remembered per game in localStorage. Fixed levels are never changed.
 
-## Online 2-player rooms
-Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Checkers and Mancala have an **Online** choice: *Create room* gives a 5-letter code + invite link (`play.html?g=omok&room=ABCDE`); the friend opens the link or types the code. Host plays first.
-- Without configuration rooms work **between tabs on the same device** (BroadcastChannel) – good for demos and tests.
-- For real internet play (Ably): create a free Ably app, add `ABLY_API_KEY` (`appId.keyId:secret`) in Vercel → Settings → Environment Variables, redeploy, and set `authUrl: '/api/ably-token'` in `js/net-config.js`. The browser gets a short-lived token from `api/ably-token.js` limited to `sel-*` channels, so the secret never reaches the page. Enables ⚡ Quick match and the open-rooms list. Nothing is stored. Tested against a stubbed SDK only — verify with two real devices.
+## Online rooms
+14 games have an **Online** choice: Gomoku, Go, Connect Four, Reversi, Tic-Tac-Toe, Checkers, Mancala, Chess, Xiangqi, Shogi, Backgammon (2 players), Chinese Checkers (2–3), Snakes & Ladders and Ludo (2–4; empty seats are played by the computer).
+- **Quick match** pairs you with whoever is waiting; **Invite a friend** gives a 5-letter code plus WhatsApp / LINE / share / copy buttons (`play.html?g=omok&room=ABCDE`).
+- Each player sets a name and one of 16 avatars. In-game: room score, 10 translated quick phrases + emoji chat (rate-limited, no free text — nothing to moderate), a "your turn" ding/vibration/title flash, and the first move alternates each rematch.
+- Resilient: per-sender ordered delivery with resend, heartbeats (weak/gone indicators), automatic rejoin after a reload or phone sleep (15 min), and a leaver's seat passes to the computer in multi-seat games.
+- Without a key rooms work **between tabs on the same device** (BroadcastChannel) – good for demos and tests.
+- **Real internet play (Ably):** create a free Ably app, add `ABLY_API_KEY` (`appId.keyId:secret`) in Vercel → Settings → Environment Variables and redeploy. No code edit: the page asks `/api/ably-token?check=1` and switches internet play on by itself. The browser gets a short-lived token limited to `sel-*` channels, so the secret never reaches the page. Nothing is stored. Tested against a local relay that imitates the Ably SDK — verify with two real devices.
 - Games with hidden information or dice (Go-Stop, Yut, card games) need a host-authoritative design and are not online yet.
 
 ## Run
