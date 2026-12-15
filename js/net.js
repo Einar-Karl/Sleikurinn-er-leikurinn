@@ -172,12 +172,12 @@
           else if (max === 2 && free > 0) seats[free] = Object.assign({ pid: m.pid, last: Date.now(), st: 'ok' }, prof);
           else { post({ k: 'full', to: m.pid }); return; }
           const at = seatOf(m.pid); post({ k: 'welcome', to: m.pid, seat: at, r: roster(), max, started, gn }); broadcastRoster(); cb.connected(at);
-          if (max === 2) start(started); // two-player rooms start as soon as both are in
+          if (max === 2 || (!started && seats.length === max)) start(started); // start as soon as the room is full
           return;
         }
         if (seatOf(m.pid) < 0 && m.k !== 'bye') { post({ k: 'who', to: m.pid }); return; } // host reloaded and lost the roster
       } else {
-        if (m.k === 'welcome') { const first = mySeat < 0; setRoster(m.r); mySeat = m.seat; started = !!m.started; gn = m.gn || 0; clearInterval(joinT); joinT = null; if (first) { startBeat(); cb.connected(mySeat); } cb.roster(); return; }
+        if (m.k === 'welcome') { const first = mySeat < 0; if (m.max) max = m.max; setRoster(m.r); mySeat = m.seat; started = !!m.started; gn = m.gn || 0; clearInterval(joinT); joinT = null; if (first) { startBeat(); cb.connected(mySeat); } cb.roster(); return; }
         if (m.k === 'full') { if (mySeat < 0) { clearInterval(joinT); cb.error('full'); } return; }
         if (m.k === 'who') { got[m.pid] = 0; buf[m.pid] = {}; post(Object.assign({ k: 'join', fresh: 0 }, me())); return; }
         if (m.k === 'roster') { if (mySeat < 0) return; setRoster(m.r); started = !!m.started; cb.roster(); if (mySeat < 0) { cb.error('full'); } return; }
@@ -245,7 +245,8 @@
 
   // ---- lobby UI + glue for a game ----
   function online(ui, gid, h) {
-    const max = Math.max(2, Math.min(4, h.seats || 2));
+    const seatsNow = () => Math.max(2, Math.min(4, +(typeof h.seats === 'function' ? h.seats() : h.seats) || 2));
+    let max = seatsNow(); // a guest learns the room size from the host
     let room = null, panel = null, active = false, quick = false, lob = null, pollT = null, cntT = null, editing = false;
     const score = {}; let draws = 0;
     const optKey = h.optKey, isMode = () => ui.opt(optKey) === 'online';
@@ -357,7 +358,7 @@
     }
     function begin() { active = true; remember(); if (lob) lob.leave(); stopTimers(); playing(); h.onStart(role(), info()); if (max === 2 && room.gn > 0) ui.toast(t('firstNow', nameOf(room.gn % 2 === 0 ? 0 : 1)), 2200); }
     function wire(r) {
-      r.cb.connected = seat => { if (max === 2 && r.host) return; if (!r.host) { remember(); if (max > 2 && !r.started) waiting(); } if (r.host && seat > 0) { ui.toast(t('joined', label(r.seats[seat])), 2200); alertTurn(); } };
+      r.cb.connected = seat => { if (!r.host) max = r.max; if (max === 2 && r.host) return; if (!r.host) { remember(); if (max > 2 && !r.started) waiting(); } if (r.host && seat > 0) { ui.toast(t('joined', label(r.seats[seat])), 2200); alertTurn(); } };
       r.cb.roster = () => { if (!room) return; if (!active) { waiting(); if (room.host && lob && max > 2) lob.enter({ code: room.code, n: room.humans, max }).catch(() => {}); } else playing(); };
       r.cb.start = () => { quick = false; begin(); };
       r.cb.msg = (d, seat) => {
@@ -376,7 +377,7 @@
       r.cb.error = k => { const wasQuick = quick; teardown(true); if (wasQuick) doQuick(); else menu('', k); };
     }
     async function doHost(fromQuick, code) {
-      unlockAudio(); const q = !!fromQuick; teardown(true); quick = q; room = Room(gid, max); wire(room); setPanel(el('div', { class: 'netrow' }, el('span', { class: 'netspin' }), tr('connecting')));
+      unlockAudio(); const q = !!fromQuick; teardown(true); quick = q; max = seatsNow(); room = Room(gid, max); wire(room); setPanel(el('div', { class: 'netrow' }, el('span', { class: 'netspin' }), tr('connecting')));
       try {
         await room.hostRoom(code); remember(); waiting();
         if (useRealtime()) {
@@ -387,7 +388,7 @@
       } catch (e) { teardown(true); menu('', 'fail'); }
     }
     async function doJoin(code, fromQuick, fresh) {
-      unlockAudio(); teardown(true); quick = !!fromQuick; room = Room(gid, max); wire(room); setPanel(el('div', { class: 'netrow' }, el('span', { class: 'netspin' }), tr('connecting')));
+      unlockAudio(); teardown(true); quick = !!fromQuick; room = Room(gid, 4); wire(room); setPanel(el('div', { class: 'netrow' }, el('span', { class: 'netspin' }), tr('connecting')));
       try { await room.join(code, fresh); } catch (e) { teardown(true); menu('', 'fail'); }
     }
     // results feed the room score (2-seat rooms)

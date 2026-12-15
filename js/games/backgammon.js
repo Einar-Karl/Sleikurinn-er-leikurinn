@@ -7,7 +7,12 @@ Game.start = function (ui) {
   .bg-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
   .bg-die{font-size:2.6rem;line-height:1;color:var(--ink)}
   .bg-die.u{opacity:.25}`);
-  ui.option('lv', 'Opponent', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
+  const lvSel = ui.option('lv', 'Opponent', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['online', SEL.tr('online')]], 'medium', { ladder: ['easy', 'medium', 'hard'] });
+  // online: each screen shows its own player as white moving to the bottom right; the other side's moves arrive in their own view and are mirrored
+  const isOn = () => ui.opt('lv') === 'online';
+  const OL = SEL.online(ui, 'backgammon', { optKey: 'lv', sel: lvSel, onStart: () => newGame(true), onNew: () => newGame(true), onMsg: d => remote(d),
+    onGone: () => { busy = true; ui.status(SEL.tr('opponentLeft')); } });
+  let seq = [];
   const FACE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
   // state: b[1..24] (+ = your checkers, - = computer); you move 24 → 1 and bear off below 1. bar/off: [you, computer]
   const start = () => { const b = Array(26).fill(0); b[24] = 2; b[13] = 5; b[8] = 3; b[6] = 5; b[1] = -2; b[12] = -5; b[17] = -3; b[19] = -5; return { b, bar: [0, 0], off: [0, 0] }; };
@@ -110,12 +115,28 @@ Game.start = function (ui) {
     const offHit = s_('rect', { x: 296, y: 125, width: 30, height: 117, fill: 'transparent', class: 'pt' }); offHit.addEventListener('click', () => tap(0)); svg.append(offHit);
     diceEl.innerHTML = ''; if (dice) { const used = dice.length === 2 ? dice.slice() : [dice[0], dice[0], dice[0], dice[0]]; let l = left.slice(); used.forEach(d => { const i = l.indexOf(d), u = i < 0; if (!u) l.splice(i, 1); diceEl.append(el('span', { class: 'bg-die' + (u ? ' u' : ''), text: FACE[d], 'aria-label': String(d) })); }); }
     rollBtn.textContent = '🎲 ' + msg('Roll'); rollBtn.hidden = !(turn === 0 && !dice && !over);
-    ui.showScore([['You', S.off[0] + '/15'], ['Computer', S.off[1] + '/15']]);
+    ui.showScore([['You', S.off[0] + '/15'], [isOn() ? 'Opponent' : 'Computer', S.off[1] + '/15']]);
   }
-  function newGame() { gen++; S = start(); over = false; busy = false; sel = null; hist = []; ui.live = false; turn = 0; dice = null; left = []; ui.setUndo(undo); ui.undoEnabled(false); draw(); ui.status('Roll the dice to start. You play white and move toward the bottom right.'); }
+  function newGame(fromNet) {
+    if (isOn()) { if (!OL.active) OL.open(); else if (fromNet !== true) OL.newGame(); } else OL.close();
+    gen++; S = start(); over = false; busy = false; sel = null; hist = []; seq = []; ui.live = false; turn = 0; dice = null; left = []; ui.setUndo(undo); ui.undoEnabled(false);
+    if (isOn()) { busy = !OL.active; turn = OL.active && OL.role === 2 ? 1 : 0; draw(); ui.status(!OL.active ? '' : turn === 0 ? 'Roll the dice to start. You play white and move toward the bottom right.' : SEL.tr('oppTurn')); return; }
+    draw(); ui.status('Roll the dice to start. You play white and move toward the bottom right.');
+  }
+  // the other player's roll (shown at once) and their whole turn (sent when they finish it)
+  async function remote(d) {
+    if (!d || over || !OL.active || turn !== 1) return;
+    if (d.k === 'roll' && d.a >= 1 && d.a <= 6 && d.b >= 1 && d.b <= 6) { dice = [d.a, d.b]; left = d.a === d.b ? [d.a, d.a, d.a, d.a] : [d.a, d.b]; draw(); ui.status(msg('Your opponent rolled {}.').replace('{}', d.a + '–' + d.b)); return; }
+    if (d.k !== 'turn' || !Array.isArray(d.seq)) return;
+    const g = gen; busy = true; let cur = flip(S);
+    for (const m of d.seq) { if (!Array.isArray(m) || !(m[0] >= 0 && m[0] <= 25 && m[1] >= 0 && m[1] <= 25)) continue; cur = apply(cur, m); S = flip(cur); if (left.length) left.splice(0, 1); draw(); await sleep(window.__fast ? 0 : 380); if (g !== gen) return; }
+    if (!d.seq.length) ui.toast(msg('Your opponent has no legal move.'), 1400);
+    busy = false; if (S.off[1] === 15) return finish(false);
+    turn = 0; dice = null; left = []; draw(); ui.status('Your turn — roll the dice.'); OL.myTurn();
+  }
   const roll = () => { const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6); dice = [a, b]; left = a === b ? [a, a, a, a] : [a, b]; };
   function humanRoll() {
-    if (turn !== 0 || dice || over) return; ui.markLive(); roll(); hist = [];
+    if (turn !== 0 || dice || over || busy) return; ui.markLive(); roll(); hist = []; seq = []; if (isOn()) OL.send({ k: 'roll', a: dice[0], b: dice[1] });
     if (!legal(S, left).length) { draw(); ui.status('No legal move — your turn passes.'); setTimeout(() => endHuman(), window.__fast ? 0 : 1400); return; }
     draw(); ui.status('Tap a checker, then where it should go.');
   }
@@ -134,14 +155,14 @@ Game.start = function (ui) {
     sel = null; draw();
   }
   function doMove({ m, d }) {
-    hist.push({ S: clone(S), left: left.slice() }); ui.undoEnabled(true);
-    S = apply(S, m); left.splice(left.indexOf(d), 1); sel = null; ui.markLive();
-    if (S.off[0] === 15) return finish(true);
+    hist.push({ S: clone(S), left: left.slice(), n: seq.length }); ui.undoEnabled(true);
+    S = apply(S, m); left.splice(left.indexOf(d), 1); sel = null; ui.markLive(); seq.push(m.slice());
+    if (S.off[0] === 15) { if (isOn()) OL.send({ k: 'turn', seq }); return finish(true); }
     if (!left.length || !legal(S, left).length) { draw(); setTimeout(endHuman, window.__fast ? 0 : 450); return; }
     draw(); ui.status('Keep going — ' + left.length + ' more.');
   }
-  function undo() { if (turn !== 0 || !hist.length) return; const h = hist.pop(); S = h.S; left = h.left; sel = null; ui.undoEnabled(hist.length > 0); draw(); }
-  function endHuman() { if (over || turn !== 0) return; turn = 1; dice = null; hist = []; ui.undoEnabled(false); cpu(); }
+  function undo() { if (turn !== 0 || !hist.length) return; const h = hist.pop(); S = h.S; left = h.left; seq.length = h.n || 0; sel = null; ui.undoEnabled(hist.length > 0); draw(); }
+  function endHuman() { if (over || turn !== 0) return; turn = 1; dice = null; hist = []; ui.undoEnabled(false); if (isOn()) { OL.send({ k: 'turn', seq }); seq = []; left = []; draw(); ui.status(SEL.tr('oppTurn')); return; } cpu(); }
   async function cpu() {
     const g = gen; busy = true; draw(); ui.status('The computer is rolling…'); await sleep(window.__fast ? 0 : 700); if (g !== gen) return;
     roll(); draw(); await sleep(window.__fast ? 0 : 600); if (g !== gen) return;
@@ -157,8 +178,8 @@ Game.start = function (ui) {
   function finish(won) {
     over = true; busy = false; dice = null; draw(); const gammon = won ? S.off[1] === 0 : S.off[0] === 0;
     ui.record(won); const html = gammon ? `<p>${msg('Gammon! Your opponent bore off no checkers.')}</p>` : '';
-    if (won) { ui.status('You win!'); ui.win(gammon ? 'Gammon — you win! 🎉' : 'You win! 🎉', html); } else { ui.status('The computer wins'); ui.lose('The computer wins', html); }
+    if (won) { ui.status('You win!'); ui.win(gammon ? 'Gammon — you win! 🎉' : 'You win! 🎉', html); } else { ui.status(isOn() ? 'Your opponent wins.' : 'The computer wins'); ui.lose(isOn() ? 'Your opponent wins.' : 'The computer wins', html); }
   }
-  window.__bg = { get S() { return S; }, set S(v) { S = v; draw(); }, get left() { return left; }, set left(v) { left = v; dice = v.length ? [v[0], v[1] || v[0]] : null; draw(); }, get turn() { return turn; }, get over() { return over; }, legal: () => legal(S, left), singles, maxLen, finals, flip, apply, start, tap, roll: humanRoll, evaluate: s => evaluate(s, W.hard), finish };
+  window.__bg = { get dice() { return dice; }, get busy() { return busy; }, get S() { return S; }, set S(v) { S = v; draw(); }, get left() { return left; }, set left(v) { left = v; dice = v.length ? [v[0], v[1] || v[0]] : null; draw(); }, get turn() { return turn; }, get over() { return over; }, legal: () => legal(S, left), singles, maxLen, finals, flip, apply, start, tap, roll: humanRoll, evaluate: s => evaluate(s, W.hard), finish };
   ui.onNew(newGame); newGame();
 };

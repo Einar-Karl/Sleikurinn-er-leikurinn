@@ -15,6 +15,10 @@ Game.start = function (ui) {
   .sn-pl i{width:14px;height:14px;border-radius:50%;display:inline-block}`);
   ui.option('n', 'Players', [['2', '2 players'], ['4', '4 players']], '2');
   ui.option('exact', 'Finish', [['no', 'Any roll reaches 100'], ['yes', 'Exact roll to 100']], 'no');
+  const modeSel = ui.option('mode', 'Opponent', [['cpu', 'Computer'], ['online', SEL.tr('online')]], 'cpu');
+  const isOn = () => ui.opt('mode') === 'online';
+  const OL = SEL.online(ui, 'snakes', { optKey: 'mode', sel: modeSel, seats: () => (ui.opt('n') === '4' ? 4 : 2),
+    onStart: (role, info) => newGame(true, info), onNew: () => newGame(true, OL.info), onMsg: d => receive(d), onGone: (role, seat) => gone(seat) });
   // our own board: ladders go up, snakes go down
   const LADDERS = { 3: 22, 8: 30, 20: 41, 28: 55, 36: 57, 51: 72, 63: 81, 71: 92 };
   const SNAKES = { 17: 4, 34: 12, 48: 26, 62: 43, 66: 45, 88: 67, 95: 56, 98: 79 };
@@ -45,7 +49,12 @@ Game.start = function (ui) {
   const dieEl = el('span', { class: 'sn-die', text: '🎲' }), rollBtn = el('button', { class: 'btn primary', onclick: () => humanRoll() }), plEl = el('div', { class: 'sn-pl' });
   ui.root.append(el('div', { class: 'sn' }, board, el('div', { class: 'sn-ctl' }, dieEl, rollBtn), plEl));
   let pos, players, turn, die, over, busy, gen = 0;
-  const name = c => lab(NAMES[c]);
+  // who controls each colour: this screen, another person online, or the computer (played by the host's screen)
+  let me = 0, names = {}, humanCols = new Set([0]), nstep = 0, queue = {}, chain = Promise.resolve();
+  const online = () => isOn() && OL.active;
+  const cpuC = c => (online() ? !humanCols.has(c) : c !== me);
+  const runsCpu = () => !online() || OL.isHost;
+  const name = c => names[c] || lab(NAMES[c]);
   function draw() {
     toks.forEach((t, c) => {
       if (!players.includes(c) || pos[c] === 0) { t.style.display = 'none'; return; }
@@ -53,11 +62,21 @@ Game.start = function (ui) {
       t.style.left = (x + (same.length > 1 ? (k % 2 ? 2 : -2) : 0)) + '%'; t.style.top = (y + (same.length > 1 ? (k > 1 ? 2 : -2) : 0)) + '%'; t.style.zIndex = 3 + (c === turn ? 1 : 0);
     });
     plEl.innerHTML = ''; players.forEach(c => { const i = el('i'); i.style.background = COLS[c]; plEl.append(el('span', { class: c === turn && !over ? 'on' : '' }, i, name(c) + ' · ' + (pos[c] || 0))); });
-    rollBtn.textContent = '🎲 ' + msg('Roll'); rollBtn.disabled = !(turn === 0 && !over && !busy);
+    rollBtn.textContent = '🎲 ' + msg('Roll'); rollBtn.disabled = !(turn === me && !over && !busy && (!isOn() || online()));
   }
-  function newGame() {
-    gen++; players = ui.opt('n') === '4' ? [0, 1, 2, 3] : [0, 1]; pos = [0, 0, 0, 0]; turn = 0; die = null; over = false; busy = false; ui.live = false; dieEl.textContent = '🎲';
-    draw(); ui.status('Your turn — roll the die.');
+  function newGame(fromNet, info) {
+    if (isOn()) { if (!OL.active) OL.open(); else if (fromNet !== true) { OL.newGame(); info = OL.info; } } else OL.close();
+    gen++; nstep = 0; queue = {}; chain = Promise.resolve();
+    players = ui.opt('n') === '4' ? [0, 1, 2, 3] : [0, 1]; pos = [0, 0, 0, 0]; die = null; over = false; busy = isOn() && !OL.active; ui.live = false; dieEl.textContent = '🎲';
+    me = 0; names = {}; humanCols = new Set([0]);
+    if (online() && info) {
+      me = info.seat; humanCols = new Set();
+      (info.roster || []).forEach((p, i) => { if (p && !p.gone && i < players.length) { humanCols.add(i); names[i] = i === info.seat ? lab('You') : (p.a + ' ' + (p.n || msg('Player'))); } });
+      players.forEach(c => { if (!names[c]) names[c] = '🤖 ' + lab(['Red', 'Green', 'Yellow', 'Blue'][c]); });
+    }
+    turn = players[(online() ? OL.gn : 0) % players.length]; draw();
+    if (isOn() && !OL.active) { ui.status(''); return; }
+    kick();
   }
   const wait = ms => sleep(window.__fast ? 0 : ms);
   async function step(c, d) {
@@ -71,37 +90,44 @@ Game.start = function (ui) {
     if (JUMP[target]) {
       await wait(250); if (g !== gen) return 'x';
       const up = JUMP[target] > target; pos[c] = JUMP[target]; draw();
-      if (c === 0) ui.toast(up ? msg(`Ladder! Up to ${pos[c]}.`) : msg(`Snake! Down to ${pos[c]}.`), 1300);
+      if (c === me) ui.toast(up ? msg(`Ladder! Up to ${pos[c]}.`) : msg(`Snake! Down to ${pos[c]}.`), 1300);
       else ui.toast(up ? msg(`${name(c)} climbs a ladder to ${pos[c]}.`) : msg(`${name(c)} slides down a snake to ${pos[c]}.`), 1300);
       await wait(350); if (g !== gen) return 'x';
     }
     return pos[c] === 100;
   }
-  const rollDie = () => { die = 1 + Math.floor(Math.random() * 6); dieEl.textContent = FACE[die]; dieEl.animate && dieEl.animate([{ transform: 'rotate(-30deg) scale(.7)' }, { transform: 'none' }], { duration: 300 }); };
-  async function humanRoll() {
-    if (turn !== 0 || over || busy) return; ui.markLive(); busy = true; rollDie(); draw();
-    const won = await step(0, die); if (won === 'x') return; busy = false;
-    if (won) return finish(0);
-    if (die === 6) { ui.status('You rolled a 6 — roll again!'); draw(); return; }
+  // ---- rolls are events: numbered, sent to everyone online, and played one after another on every screen ----
+  function act(d) { if (online()) OL.send({ k: 'roll', d, n: nstep }); enqueue(d); }
+  function receive(e) { if (!e || e.k !== 'roll' || !Number.isInteger(e.n) || !(e.d >= 1 && e.d <= 6)) return; queue[e.n] = e; while (queue[nstep]) { const x = queue[nstep]; delete queue[nstep]; enqueue(x.d); } }
+  function enqueue(d) { nstep++; const g = gen; busy = true; draw(); chain = chain.then(() => (g === gen ? rolled(d, g) : null)).catch(() => {}); }
+  async function rolled(d, g) {
+    const c = turn; die = d; dieEl.textContent = FACE[d]; dieEl.animate && dieEl.animate([{ transform: 'rotate(-30deg) scale(.7)' }, { transform: 'none' }], { duration: 300 }); draw();
+    const won = await step(c, d); if (won === 'x' || g !== gen) return; busy = false;
+    if (won) return finish(c);
+    if (d === 6) { if (c === me) { ui.status('You rolled a 6 — roll again!'); draw(); if (online()) OL.myTurn(); return; } return kick(); }
     next();
   }
-  function next() {
-    const i = players.indexOf(turn); turn = players[(i + 1) % players.length]; draw();
-    if (turn === 0) ui.status('Your turn — roll the die.'); else cpu(turn);
+  function humanRoll() { if (turn !== me || over || busy || (isOn() && !online())) return; ui.markLive(); act(1 + Math.floor(Math.random() * 6)); }
+  function next() { const i = players.indexOf(turn); turn = players[(i + 1) % players.length]; kick(); }
+  function kick() {
+    if (over) return; draw();
+    if (turn === me) { ui.status('Your turn — roll the die.'); if (online()) OL.myTurn(); return; }
+    ui.status(msg(`${name(turn)} is rolling…`));
+    if (cpuC(turn) && runsCpu()) cpu(turn);
   }
   async function cpu(c) {
-    const g = gen; busy = true; draw(); ui.status(msg(`${name(c)} is rolling…`)); await wait(650); if (g !== gen) return;
-    rollDie(); await wait(350); if (g !== gen) return;
-    const won = await step(c, die); if (won === 'x' || g !== gen) return; busy = false;
-    if (won) return finish(c);
-    if (die === 6) { draw(); return cpu(c); }
-    next();
+    const g = gen, s0 = nstep; busy = true; draw(); await wait(650); if (g !== gen || nstep !== s0 || turn !== c || over) return;
+    act(1 + Math.floor(Math.random() * 6));
+  }
+  function gone(seat) {
+    if (!isOn() || over || !humanCols.has(seat)) return; humanCols.delete(seat); names[seat] = '🤖 ' + lab(['Red', 'Green', 'Yellow', 'Blue'][seat]); draw();
+    if (turn === seat && !busy && runsCpu()) cpu(seat);
   }
   function finish(c) {
-    over = true; busy = false; draw(); ui.record(c === 0);
-    if (c === 0) { ui.status('You win!'); ui.win('You win! 🎉', `<p>${msg('You reached square 100 first.')}</p>`); }
+    over = true; busy = false; draw(); ui.record(c === me);
+    if (c === me) { ui.status('You win!'); ui.win('You win! 🎉', `<p>${msg('You reached square 100 first.')}</p>`); }
     else { ui.status(name(c) + ' wins'); ui.lose(name(c) + ' wins', ''); }
   }
-  window.__sn = { get pos() { return pos; }, set pos(v) { pos = v; draw(); }, get turn() { return turn; }, get over() { return over; }, get busy() { return busy; }, get die() { return die; }, roll: humanRoll, LADDERS, SNAKES, xy };
+  window.__sn = { get pos() { return pos; }, set pos(v) { pos = v; draw(); }, get turn() { return turn; }, get over() { return over; }, get busy() { return busy; }, get die() { return die; }, roll: humanRoll, LADDERS, SNAKES, xy, get me() { return me; }, get step() { return nstep; } };
   ui.onNew(newGame); newGame();
 };

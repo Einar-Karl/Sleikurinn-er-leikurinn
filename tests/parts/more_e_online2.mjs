@@ -85,6 +85,110 @@ export default async function ({ test, ok, eq, BASE, browser }) {
     } finally { mock.close(); }
   });
 
+  await test('online chess: board flips for black, moves relay, wrong-turn taps ignored, fool\'s mate ends it on both screens', async () => {
+    const { ctx, h, g } = await pair('chess');
+    eq(await h.evaluate(() => window.__ch.me), 'w'); eq(await g.evaluate(() => window.__ch.me), 'b');
+    ok(await g.evaluate(() => document.querySelector('.ch').classList.contains('flip')), 'black sees the board turned');
+    const mv = async (p, f, t) => { await p.evaluate(([f, t]) => { window.__ch.click(f); window.__ch.click(t); }, [f, t]); await sleep(250); };
+    await mv(g, 12, 28); eq(await h.evaluate(() => window.__ch.S.b[28]), null, 'black cannot move first');
+    await mv(h, 53, 45); eq(await g.evaluate(() => window.__ch.S.b[45] && window.__ch.S.b[45].t), 'P', 'f3 reached black');
+    await mv(h, 54, 38); eq(await g.evaluate(() => window.__ch.S.b[38]), null, 'white cannot move twice');
+    await mv(g, 12, 28); await mv(h, 54, 38); await mv(g, 3, 39);
+    await h.waitForSelector('.modal-back', { timeout: 4000 }); await g.waitForSelector('.modal-back', { timeout: 4000 });
+    ok((await g.textContent('.modal h2')).includes('Checkmate'), 'black wins'); ok((await h.textContent('.modal')).includes('opponent'), 'white told the opponent won');
+    eq(await h.textContent('#netScore'), '0 – 1'); eq(h.errors.concat(g.errors), []); await ctx.close();
+  });
+
+  await test('online ludo: 3 people + 1 computer seat in one room; every board stays identical move for move', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
+    const ps = []; for (let i = 0; i < 3; i++) { const p = attach(await ctx.newPage()); await p.addInitScript(() => { window.__fast = 1; }); ps.push(p); }
+    const [h, g1, g2] = ps;
+    await h.goto(BASE + 'play.html?g=ludo'); await h.waitForSelector('#opts select'); await h.selectOption('#opts select >> nth=1', 'online'); await h.click('#netCreate'); await h.waitForSelector('#netCode');
+    const code = await h.textContent('#netCode');
+    for (const p of [g1, g2]) { await p.goto(BASE + 'play.html?g=ludo&room=' + code); await p.waitForSelector('.netseats', { timeout: 8000 }); }
+    await h.waitForFunction(() => !document.querySelector('#netStart').disabled, null, { timeout: 5000 });
+    ok((await h.textContent('.netp')).includes('3 of 4'), 'host sees 3 of 4 players: ' + await h.textContent('.netp'));
+    await h.click('#netStart'); for (const p of ps) await p.waitForSelector('.netplay', { timeout: 6000 });
+    eq(await Promise.all(ps.map(p => p.evaluate(() => window.__ld.me))), [0, 1, 2], 'seats → red, green, yellow');
+    eq((await h.evaluate(() => window.__ld.humanCols())).sort(), [0, 1, 2]);
+    // everybody plays: roll when it is your turn, move the first piece that can move
+    const play = p => p.evaluate(() => { const L = window.__ld; if (L.over || L.busy || L.turn !== L.me) return; if (L.die == null) L.roll(); else { const k = L.movable(L.me, L.die); if (k.length) L.move(k[0]); } });
+    let same = 0, ended = false;
+    for (let i = 0; i < 900 && !ended; i++) {
+      for (const p of ps) await play(p); await sleep(15);
+      if (i % 40 === 39) { const st = await Promise.all(ps.map(p => p.evaluate(() => [window.__ld.step, JSON.stringify(window.__ld.P), window.__ld.over]))); if (st.every(x => x[0] === st[0][0])) { eq(st.map(x => x[1]), [st[0][1], st[0][1], st[0][1]], 'identical boards at step ' + st[0][0]); same++; } ended = st.some(x => x[2]); }
+    }
+    ok(same >= 3, 'compared the boards at least 3 times (' + same + ')');
+    ok(await h.evaluate(() => window.__ld.step) > 60, 'the game moved on: ' + await h.evaluate(() => window.__ld.step) + ' events');
+    eq(ps.flatMap(p => p.errors), []); await ctx.close();
+  });
+
+  await test('online snakes & ladders: two players race to 100; both screens show the same squares and the same winner', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
+    const h = attach(await ctx.newPage()), g = attach(await ctx.newPage()); for (const p of [h, g]) await p.addInitScript(() => { window.__fast = 1; });
+    await h.goto(BASE + 'play.html?g=snakes'); await h.waitForSelector('#opts select'); await h.selectOption('#opts select >> nth=2', 'online'); await h.click('#netCreate'); await h.waitForSelector('#netCode');
+    await g.goto(BASE + 'play.html?g=snakes&room=' + await h.textContent('#netCode')); await g.waitForSelector('.netplay'); await h.waitForSelector('.netplay');
+    eq([await h.evaluate(() => window.__sn.me), await g.evaluate(() => window.__sn.me)], [0, 1]);
+    await g.evaluate(() => window.__sn.roll()); await sleep(100); eq(await h.evaluate(() => window.__sn.step), 0, 'guest cannot roll out of turn');
+    let over = false;
+    for (let i = 0; i < 1500 && !over; i++) { for (const p of [h, g]) await p.evaluate(() => { const S = window.__sn; if (!S.over && !S.busy && S.turn === S.me) S.roll(); }); await sleep(10); if (i % 25 === 0) over = await h.evaluate(() => window.__sn.over); }
+    await g.waitForFunction(() => window.__sn.over, null, { timeout: 5000 }); await sleep(200);
+    eq(await h.evaluate(() => JSON.stringify(window.__sn.pos)), await g.evaluate(() => JSON.stringify(window.__sn.pos)), 'same squares');
+    const hw = (await h.textContent('.modal h2')).includes('You win'), gw = (await g.textContent('.modal h2')).includes('You win'); ok(hw !== gw, 'exactly one winner');
+    eq(h.errors.concat(g.errors), []); await ctx.close();
+  });
+
+  await test('online xiangqi + shogi: second player sees the board turned, 10 moves each way stay identical, out-of-turn taps ignored', async () => {
+    for (const [id, H, mine, theirs] of [['xiangqi', '__xq', 'r', 'b'], ['shogi', '__sg', 'b', 'w']]) {
+      const { ctx, h, g } = await pair(id);
+      eq([await h.evaluate(H => window[H].me, H), await g.evaluate(H => window[H].me, H)], [mine, theirs], id + ' sides');
+      ok(await g.evaluate(() => !!document.querySelector('svg.flip, .sg-b.flip')), id + ' board turned for the second player');
+      // one move: pick a legal move with a single way to play it and tap from-square, then to-square
+      const go = (p, sd) => p.evaluate(([H, sd]) => { const G = window[H], st = H === '__xq' ? G.B : G.S, L = G.legal(st, sd).filter(m => !m.d);
+        const ms = H === '__xq' ? L.map(m => ({ f: m[0], t: m[1] })) : L.filter(m => L.filter(x => x.f === m.f && x.t === m.t).length === 1);
+        const m = ms[Math.floor(Math.random() * ms.length)]; G.tap(m.f); G.tap(m.t); return [m.f, m.t]; }, [H, sd]);
+      const board = p => p.evaluate(H => JSON.stringify(H === '__xq' ? window[H].B : window[H].S), H);
+      const before = await board(h); await go(g, theirs).catch(() => null); await sleep(150); eq(await board(h), before, id + ': second player cannot open');
+      for (let i = 0; i < 10; i++) { await go(h, mine); await sleep(180); await go(g, theirs); await sleep(180); if (await h.evaluate(H => window[H].over, H)) break; }
+      eq(await board(h), await board(g), id + ': identical after 20 moves');
+      eq(h.errors.concat(g.errors), []); await ctx.close();
+    }
+  });
+
+  await test('online backgammon: each player sees themselves as white; dice and moves mirror; a full game ends with one winner', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
+    const h = attach(await ctx.newPage()), g = attach(await ctx.newPage()); for (const p of [h, g]) await p.addInitScript(() => { window.__fast = 1; });
+    await h.goto(BASE + 'play.html?g=backgammon'); await h.waitForSelector('#opts select'); await h.selectOption('#opts select >> nth=0', 'online'); await h.click('#netCreate'); await h.waitForSelector('#netCode');
+    await g.goto(BASE + 'play.html?g=backgammon&room=' + await h.textContent('#netCode')); await g.waitForSelector('.netplay'); await h.waitForSelector('.netplay');
+    eq([await h.evaluate(() => window.__bg.turn), await g.evaluate(() => window.__bg.turn)], [0, 1], 'host rolls first');
+    const play = p => p.evaluate(() => { const B = window.__bg; if (B.over || B.busy || B.turn !== 0) return; if (!B.dice) return B.roll(); const L = B.legal(); if (L.length) { B.tap(L[0].m[0]); B.tap(L[0].m[1]); } });
+    const mirror = async () => { const a = await h.evaluate(() => JSON.stringify(window.__bg.S)), b = await g.evaluate(() => JSON.stringify(window.__bg.flip(window.__bg.S))); return [a, b]; };
+    let checks = 0;
+    for (let i = 0; i < 4000; i++) {
+      await play(h); await play(g); await sleep(5);
+      if (i % 15 === 14) { const busy = await Promise.all([h, g].map(p => p.evaluate(() => window.__bg.busy || !!window.__bg.dice))); if (!busy[0] && !busy[1]) { const [a, b] = await mirror(); eq(a, b, 'mirror at step ' + i); checks++; } if (await h.evaluate(() => window.__bg.over) || await g.evaluate(() => window.__bg.over)) break; }
+    }
+    await h.waitForSelector('.modal-back', { timeout: 8000 }); await g.waitForSelector('.modal-back', { timeout: 8000 });
+    ok(checks >= 2, 'mirror checked ' + checks + ' times');
+    const hw = /win/.test(await h.textContent('.modal h2')) && !/opponent/i.test(await h.textContent('.modal h2')), gw = /win/.test(await g.textContent('.modal h2')) && !/opponent/i.test(await g.textContent('.modal h2'));
+    ok(hw !== gw, 'one winner: ' + await h.textContent('.modal h2') + ' / ' + await g.textContent('.modal h2'));
+    eq(h.errors.concat(g.errors), []); await ctx.close();
+  });
+
+  await test('online chinese checkers: 2 people + the computer in a 3-seat room; the boards stay identical', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
+    const h = attach(await ctx.newPage()), g = attach(await ctx.newPage()); for (const p of [h, g]) await p.addInitScript(() => { window.__fast = 1; localStorage.setItem('sel.opt.chinesecheckers', JSON.stringify({ n: '3', lv: 'online' })); });
+    await h.goto(BASE + 'play.html?g=chinesecheckers'); await h.waitForSelector('#netCreate'); await h.click('#netCreate'); await h.waitForSelector('#netCode');
+    await g.goto(BASE + 'play.html?g=chinesecheckers&room=' + await h.textContent('#netCode')); await g.waitForSelector('.netseats');
+    await h.waitForFunction(() => !document.querySelector('#netStart').disabled); await h.click('#netStart'); await h.waitForSelector('.netplay'); await g.waitForSelector('.netplay');
+    eq([await h.evaluate(() => window.__cc.me), await g.evaluate(() => window.__cc.me)], [0, 1]);
+    const play = p => p.evaluate(() => { const C = window.__cc; if (C.over || C.busy || C.turn !== C.me) return; C.auto(); });
+    for (let i = 0; i < 400; i++) { await play(h); await play(g); await sleep(10); if (i % 50 === 49 && await h.evaluate(() => window.__cc.over)) break; }
+    await sleep(300); const st = await Promise.all([h, g].map(p => p.evaluate(() => [window.__cc.step, JSON.stringify(window.__cc.occ)])));
+    ok(st[0][0] > 30, 'moves played: ' + st[0][0]); if (st[0][0] === st[1][0]) eq(st[0][1], st[1][1], 'identical boards');
+    eq(h.errors.concat(g.errors), []); await ctx.close();
+  });
+
   await test('online v2 phone: lobby with profile + invite buttons fits 390 px; playing bar is compact', async () => {
     const { ctx, h, g } = await pair('connect4', { viewport: { width: 390, height: 844 } });
     for (const p of [h, g]) { eq(await p.evaluate(() => document.documentElement.scrollWidth), 390); ok(await p.evaluate(() => document.querySelector('.netp').getBoundingClientRect().height) < 110, 'compact bar'); }

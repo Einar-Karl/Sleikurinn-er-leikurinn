@@ -1,7 +1,8 @@
 /* Shogi (Japanese chess) — full rules: drops, promotion zone, forced promotion, two-pawn and pawn-drop-mate rules */
 Game.start = function (ui) {
   const { el, msg, lab, sleep, modal } = SEL; ui.rules('');
-  ui.css(`.sg{display:flex;flex-direction:column;align-items:center;gap:8px;user-select:none;-webkit-user-select:none}
+  ui.css(`.sg-b.flip{transform:rotate(180deg)}
+  .sg{display:flex;flex-direction:column;align-items:center;gap:8px;user-select:none;-webkit-user-select:none}
   .sg-b{display:grid;grid-template-columns:repeat(9,var(--c));grid-template-rows:repeat(9,var(--c));--c:min(10.2vw,52px);background:#e8c37a;border:3px solid #5d4037;border-radius:6px;box-shadow:var(--shadow)}
   .sg-b button{border:0;border-right:1px solid #8d6e63;border-bottom:1px solid #8d6e63;background:transparent;padding:0;position:relative;cursor:pointer;display:grid;place-items:center;min-width:0;min-height:0}
   .sg-b button:nth-child(9n){border-right:0}.sg-b button:nth-child(n+73){border-bottom:0}
@@ -17,7 +18,14 @@ Game.start = function (ui) {
   .sg-hand button.sel{outline:3px solid #2e7d32}
   .sg-hand small{font:600 .85rem system-ui}
   .sg-lbl{font-size:.9rem;opacity:.75}`);
-  ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
+  const lvSel = ui.option('lv', 'Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['online', SEL.tr('online')]], 'medium', { ladder: ['easy', 'medium', 'hard'] });
+  const isOn = () => ui.opt('lv') === 'online';
+  const OL = SEL.online(ui, 'shogi', { optKey: 'lv', sel: lvSel, onStart: () => newGame(true), onNew: () => newGame(true),
+    onMsg: d => { if (!d || over || !OL.active || turnS === me) return;
+      if (d.k === 'move') { const m = legal(S, turnS).find(x => (d.d ? x.d === d.d : x.f === d.f && !!x.p === !!d.p) && x.t === d.t); if (m) applyMove(m); }
+      else if (d.k === 'resign') { over = true; ui.record(true); ui.status('Your opponent resigned — you win!'); ui.win('You win! 🎉', '<p>' + msg('Your opponent resigned.') + '</p>'); } },
+    onGone: () => { busy = true; ui.status(SEL.tr('opponentLeft')); } });
+  let me = 'b', turnS = 'b';
   // pieces: 'bP' (you, moving up), 'w+R' (computer, promoted rook)…
   const KANJI = { K: '玉', R: '飛', B: '角', G: '金', S: '銀', N: '桂', L: '香', P: '歩', '+R': '龍', '+B': '馬', '+S': '全', '+N': '圭', '+L': '杏', '+P': 'と' };
   const VAL = { K: 0, R: 1000, B: 850, G: 560, S: 500, N: 350, L: 320, P: 100, '+R': 1250, '+B': 1080, '+S': 560, '+N': 560, '+L': 560, '+P': 580 };
@@ -129,31 +137,42 @@ Game.start = function (ui) {
   let S, sel, selDrop, over, busy, hist, last, ply, gen = 0;
   function draw() {
     board.innerHTML = '';
-    const ms = !over && !busy ? legal(S, 'b') : [], tg = new Set(ms.filter(m => sel != null ? m.f === sel : selDrop ? m.d === selDrop : false).map(m => m.t));
+    const ms = !over && !busy && turnS === me ? legal(S, me) : [], tg = new Set(ms.filter(m => sel != null ? m.f === sel : selDrop ? m.d === selDrop : false).map(m => m.t));
     const chk = inCheck(S, 'b') ? S.b.indexOf('bK') : inCheck(S, 'w') ? S.b.indexOf('wK') : -1;
     for (let i = 0; i < 81; i++) {
       const p = S.b[i], cls = [sel === i ? 'sel' : '', tg.has(i) ? 'tg' : '', last && last.includes(i) ? 'last' : '', i === chk ? 'chk' : ''].filter(Boolean).join(' ');
-      const btn = el('button', { class: cls, 'aria-label': p ? (side(p) === 'b' ? 'your ' : 'computer ') + kind(p) : 'empty' });
+      const btn = el('button', { class: cls, 'aria-label': p ? (side(p) === me ? 'your ' : 'computer ') + kind(p) : 'empty' });
       if (p) { const k = kind(p); btn.append(el('span', { class: 'sg-p' + (side(p) === 'w' ? ' w' : '') + (k[0] === '+' ? ' pr' : ''), text: k === 'K' && side(p) === 'w' ? '王' : KANJI[k] })); }
       btn.onclick = () => tap(i); board.append(btn);
     }
-    const hand = (sd, elx) => { elx.innerHTML = ''; elx.append(el('span', { class: 'sg-lbl', text: lab(sd === 'b' ? 'You' : 'Computer') + ':' })); HAND.forEach(k => { const n = S.h[sd][k]; if (!n) return; const b = el('button', { class: selDrop === k && sd === 'b' ? 'sel' : '', 'aria-label': k + ' ×' + n }, KANJI[k], el('small', { text: n > 1 ? '×' + n : '' })); if (sd === 'b') b.onclick = () => tapHand(k); else b.disabled = true; elx.append(b); }); };
-    hand('w', top); hand('b', mine);
+    const hand = (sd, elx) => { elx.innerHTML = ''; elx.append(el('span', { class: 'sg-lbl', text: lab(sd === me ? 'You' : isOn() ? 'Opponent' : 'Computer') + ':' })); HAND.forEach(k => { const n = S.h[sd][k]; if (!n) return; const b = el('button', { class: selDrop === k && sd === me ? 'sel' : '', 'aria-label': k + ' ×' + n }, KANJI[k], el('small', { text: n > 1 ? '×' + n : '' })); if (sd === me) b.onclick = () => tapHand(k); else b.disabled = true; elx.append(b); }); };
+    hand(other(me), top); hand(me, mine);
     ui.showScore([['Moves', Math.floor(ply / 2)]]);
   }
-  function newGame() { gen++; S = start(); sel = null; selDrop = null; over = false; busy = false; hist = []; last = null; ply = 0; ui.live = false; ui.setUndo(undo); ui.undoEnabled(false); draw(); ui.status('You move first (pieces pointing up). Tap a piece, then a green dot.'); }
-  function tapHand(k) { if (over || busy) return; selDrop = selDrop === k ? null : k; sel = null; draw(); if (selDrop) ui.status('Tap an empty square to drop the piece.'); }
+  function newGame(fromNet) {
+    if (isOn()) { if (!OL.active) OL.open(); else if (fromNet !== true) OL.newGame(); } else OL.close();
+    gen++; S = start(); sel = null; selDrop = null; over = false; busy = false; hist = []; last = null; ply = 0; ui.live = false; turnS = 'b';
+    me = isOn() && OL.active && OL.role === 2 ? 'w' : 'b'; board.classList.toggle('flip', me === 'w'); ui.setUndo(isOn() ? null : undo); ui.undoEnabled(false); draw();
+    if (isOn()) { busy = !OL.active; ui.status(!OL.active ? '' : me === 'b' ? 'You move first (pieces pointing up). Tap a piece, then a green dot.' : SEL.tr('oppTurn')); return; }
+    ui.status('You move first (pieces pointing up). Tap a piece, then a green dot.');
+  }
+  function applyMove(m) {
+    ui.markLive(); S = apply(S, m, turnS); last = m.d ? [m.t] : [m.f, m.t]; sel = null; selDrop = null; ply++; turnS = other(turnS); draw();
+    if (end(turnS)) return; ui.status(turnS === me ? (inCheck(S, me) ? 'Check! Protect your king.' : 'Your move.') : SEL.tr('oppTurn')); if (turnS === me) OL.myTurn();
+  }
+  function tapHand(k) { if (over || busy || turnS !== me) return; selDrop = selDrop === k ? null : k; sel = null; draw(); if (selDrop) ui.status('Tap an empty square to drop the piece.'); }
   function tap(i) {
-    if (over || busy) return; const ms = legal(S, 'b');
+    if (over || busy || turnS !== me) return; const ms = legal(S, me);
     if (selDrop) { const m = ms.find(x => x.d === selDrop && x.t === i); if (m) return play(m); selDrop = null; }
     if (sel != null) {
       const opts = ms.filter(x => x.f === sel && x.t === i);
       if (opts.length === 1) return play(opts[0]);
       if (opts.length === 2) { const f = sel; return modal({ title: msg('Promote this piece?'), html: '<p style="font-size:2rem;text-align:center">' + KANJI[kind(S.b[f])] + ' → <span style="color:#c62828">' + KANJI['+' + kind(S.b[f])] + '</span></p>', buttons: [{ text: msg('Do not promote'), onClick: () => play(opts.find(x => !x.p)) }, { text: msg('Promote'), primary: true, onClick: () => play(opts.find(x => x.p)) }] }); }
     }
-    sel = S.b[i] && side(S.b[i]) === 'b' && ms.some(m => m.f === i) ? i : null; draw();
+    sel = S.b[i] && side(S.b[i]) === me && ms.some(m => m.f === i) ? i : null; draw();
   }
   async function play(m) {
+    if (isOn()) { if (!OL.active || !m) return; OL.send({ k: 'move', f: m.f, t: m.t, p: m.p ? 1 : 0, d: m.d || null }); applyMove(m); return; }
     hist.push({ S: clone(S), last, ply }); ui.undoEnabled(true); ui.markLive();
     S = apply(S, m, 'b'); last = m.d ? [m.t] : [m.f, m.t]; sel = null; selDrop = null; ply++; draw();
     if (end('w')) return;
@@ -164,11 +183,11 @@ Game.start = function (ui) {
     ui.status(inCheck(S, 'b') ? 'Check! Protect your king.' : 'Your move.');
   }
   function end(sd) {
-    if (!legal(S, sd).length) { over = true; busy = false; draw(); const won = sd === 'w'; ui.record(won); if (won) { ui.status('Checkmate — you win!'); ui.win('Checkmate — you win!', ''); } else { ui.status('Checkmate — the computer wins'); ui.lose('Checkmate', '<p>' + msg('The computer wins') + '</p>'); } return true; }
+    if (!legal(S, sd).length) { over = true; busy = false; draw(); const won = sd !== me; ui.record(won); if (won) { ui.status('Checkmate — you win!'); ui.win('Checkmate — you win!', ''); } else if (isOn()) { ui.status('Checkmate — your opponent wins.'); ui.lose('Checkmate', '<p>' + msg('Your opponent wins this one.') + '</p>'); } else { ui.status('Checkmate — the computer wins'); ui.lose('Checkmate', '<p>' + msg('The computer wins') + '</p>'); } return true; }
     if (ply >= 400) { over = true; busy = false; draw(); ui.record(false); ui.status('A draw'); ui.lose('A draw', ''); return true; }
     return false;
   }
   function undo() { if (busy || !hist.length) return; const h = hist.pop(); S = h.S; last = h.last; ply = h.ply; over = false; sel = null; selDrop = null; ui.undoEnabled(hist.length > 0); draw(); ui.status('Your move.'); }
-  window.__sg = { get S() { return S; }, set S(v) { S = v; draw(); }, start, legal, apply, inCheck, aiMove, tap, tapHand, end, get over() { return over; }, get busy() { return busy; } };
+  window.__sg = { get me() { return me; }, get turn() { return turnS; }, get S() { return S; }, set S(v) { S = v; draw(); }, start, legal, apply, inCheck, aiMove, tap, tapHand, end, get over() { return over; }, get busy() { return busy; } };
   ui.onNew(newGame); newGame();
 };

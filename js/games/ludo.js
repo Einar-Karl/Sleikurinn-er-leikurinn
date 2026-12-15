@@ -1,4 +1,6 @@
-/* Ludo (Parchís / Pachisi family) — 2 or 4 players, you are red; roll a 6 to come out, capture, race home */
+/* Ludo (Parchís / Pachisi family) — 2 or 4 players; vs the computer, or online with up to 3 friends (the computer plays empty seats).
+ * Online, every roll and every chosen move is an event numbered in order; all screens apply the same events, so the
+ * boards stay identical. The host's screen plays the computer seats. */
 Game.start = function (ui) {
   const { el, msg, lab, sleep } = SEL; ui.rules('');
   ui.css(`.ld{display:flex;flex-direction:column;align-items:center;gap:12px;user-select:none;-webkit-user-select:none}
@@ -15,7 +17,10 @@ Game.start = function (ui) {
   .ld-ctl{display:flex;gap:12px;align-items:center}
   .ld-die{font-size:3rem;line-height:1;min-width:1.2em;text-align:center}`);
   ui.option('n', 'Players', [['2', '2 players'], ['4', '4 players']], '4');
-  ui.option('lv', 'Opponent', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
+  const lvSel = ui.option('lv', 'Opponent', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['online', SEL.tr('online')]], 'medium', { ladder: ['easy', 'medium', 'hard'] });
+  const isOn = () => ui.opt('lv') === 'online';
+  const OL = SEL.online(ui, 'ludo', { optKey: 'lv', sel: lvSel, seats: () => (ui.opt('n') === '2' ? 2 : 4),
+    onStart: (role, info) => newGame(true, info), onNew: () => newGame(true, OL.info), onMsg: d => receive(d), onGone: (role, seat) => gone(seat) });
   const COLS = ['#e53935', '#43a047', '#f9a825', '#1e88e5'], NAMES = ['red', 'green', 'yellow', 'blue'], START = [0, 13, 26, 39], SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
   const FACE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
   // the 52 track squares on a 15×15 board, clockwise from red's start
@@ -50,6 +55,12 @@ Game.start = function (ui) {
   function target(c, k, d) { return P[c][k] < 0 ? 0 : P[c][k] + d; }
   // opponents' pieces sitting on the absolute track square
   const victims = (c, rel) => { if (rel > 50) return []; const a = abs(c, rel); if (SAFE.has(a)) return []; const out = []; players.forEach(o => { if (o !== c) P[o].forEach((r, k) => { if (r >= 0 && r <= 50 && abs(o, r) === a) out.push([o, k]); }); }); return out; };
+  // who controls each colour: me (this screen), another person online, or the computer
+  let me = 0, names = {}, humanCols = new Set([0]), step = 0, queue = {}, pending = null;
+  const online = () => isOn() && OL.active;
+  const cpu = c => (online() ? !humanCols.has(c) : c !== me);
+  const runsCpu = () => !online() || OL.isHost;
+  const cname = c => names[c] || lab(c === me ? 'You' : NAMES[c][0].toUpperCase() + NAMES[c].slice(1));
   function draw(hl) {
     cells.forEach(d => d.querySelectorAll('.ld-p').forEach(x => x.remove()));
     const at = new Map();
@@ -63,39 +74,72 @@ Game.start = function (ui) {
         cells[key].append(b);
       });
     });
-    rollBtn.textContent = '🎲 ' + msg('Roll'); rollBtn.disabled = !(turn === 0 && die == null && !over && !busy);
-    ui.showScore(players.map(c => [lab(c === 0 ? 'You' : NAMES[c][0].toUpperCase() + NAMES[c].slice(1)), P[c].filter(r => r === 56).length + '/4']));
+    rollBtn.textContent = '🎲 ' + msg('Roll'); rollBtn.disabled = !(turn === me && die == null && !over && !busy && (!isOn() || online()));
+    ui.showScore(players.map(c => [online() ? cname(c) : lab(c === 0 ? 'You' : NAMES[c][0].toUpperCase() + NAMES[c].slice(1)), P[c].filter(r => r === 56).length + '/4']));
   }
-  function newGame() {
-    gen++; players = ui.opt('n') === '2' ? [0, 2] : [0, 1, 2, 3]; P = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]];
-    turn = 0; die = null; sixes = 0; over = false; busy = false; rank = []; ui.live = false; dieEl.textContent = '🎲'; draw(); ui.status('You are red. Roll a 6 to bring a piece out.');
+  function newGame(fromNet, info) {
+    if (isOn()) { if (!OL.active) OL.open(); else if (fromNet !== true) { OL.newGame(); info = OL.info; } } else OL.close();
+    gen++; pending = null; step = 0; queue = {};
+    players = ui.opt('n') === '2' ? [0, 2] : [0, 1, 2, 3]; P = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]];
+    me = 0; names = {}; humanCols = new Set([0]);
+    if (isOn() && OL.active && info) {
+      const seatCol = i => (players.length === 2 ? [0, 2][i] : i);
+      players = info.n <= 2 && (info.roster || []).length <= 2 && ui.opt('n') === '2' ? [0, 2] : players;
+      me = seatCol(info.seat); humanCols = new Set();
+      (info.roster || []).forEach((p, i) => { if (p && !p.gone && i < players.length) { humanCols.add(seatCol(i)); names[seatCol(i)] = i === info.seat ? lab('You') : (p.a + ' ' + (p.n || msg('Player'))); } });
+      players.forEach(c => { if (!names[c]) names[c] = '🤖 ' + lab(NAMES[c][0].toUpperCase() + NAMES[c].slice(1)); });
+    }
+    turn = players[(online() ? OL.gn : 0) % players.length]; die = null; sixes = 0; over = false; busy = isOn() && !OL.active; rank = []; ui.live = false; dieEl.textContent = '🎲'; draw();
+    if (isOn() && !OL.active) { ui.status(''); return; }
+    if (online()) { ui.status(msg('You are ' + NAMES[me] + '.') + ' ' + (turn === me ? msg('Your turn — roll the die.') : msg('Waiting for {}…').replace('{}', cname(turn)))); kick(); return; }
+    ui.status('You are red. Roll a 6 to bring a piece out.');
   }
-  const rollDie = () => { die = 1 + Math.floor(Math.random() * 6); dieEl.textContent = FACE[die]; dieEl.animate && dieEl.animate([{ transform: 'rotate(-30deg) scale(.7)' }, { transform: 'none' }], { duration: 300 }); };
-  function humanRoll() {
-    if (turn !== 0 || die != null || over || busy) return; ui.markLive(); rollDie();
-    if (die === 6) sixes++; else sixes = 0;
+  // ---- events: a roll or a chosen move, by whoever controls the colour to play ----
+  function act(e) { if (online()) { e.n = step; OL.send(e); } apply(e); }
+  function receive(e) {
+    if (!e || (e.k !== 'roll' && e.k !== 'move') || !Number.isInteger(e.n)) return;
+    queue[e.n] = e; while (queue[step]) { const x = queue[step]; delete queue[step]; apply(x); }
+  }
+  function apply(e) {
+    while (pending) { const f = pending; pending = null; busy = false; f(); } // catch up with anything still waiting on a timer
+    step++;
+    if (e.k === 'roll' && Number.isInteger(e.d) && e.d >= 1 && e.d <= 6) rolled(e.d);
+    else if (e.k === 'move' && die != null && canMove(turn, e.kk, die)) move(turn, e.kk);
+  }
+  const later = (fn, ms) => { const g = gen; busy = true; pending = fn; draw(); setTimeout(() => { if (g === gen && pending === fn) { pending = null; busy = false; fn(); } }, window.__fast ? 0 : ms); };
+  const showDie = d => { dieEl.textContent = FACE[d]; dieEl.animate && dieEl.animate([{ transform: 'rotate(-30deg) scale(.7)' }, { transform: 'none' }], { duration: 300 }); };
+  function humanRoll() { if (turn !== me || die != null || over || busy || (isOn() && !online())) return; ui.markLive(); act({ k: 'roll', d: 1 + Math.floor(Math.random() * 6) }); }
+  function rolled(d) {
+    const c = turn; die = d; showDie(d); if (d === 6) sixes++; else sixes = 0;
     if (sixes === 3) { ui.toast(msg('Three sixes — turn lost'), 1500); sixes = 0; return later(nextTurn, 900); }
-    const ks = movable(0, die);
-    if (!ks.length) { draw(); ui.status('No move with ' + die + '.'); return later(nextTurn, 1000); }
-    if (ks.length === 1 || ks.every(k => P[0][k] === P[0][ks[0]])) return humanMove(ks[0]);
-    draw({ c: 0, ks }); ui.status('Tap a flashing piece to move it ' + die + '.');
+    const ks = movable(c, d);
+    if (!ks.length) { draw(); if (c === me) ui.status('No move with ' + d + '.'); return later(nextTurn, 1000); }
+    if (ks.length === 1 || ks.every(k => P[c][k] === P[c][ks[0]])) return later(() => move(c, ks[0]), c === me ? 0 : 250);
+    if (c === me) { draw({ c, ks }); ui.status('Tap a flashing piece to move it ' + d + '.'); return; }
+    if (cpu(c) && runsCpu()) { const lv = online() ? 'medium' : (ui.opt('lv') || 'medium'); let best = ks[0], bv = -1e9; ks.forEach(k => { const v = score(c, k, lv); if (v > bv) { bv = v; best = k; } }); later(() => act({ k: 'move', kk: best }), 250); return; }
+    draw(); // another person is choosing
   }
-  const later = (fn, ms) => { const g = gen; busy = true; draw(); setTimeout(() => { if (g === gen) { busy = false; fn(); } }, window.__fast ? 0 : ms); };
-  function humanMove(k) { if (turn !== 0 || die == null || !canMove(0, k, die)) return; move(0, k); }
+  function humanMove(k) { if (turn !== me || die == null || !canMove(me, k, die) || busy) return; act({ k: 'move', kk: k }); }
   // returns true when the player rolls again
   function move(c, k) {
     const t = target(c, k, die), caught = victims(c, t); P[c][k] = t;
     caught.forEach(([o, j]) => { P[o][j] = -1; });
-    if (caught.length) ui.toast(c === 0 ? msg('Captured! Roll again.') : lab(NAMES[c][0].toUpperCase() + NAMES[c].slice(1)) + ' ✖ ' + [...new Set(caught.map(([o]) => o))].map(o => lab(o === 0 ? 'You' : NAMES[o][0].toUpperCase() + NAMES[o].slice(1))).join(', '), 1400);
+    if (caught.length) ui.toast(c === me ? msg('Captured! Roll again.') : cname(c) + ' ✖ ' + [...new Set(caught.map(([o]) => o))].map(o => cname(o)).join(', '), 1400);
     if (P[c].every(r => r === 56)) return finish(c);
     const again = die === 6 || caught.length > 0 || t === 56;
     die = null; draw();
-    if (again) { if (c === 0) { ui.status('Roll again!'); return; } return later(() => cpuTurn(c), 500); }
-    later(nextTurn, c === 0 ? 300 : 500);
+    if (again) { if (c === me) { ui.status('Roll again!'); return; } return later(kick, 500); }
+    later(nextTurn, c === me ? 300 : 500);
   }
   function nextTurn() {
-    die = null; sixes = 0; const i = players.indexOf(turn); turn = players[(i + 1) % players.length]; dieEl.textContent = '🎲';
-    if (turn === 0) { draw(); ui.status('Your turn — roll the die.'); } else cpuTurn(turn);
+    die = null; sixes = 0; const i = players.indexOf(turn); turn = players[(i + 1) % players.length]; dieEl.textContent = '🎲'; kick();
+  }
+  // whoever is to play: tell this screen's player, run the computer (host only), or wait for the other person
+  function kick() {
+    if (over) return; draw();
+    if (turn === me) { ui.status(msg('Your turn — roll the die.')); if (online()) OL.myTurn(); return; }
+    if (cpu(turn)) { if (runsCpu()) cpuTurn(turn); else ui.status(msg('Waiting for {}…').replace('{}', cname(turn))); return; }
+    ui.status(msg('Waiting for {}…').replace('{}', cname(turn)));
   }
   function score(c, k, lv) {
     const r = P[c][k], t = target(c, k, die); if (lv === 'easy') return Math.random();
@@ -107,18 +151,20 @@ Game.start = function (ui) {
     return v + Math.random() * (lv === 'hard' ? .5 : 4);
   }
   async function cpuTurn(c) {
-    const g = gen; busy = true; draw(); await sleep(window.__fast ? 0 : 550); if (g !== gen) return;
-    rollDie(); if (die === 6) sixes++; else sixes = 0; await sleep(window.__fast ? 0 : 500); if (g !== gen) return; busy = false;
-    if (sixes === 3) { sixes = 0; return nextTurn(); }
-    const ks = movable(c, die); if (!ks.length) return later(nextTurn, 300);
-    const lv = ui.opt('lv') || 'medium'; let best = ks[0], bv = -1e9; ks.forEach(k => { const v = score(c, k, lv); if (v > bv) { bv = v; best = k; } });
-    move(c, best);
+    const g = gen, s0 = step; busy = true; draw(); await sleep(window.__fast ? 0 : 650); if (g !== gen || step !== s0 || turn !== c || over) return; busy = false;
+    act({ k: 'roll', d: 1 + Math.floor(Math.random() * 6) });
+  }
+  // a player left for good: the computer takes over their colour (the host's screen plays it)
+  function gone(seat) {
+    if (!isOn() || over) return; const c = players.length === 2 ? [0, 2][seat] : seat; if (c == null || !humanCols.has(c)) return;
+    humanCols.delete(c); names[c] = '🤖 ' + lab(NAMES[c][0].toUpperCase() + NAMES[c].slice(1)); draw();
+    if (turn === c && !busy && runsCpu()) { if (die == null) cpuTurn(c); else { const ks = movable(c, die); if (ks.length) act({ k: 'move', kk: ks[0] }); } }
   }
   function finish(c) {
-    over = true; busy = false; die = null; draw(); const won = c === 0;
+    over = true; busy = false; die = null; draw(); const won = c === me;
     ui.record(won); if (won) { ui.status('You win!'); ui.win('You win! 🎉', `<p>${msg('All four pieces are home.')}</p>`); }
-    else { const n = lab(NAMES[c][0].toUpperCase() + NAMES[c].slice(1)); ui.status(n + ' wins'); ui.lose(n + ' wins', ''); }
+    else { const n = cname(c); ui.status(n + ' wins'); ui.lose(n + ' wins', ''); }
   }
-  window.__ld = { get P() { return P; }, set P(v) { P = v; draw(); }, get die() { return die; }, set die(v) { die = v; }, get turn() { return turn; }, get over() { return over; }, get busy() { return busy; }, players: () => players, TRACK, abs, victims, movable, roll: humanRoll, move: humanMove, canMove };
+  window.__ld = { get P() { return P; }, set P(v) { P = v; draw(); }, get die() { return die; }, set die(v) { die = v; }, get turn() { return turn; }, get over() { return over; }, get busy() { return busy; }, players: () => players, TRACK, abs, victims, movable, roll: humanRoll, move: humanMove, canMove, get me() { return me; }, get step() { return step; }, humanCols: () => [...humanCols] };
   ui.onNew(newGame); newGame();
 };
