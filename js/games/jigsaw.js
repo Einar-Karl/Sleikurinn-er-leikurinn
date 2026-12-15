@@ -4,7 +4,7 @@ Game.start = function (ui) {
   ui.rules('');
   ui.option('lv', 'Pieces', [['easy', '9 (Easy)'], ['medium', '16 (Medium)'], ['hard', '36 (Hard)']], 'medium', { ladder: ['easy', 'medium', 'hard'] });
   ui.option('pic', 'Picture', [['rand', 'Surprise me'], ['0', 'Mountain lake'], ['1', 'Sunset sea'], ['2', 'Flower garden'], ['3', 'Night village'], ['4', 'Hot-air balloons'], ['5', 'Autumn forest']], 'rand');
-  ui.css(`.jg{position:relative;margin:0 auto;user-select:none;-webkit-user-select:none}
+  ui.css(`.jg{position:relative;margin:0 auto;overflow:hidden;user-select:none;-webkit-user-select:none}
   .jg-board{position:absolute;left:0;top:0;border-radius:6px;background:#00000024;box-shadow:inset 0 0 0 2px #ffffff30}
   .jg-ghost{position:absolute;left:0;top:0;opacity:.13;border-radius:6px;pointer-events:none}
   .jg canvas.pc{position:absolute;left:0;top:0;cursor:grab;filter:drop-shadow(0 2px 3px #0007);touch-action:none}

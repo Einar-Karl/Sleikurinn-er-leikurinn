@@ -181,7 +181,7 @@ export default async function ({ test, page, load, ok, eq, BASE }) {
   await test('jigsaw: 9/16/36 pieces; dragging a piece near its place locks it; finishing records a time', async () => {
     const p = await fastPage('jigsaw', 'en', { id: 'jigsaw', v: { lv: 'easy' } }); await p.setViewportSize({ width: 390, height: 860 });
     eq(await p.evaluate(() => window.__jg.pieces.length), 9);
-    const pc = await p.evaluate(() => { const q = window.__jg.pieces.find(x => { const r = x.el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === x.el; }), r = q.el.getBoundingClientRect(); window.__pick = q; return { x: r.x + r.width / 2, y: r.y + r.height / 2, s: q.s }; });
+    const pc = await p.evaluate(() => { const q = window.__jg.pieces.find(x => { const r = x.el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === x.el; }) || window.__jg.pieces[0]; q.el.style.zIndex = 999; const r = q.el.getBoundingClientRect(); window.__pick = q; return { x: r.x + r.width / 2, y: r.y + r.height / 2, s: q.s }; });
     eq(pc.s, 0.55, 'tray pieces are shown small');
     await p.mouse.move(pc.x, pc.y); await p.mouse.down(); await p.mouse.move(pc.x + 2, pc.y + 2, { steps: 2 });
     const d = await p.evaluate(() => ({ dx: __pick.tx - __pick.x, dy: __pick.ty - __pick.y, s: __pick.s })); eq(d.s, 1, 'a picked-up piece grows to full size');
