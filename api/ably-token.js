@@ -6,8 +6,10 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!originOk(req)) { res.status(403).json({ error: 'origin not allowed' }); return; }
   const key = process.env.ABLY_API_KEY;
-  if (!key || !key.includes(':')) { res.status(503).json({ error: 'ABLY_API_KEY is not set' }); return; }
   const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+  // ?check=1 lets the page find out whether internet play is switched on, without minting a token
+  if (q.check) { res.status(200).json({ ok: !!(key && key.includes(':')) }); return; }
+  if (!key || !key.includes(':')) { res.status(503).json({ error: 'ABLY_API_KEY is not set' }); return; }
   const clientId = String(q.clientId || '').toLowerCase();
   if (!/^[a-z0-9]{4,24}$/.test(clientId)) { res.status(400).json({ error: 'bad clientId' }); return; }
   const keyName = key.split(':')[0];

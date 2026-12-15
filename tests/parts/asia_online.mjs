@@ -59,7 +59,7 @@ export default async function ({ test, page, load, ok, eq, modalOpen, BASE, brow
   });
   await test('online baduk: moves, captures, pass×2 scoring and resign mirror on both screens', async () => {
     let { h, g } = await pair('baduk', 2);
-    const pt = async (p, r, c) => { const box = await (await p.$('.go-wrap svg')).boundingBox(); const W = 44 + 52 * 8; await p.mouse.click(box.x + box.width * (22 + c * 52) / W, box.y + box.height * (22 + r * 52) / W); await sleep(250); };
+    const pt = async (p, r, c) => { const sv = await p.$('.go-wrap svg'); await sv.scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); const box = await sv.boundingBox(); const W = 44 + 52 * 8; await p.mouse.click(box.x + box.width * (22 + c * 52) / W, box.y + box.height * (22 + r * 52) / W); await sleep(250); };
     const stones = p => p.evaluate(() => window.__T.b.filter(Boolean).length);
     await pt(g, 4, 4); eq(await stones(g), 0, 'white cannot open');
     // black surrounds a white stone at (1,1) and captures it

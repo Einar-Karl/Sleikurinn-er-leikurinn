@@ -4,11 +4,12 @@
  * /api/ably-token (a Vercel function in this repo), so no secret ever reaches the page. To switch it on:
  *   1. Create a free Ably account + app, copy an API key ("appId.keyId:secret").
  *   2. Vercel -> your project -> Settings -> Environment Variables: ABLY_API_KEY = that key. Redeploy.
- *   3. Set authUrl below to '/api/ably-token'.
+ *   3. That's it: the page asks /api/ably-token?check=1 and switches internet play on by itself.
  * Optional daily leaderboard: add the Upstash Redis integration in Vercel (it fills UPSTASH_REDIS_REST_URL / _TOKEN)
  * and set scores: true.
  */
 window.SEL_NET = {
-  authUrl: '',   // '/api/ably-token'  -> internet play, quick match and open-rooms list
+  authUrl: '',   // '' = automatic: internet play switches on by itself once ABLY_API_KEY is set in Vercel (checked via /api/ably-token?check=1)
+                 // false = always tabs-only; '/some/url' = use that token URL
   scores: false, // true               -> daily leaderboard (/api/scores)
 };

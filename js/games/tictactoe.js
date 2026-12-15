@@ -36,7 +36,7 @@ Game.start = function (ui) {
   }
   function newGame(fromNet) {
     if (isOn()) { if (!OL.active) OL.open(); else if (fromNet !== true) OL.newGame(); } else OL.close();
-    my++; b = Array(9).fill(0); over = false; busy = false; ui.live = false; first = 3 - first; turn = first;
+    my++; b = Array(9).fill(0); over = false; busy = false; ui.live = false; first = 3 - first; turn = isOn() ? 1 : first; // online: the room alternates who is X
     bt.forEach(x => { x.textContent = ''; x.disabled = false; x.className = ''; }); if (isOn() && !OL.active) busy = true; score(); say();
     if (ai() && turn === 2) { busy = true; const m = my; setTimeout(() => { if (m === my) { busy = false; play(aiPick(), true); } }, 450); }
   }
