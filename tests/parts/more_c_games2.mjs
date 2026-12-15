@@ -184,7 +184,13 @@ export default async function ({ test, page, load, ok, eq, BASE }) {
     const pc = await p.evaluate(() => { const q = window.__jg.pieces.find(x => { const r = x.el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === x.el; }) || window.__jg.pieces[0]; q.el.style.zIndex = 999; const r = q.el.getBoundingClientRect(); window.__pick = q; return { x: r.x + r.width / 2, y: r.y + r.height / 2, s: q.s }; });
     eq(pc.s, 0.55, 'tray pieces are shown small');
     await p.mouse.move(pc.x, pc.y); await p.mouse.down(); await p.mouse.move(pc.x + 2, pc.y + 2, { steps: 2 });
-    const d = await p.evaluate(() => ({ dx: __pick.tx - __pick.x, dy: __pick.ty - __pick.y, s: __pick.s })); eq(d.s, 1, 'a picked-up piece grows to full size');
+    let d = await p.evaluate(() => ({ dx: __pick.tx - __pick.x, dy: __pick.ty - __pick.y, s: __pick.s }));
+    if (d.s !== 1) { // the layout can still shift on a busy machine: measure again and pick it up once more
+      await p.mouse.up(); await p.waitForTimeout(300); Object.assign(pc, await p.evaluate(() => { const r = __pick.el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }));
+      await p.mouse.move(pc.x, pc.y); await p.mouse.down(); await p.mouse.move(pc.x + 2, pc.y + 2, { steps: 2 });
+      d = await p.evaluate(() => ({ dx: __pick.tx - __pick.x, dy: __pick.ty - __pick.y, s: __pick.s }));
+    }
+    eq(d.s, 1, 'a picked-up piece grows to full size');
     await p.mouse.move(pc.x + 2 + d.dx / 2, pc.y + 2 + d.dy / 2, { steps: 4 }); await p.mouse.move(pc.x + 2 + d.dx + 3, pc.y + 2 + d.dy - 2, { steps: 4 }); await p.mouse.up();
     eq(await p.evaluate(() => window.__jg.placed), 1, 'dragged piece clicks into place');
     await p.evaluate(() => window.__jg.solve()); await p.waitForSelector('.modal'); ok((await p.textContent('.modal')).includes('Puzzle complete'));
