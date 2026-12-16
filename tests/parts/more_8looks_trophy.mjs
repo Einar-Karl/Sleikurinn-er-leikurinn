@@ -94,7 +94,7 @@ export default async function ({ N, test, page, load, ok, eq, modalOpen, BASE })
     const g = read('g/en/klondike.html'); const ld = JSON.parse(g.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     ok(ld[0]['@type'].includes('VideoGame') && ld[0].offers.price === '0' && ld[1]['@type'] === 'BreadcrumbList');
     ok(g.includes('og:image') && g.includes('twitter:card') && /rel="canonical" href="https:\/\/sleikurinn-er-leikurinn\.vercel\.app\/g\/en\/klondike\.html"/.test(g), 'canonical');
-    const sm = read('sitemap.xml'); ok(sm.includes('xmlns:xhtml') && sm.includes('<lastmod>') && !sm.includes('example.com')); eq((sm.match(/<url>/g) || []).length, 1 + 9 * (N + 1) + 2);
+    const sm = read('sitemap.xml'); ok(sm.includes('xmlns:xhtml') && sm.includes('<lastmod>') && !sm.includes('example.com')); eq((sm.match(/<url>/g) || []).length, 1 + 9 * (N + 7) + 2);
     ok(/hreflang="ja" href="[^"]*\/g\/ja\/klondike\.html"/.test(sm)); const rb = read('robots.txt'); ok(rb.includes('Disallow: /api/') && rb.includes('Sitemap: https://'));
     for (const f of ['g/ja/mahjong.html', 'g/ar/sudoku.html', 'g/de/index.html']) ok(read(f).includes('hreflang="en"'), f);
     const p = await page(); await p.goto(BASE + 'play.html?g=sudoku&lang=de'); await p.waitForFunction(() => window.Game); eq(await p.evaluate(() => document.querySelector('link[rel=canonical]').getAttribute('href').endsWith('/g/de/sudoku.html')), true, 'play page canonicalises to the static page'); await p.context().close();

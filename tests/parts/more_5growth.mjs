@@ -10,7 +10,7 @@ export default async function ({ N, test, page, load, ok, eq, BASE }) {
   await test('seo: 9 languages × (every game + index) static pages, sitemap, robots; titles, canonical, hreflang, working internal links', async () => {
     let n = 0; const bad = [];
     for (const l of LANGS) {
-      const files = fs.readdirSync(path.join(ROOT, 'g', l)).filter(f => f.endsWith('.html')); eq(files.length, N + 1, l);
+      const files = fs.readdirSync(path.join(ROOT, 'g', l)).filter(f => f.endsWith('.html')); eq(files.length, N + 7, l);
       for (const f of files) {
         const h = fs.readFileSync(path.join(ROOT, 'g', l, f), 'utf8'); n++;
         const title = (h.match(/<title>([^<]+)<\/title>/) || [])[1] || '';
@@ -20,12 +20,14 @@ export default async function ({ N, test, page, load, ok, eq, BASE }) {
         if (!h.includes('rel="canonical"') || (h.match(/hreflang="/g) || []).length < (f === 'index.html' ? 9 : 10)) bad.push(l + '/' + f + ' canonical/hreflang');
         if (!/<h1>/.test(h)) bad.push(l + '/' + f + ' h1');
         for (const m of h.matchAll(/href="((?:\.\.\/)*[\w./-]+\.(?:html|css))(?:[?#][^"]*)?"/g)) { const t = path.join(ROOT, 'g', l, m[1]); if (!fs.existsSync(t)) bad.push(l + '/' + f + ' broken ' + m[1]); }
-        if (f !== 'index.html' && !/play\.html\?g=[\w]+&amp;lang=/.test(h)) bad.push(l + '/' + f + ' play link');
-        if (f !== 'index.html' && !/class="rl-steps"/.test(h)) bad.push(l + '/' + f + ' rules missing');
+        if (f !== 'index.html' && !f.startsWith('cat-') && !/play\.html\?g=[\w]+&amp;lang=/.test(h)) bad.push(l + '/' + f + ' play link');
+        if (f !== 'index.html' && !f.startsWith('cat-') && !/class="rl-steps"/.test(h)) bad.push(l + '/' + f + ' rules missing');
       }
     }
-    eq(n, 9 * (N + 1)); eq(bad.slice(0, 5), []);
-    const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'); eq((sm.match(/<loc>/g) || []).length, 1 + 9 * (N + 1) + 2); /* home + 9 x (games + index) + About + Privacy */
+    eq(n, 9 * (N + 7)); eq(bad.slice(0, 5), []);
+    const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'); eq((sm.match(/<loc>/g) || []).length, 1 + 9 * (N + 7) + 2); /* home + 9 x (games + index + 6 categories) + About + Privacy */
+    { const h = fs.readFileSync(path.join(ROOT, 'g/de/schafkopf.html'), 'utf8'); ok(/<title>Schafkopf online spielen/.test(h), 'de search title'); ok(h.includes('"FAQPage"') && h.includes('Ist Schafkopf kostenlos?'), 'faq'); ok(h.includes('href="cat-cards.html"'), 'category link'); }
+    { const h = fs.readFileSync(path.join(ROOT, 'g/ja/cat-asia.html'), 'utf8'); ok(/<h1>アジアの定番ゲーム<\/h1>/.test(h) && (h.match(/class="tile"/g) || []).length >= 10, 'ja category page'); }
     ok(fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8').includes('Sitemap:'), 'robots');
     ok(/[぀-ヿ㐀-鿿]/.test(fs.readFileSync(path.join(ROOT, 'g/ja/mahjong.html'), 'utf8')), 'ja page is Japanese');
   });
