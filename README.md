@@ -1,6 +1,6 @@
 # Sleikurinn er leikurinn
 
-A free, no-build, no-dependency browser game site: **73 games** in six groups (cards, word & dice, strategy, puzzles, arcade, Korea & Japan).
+A free, no-build, no-dependency browser game site: **83 games** in six groups (cards, word & dice, strategy, puzzles, arcade, Korea & Japan).
 Works on desktop and phones; stats, options, language and theme are saved in localStorage.
 
 **Top 10 for Korea & Japan** (aimed at older players): Mahjong Solitaire, Shisen-Sho, Go-Stop (Matgo), Gomoku/Omok, Go (Baduk/Igo, 9×9 and 13×13), Nonogram (Picross), Sevens (七並べ), Old Maid (ババ抜き), Daifugō (大富豪), Yut Nori (윷놀이)
